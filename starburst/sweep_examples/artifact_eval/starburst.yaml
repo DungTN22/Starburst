@@ -1,37 +1,32 @@
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 10800 # 3 hours
+submit_time: 5 # Đẻ job ồ ạt trong 5 giây
 random_seed: 13
 
 # Job generation parameters
-arrival_dist: poisson
-# 24 for s=0.75, 32 for s=1.1
-arrival_param: 32 # Jobs/hour
-min_arrival_time: 3
-mean_duration: 2700 # 45 minutes, in seconds
-min_duration: 30
-max_duration: 10000
-gpu_dist: [0.7, 0.15, 0.1, 0.05] #Philly Distribution
+arrival_dist: uniform
+arrival_param: 0.1 # 0.1 giây đẻ ra 1 Job (10 job/giây)
+min_arrival_time: 0.1
+mean_duration: 25 # Thời gian chạy trung bình của 1 job (giây)
+min_duration: 10 # Job chạy nhanh nhất là 10 giây
+max_duration: 40 # Job chạy lâu nhất là 40 giây
+gpu_dist: [0.5, 0.5, 0, 0] # 50% job 1 GPU (3 CPU) và 50% job 2 GPU (6 CPU)
 gpu_sizes: [1, 2, 4, 8]
-image: gcr.io/sky-burst/skyburst:latest
+image: busybox:latest
 
-# Policy Parameters
-# Zero Policy
+# Policy Parameters (Cấu hình Timeout động theo kích thước Job)
 waiting_policy: [compute]
 waiting_coeff: -1
-waiting_budget: 0.25
+waiting_budget: 0.25 # Ngân sách chờ đợi linh hoạt
 queue_policy: fifo
-# Rerun constant with loop=False.
 loop: True
-min_waiting_time: 15
- 
+min_waiting_time: 1 # Ngưỡng sàn 1s để thời gian chờ linh hoạt
+
 # Cluster Parameters
 clusters:
-  # On-premise cluster config.
   onprem:
     cluster_type: k8
     cluster_name: local
-  # Cloud cluster config.
   cloud:
-    cluster_type: log #skypilot
+    cluster_type: log #skyburst
     cluster_name: cloud

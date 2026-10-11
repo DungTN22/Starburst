@@ -43,5 +43,6 @@ class LogClusterManager(object):
                       f'Runtime: {estimated_runtime} | ')
         for r_type, r_count in job.resources.items():
             log_string += f'{r_type}: {r_count} | '
-        log_string += f'Preempted: {job.preempt}'
+        log_string += f'Preempted: {job.preempt} | '
+        log_string += f'Timeout: {job.timeout}'
         self.logger.append(log_string)

@@ -20,14 +20,13 @@ def retry_loop(fn, retry_attempts: int=50):
     try:
         result = fn()
     except:
-        print(traceback.format_exc())
         for _ in range(retry_attempts):
             time.sleep(0.5)
             try:
                 result = fn()
                 break
             except:
-                print(traceback.format_exc())
+                pass
     return result
 
 
@@ -137,6 +136,8 @@ class KubernetesManager(Manager):
         available_resources = {}
         for node in nodes:
             node_name = node.metadata.name
+            if 'control-plane' in node_name:
+                continue
             node_cpu = parse_resource_cpu(node.status.allocatable['cpu'])
             node_memory = parse_resource_memory(
                 node.status.allocatable['memory'])

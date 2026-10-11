@@ -28,7 +28,7 @@ def load_yaml_file(file_path: str) -> dict:
     file_path = os.path.abspath(file_path)
     if not os.path.isfile(file_path):
         raise FileNotFoundError(f"Sweep config YAML not found: {file_path}")
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8') as file:
         data = yaml.safe_load(file)
     return data
 

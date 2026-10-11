@@ -26,6 +26,8 @@ def setup_cluster_manager(cluster_config: Dict[str, Any]) -> Manager:
     elif cluster_type == 'log':
         cluster_manager_cls = LogClusterManager
     elif cluster_type == 'skypilot':
+        if SkyPilotManager is None:
+            raise NotImplementedError("SkyPilotManager is not installed or unavailable.")
         cluster_manager_cls = SkyPilotManager
     else:
         raise ValueError("Invalid cluster type: {}".format(cluster_type))

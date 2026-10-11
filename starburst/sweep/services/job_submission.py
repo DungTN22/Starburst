@@ -11,13 +11,17 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import time
 import tempfile
 import traceback
 from typing import Any, Dict
 
 from kubernetes import client, config
-import sky
+try:
+    import sky
+except ImportError:
+    sky = None
 import yaml
 
 from starburst.sweep import utils, submit_sweep
@@ -73,6 +77,8 @@ class JobStateTracker(object):
                     self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'skypilot':
+                if sky is None:
+                    raise NotImplementedError("SkyPilot is not installed or unavailable.")
                 if not self.temp:
                     self.temp = True
                     time.sleep(10)
@@ -158,18 +164,25 @@ def get_event_submission_log_path(name: str, idx: int):
 
 
 def submit_job_to_scheduler(job_yaml: dict):
-    with tempfile.NamedTemporaryFile(mode="w") as f:
-        temp_file_path = f.name
+    f = tempfile.NamedTemporaryFile(mode="w", delete=False)
+    temp_file_path = f.name
+    try:
         yaml.safe_dump(job_yaml, f)
+        f.close()
         logger.debug(
             f"****** Job Sent to submit_job.py at Time {time.time()} ******")
         subprocess.run([
-            "python3",
+            sys.executable,
             "-m",
             "starburst.drivers.submit_job",
             "--job-yaml",
             temp_file_path,
         ])
+    finally:
+        try:
+            os.remove(temp_file_path)
+        except OSError:
+            pass
 
 
 def submission_loop(

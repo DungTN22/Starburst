@@ -125,15 +125,20 @@ def event_logger_loop(clusters: Dict[str, Any], jobs: Dict[Any, Any],
                 if 'job' not in pod_name:
                     continue
                 pod_status = pod.status.phase
-                if pod_name not in scheduled_pods:
+                if pod.spec.node_name is not None:
                     event_data['pod_node'][pod_name] = pod.spec.node_name
                     scheduled_pods.add(pod_name)
+                elif pod_name not in event_data['pod_node']:
+                    event_data['pod_node'][pod_name] = None
 
                 if check_if_pod_logs_exist(pod_status):
-                    pod_logs = api.read_namespaced_pod_log(name=pod_name,
-                                                           namespace="default",
-                                                           previous=False)
-                    event_data['pod_logs'][pod_name] = pod_logs
+                    try:
+                        pod_logs = api.read_namespaced_pod_log(name=pod_name,
+                                                               namespace="default",
+                                                               previous=False)
+                        event_data['pod_logs'][pod_name] = pod_logs
+                    except Exception:
+                        pass
 
             # Parsing Events
             for item in events.items:
