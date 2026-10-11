@@ -41,3 +41,22 @@ The running time is a rough estimation with maximum number of GPUs (usually 8) a
 |    23 | /tasks/huggingface-gpt-wmt16.py --language_pair fi-en --per_device_train_batch_size 4 --n_embd 768 --n_layer 12 --n_head 12 | GPT-2 (small)                          |  WMT-16 (fi-en pair) | adjustable | adjustable |  NLP |      6h  |
 
 Suggested configurations for large jobs: 4-8 GPUs for Job 21-23, 2-4 GPUs for Job 12-4 and 18-20. This considers the trade-off between individual job running time (if it is too long, then total job running time is too long) and total job running time (if it take too many GPUs, then no GPUs for other jobs, which also makes total running time too long). Any number of GPUs for other jobs does not matter so much.
+
+
+
+# 1. Kích hoạt môi trường ảo
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\Activate.ps1
+# 2. Xóa sạch các Job/Pod cũ còn sót lại để cluster gọn gàng
+kubectl delete jobs,pods --all
+# 3. Theo dõi trực tiếp các Pod được bind vào Node nào (kind-control-plane, kind-worker, kind-worker2)
+kubectl get pods -o wide --watch
+
+# 1. Kích hoạt môi trường ảo
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\Activate.ps1
+# 2. Chạy kịch bản tự động triển khai Chakra và nộp sweep
+.\real_scripts\starburst.ps1
+
+kubectl logs -f deployment/chakra-scheduler
+kubectl get jobs (theo dõi trạng thái các job trong kubernet)

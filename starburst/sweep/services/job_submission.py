@@ -11,13 +11,14 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import time
 import tempfile
 import traceback
 from typing import Any, Dict
 
 from kubernetes import client, config
-import sky
+# import sky
 import yaml
 
 from starburst.sweep import utils, submit_sweep
@@ -73,17 +74,7 @@ class JobStateTracker(object):
                     self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'skypilot':
-                if not self.temp:
-                    self.temp = True
-                    time.sleep(10)
-                status_config = sky.status(refresh=True)
-                for job_idx, job_state in self.finish_state.items():
-                    if not job_state:
-                        job_name = "job-" + str(job_idx)
-                        if not any(job_name in job_config["name"]
-                                   for job_config in status_config):
-                            self.finish_state[job_idx] = True
-                continue
+                raise NotImplementedError("SkyPilot is disabled on Windows")
             elif cluster_type == 'k8':
                 config.load_kube_config(context=cluster_name)
                 api = client.BatchV1Api()
@@ -158,18 +149,26 @@ def get_event_submission_log_path(name: str, idx: int):
 
 
 def submit_job_to_scheduler(job_yaml: dict):
-    with tempfile.NamedTemporaryFile(mode="w") as f:
-        temp_file_path = f.name
-        yaml.safe_dump(job_yaml, f)
-        logger.debug(
-            f"****** Job Sent to submit_job.py at Time {time.time()} ******")
-        subprocess.run([
-            "python3",
-            "-m",
-            "starburst.drivers.submit_job",
-            "--job-yaml",
-            temp_file_path,
-        ])
+    # Fix for Windows: create temp file, close it, run subprocess, delete it.
+    f = tempfile.NamedTemporaryFile(mode="w", delete=False)
+    temp_file_path = f.name
+    yaml.safe_dump(job_yaml, f)
+    f.close()
+    
+    logger.debug(
+        f"****** Job Sent to submit_job.py at Time {time.time()} ******")
+    subprocess.run([
+        sys.executable,
+        "-m",
+        "starburst.drivers.submit_job",
+        "--job-yaml",
+        temp_file_path,
+    ])
+    
+    try:
+        os.remove(temp_file_path)
+    except OSError:
+        pass
 
 
 def submission_loop(

@@ -9,7 +9,7 @@ import traceback
 from typing import Any, Dict
 
 from starburst.policies import queue_policies
-from starburst.cluster_managers import Manager, KubernetesManager, LogClusterManager, SkyPilotManager
+from starburst.cluster_managers import Manager, KubernetesManager, LogClusterManager
 from starburst.types.events import BaseEvent, EventTypes, SchedTick, \
     JobAddEvent
 
@@ -26,7 +26,7 @@ def setup_cluster_manager(cluster_config: Dict[str, Any]) -> Manager:
     elif cluster_type == 'log':
         cluster_manager_cls = LogClusterManager
     elif cluster_type == 'skypilot':
-        cluster_manager_cls = SkyPilotManager
+        raise NotImplementedError("SkyPilotManager is disabled on Windows")
     else:
         raise ValueError("Invalid cluster type: {}".format(cluster_type))
 

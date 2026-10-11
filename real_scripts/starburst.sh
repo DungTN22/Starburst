@@ -1,10 +1,7 @@
 #!/bin/bash
 
-# Get the directory where the script is located
-script_dir="$(cd "$(dirname "../${BASH_SOURCE[0]}")" && pwd)"
-
-# Change to that directory
-cd "$script_dir"
+# Change to the root of the project
+cd d:/Project/Starbust/starburst
 
 # (Re)Deploy Chakra, the scheduler plugin.
 kubectl delete deployment chakra-scheduler

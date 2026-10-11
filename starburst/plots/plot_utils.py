@@ -56,7 +56,7 @@ def gather_job_statistics(cluster_event_df=None, submission_df=None, sweep_df=No
     intervals = {}
     # Process Cloud jobs on Logs
     for job in cloud_log_list:
-        match = re.search(r"Job: (\S+) \| Arrival: ([\d.]+) \| Start: +([\d.]+) \| Runtime: (\d+) \| cpu: (\d+) \| gpu: (\d+) \| Preempted: (\S+)", job)
+        match = re.search(r"Job: (\S+) \| Arrival: ([\d.]+) \| Start: +([\d.]+) \| Runtime: ([\d.]+) \| cpu: (\d+) \| gpu: (\d+) \| Preempted: (\S+)", job)
         if match:
             match = match.groups()
             job_name = str(match[0])

@@ -217,10 +217,8 @@ class ArtifactEvalGenerator(JobGenerator):
 
     def get_duration(self):
         generated_duration = super().get_duration()
-        estimated_duration, run_command = utils.sample_gpu_train_job(
-            self.cached_values["gpu"], generated_duration)
-        self.cached_values["run"] = f'sleep {estimated_duration}'
-        return estimated_duration
+        self.cached_values["run"] = f'sleep {generated_duration}'
+        return generated_duration
 
     def get_jinja_dict(self, job: dict):
         resources = job["resources"]
@@ -239,8 +237,8 @@ class ArtifactEvalGenerator(JobGenerator):
 
     @property
     def image(self):
-        # All jobs work on this specific pytorch image. Do not modify.
-        return "gcr.io/sky-burst/skyburst:latest"
+        # Changed to busybox for local testing to avoid ImagePullBackOff
+        return "busybox:latest"
 
 
 JOB_GENERATORS = {
