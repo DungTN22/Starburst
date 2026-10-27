@@ -163,3 +163,10 @@ cython_debug/
 /starburst/utils/kube_logging/kube-state-metrics-configs
 /starburst/utils/kube_logging/prometheus
 /starburst/sweep_logs
+
+# Local source datasets and generated experiment outputs
+/data/
+/wait_waste_results/
+/wait_waste_results_4nodes/
+/wait_waste_validation/
+/reproduction_results/
