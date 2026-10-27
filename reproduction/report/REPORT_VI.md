@@ -1,0 +1,58 @@
+# Báo cáo tái lập Figure 7 và Figure 8 — Starburst
+
+Ảnh chụp trạng thái ngày 27/10/2026. Code chạy thí nghiệm và kiểm chứng nằm ở [reproduction](../README.md). Báo cáo này phân biệt kết quả mô phỏng mới, hình tham chiếu của bài báo và việc khôi phục ảnh có sẵn trong notebook. Không coi khôi phục ảnh output là chạy lại thí nghiệm.
+
+## Figure 7 — kết quả Helios
+
+Đã chạy raw trace Helios Venus với **170,384 job, 32 kích thước cluster và 160 cấu hình** (5 policy mỗi kích thước). Seed 1994, warmup 5.000 job mỗi đầu. Trace SHA256: `41153105b5a1beedfc9f3d5151126d8a2b446ba5699a60a41522a6795e726cac`. Các tổng GPU-hour và thời gian arrival khớp hằng số notebook tác giả; đủ tất cả cặp policy/node và metric chính hữu hạn.
+
+![Figure 7: kết quả mô phỏng local trên Helios](figures/figure7_helios_local.png)
+
+Ảnh trên được vẽ lại từ summary của lượt chạy local đầy đủ, không phải ảnh tham chiếu của bài báo. Chưa có đối chiếu số từng điểm với log gốc tác giả cho Figure 7. Không sử dụng ảnh chụp local trước đây làm ảnh “paper” trong phép chồng. Figure 7 Philly mới được kiểm tra pipeline rút gọn; chưa có kết quả full trong báo cáo này.
+
+Ví dụ tại 64 node, tính so với No-Wait local:
+
+| policy                |   avg_jct |   cost_reduction_pct |   jct_increase_pct |
+|:----------------------|----------:|---------------------:|-------------------:|
+| No-Wait               |    1.5049 |               0.0000 |             0.0000 |
+| Constant-Wait         |    1.5239 |               4.8517 |             1.2655 |
+| Constant-Wait + No-SJ |    1.5087 |              -2.3329 |             0.2577 |
+| Starburst             |    1.5341 |              67.4473 |             1.9460 |
+| Starburst (No-TE)     |    1.5347 |              59.5798 |             1.9806 |
+
+Chi phí USD trong hình dùng hệ số 2,5 của notebook gốc; không phải bảng giá cloud hiện tại. Bảng số đầy đủ: [figure7_helios_summary.csv](evidence/figure7_helios_summary.csv); [manifest](evidence/figure7_helios_manifest.json); [checks](evidence/figure7_helios_checks.json).
+
+## Figure 8 — đối chiếu trực tiếp với bài báo
+
+Ảnh/bảng trong snapshot này gồm **Philly 40/80** và **Helios 58/73**, tổng 98/153 cấu hình. Mỗi cấu hình dùng 300.000 job sinh từ trace, seed 1337, CV=1, FIFO/first-fit, 64 node × 8 GPU và 48 CPU/node. Arrival: Philly 32, Helios 36 job/giờ. Giữ nguyên quy tắc warmup của simulator tác giả. **Sweep chưa hoàn tất.**
+
+![Figure 8: nét liền/chấm local, nét đứt từ bài báo](figures/figure8_local_vs_paper.png)
+
+Nét liền/chấm là số đo simulator mới; nét đứt là path vector trích trực tiếp từ **Figure 8 của PDF bài báo, trang PDF 11/trang in 46**. Cùng màu biểu thị cùng policy. Đã kiểm tra hệ trục, đọc đủ 8 đường và xác minh hash nguồn. Bảy đường giống PDF figure trong repo, riêng Helios No-TE khác; bản so sánh này dùng đường từ bài báo.
+
+Có **90/92 điểm local nằm trong khung trục trùng một đỉnh cùng policy của bài báo trong phạm vi 1e-7 trên cả hai tọa độ**. 6 điểm ngoài khung vẫn giữ trong CSV và có cột đánh dấu.
+
+Ngưỡng trên chỉ nhận biết trùng tọa độ sau làm tròn PDF, không phải tiêu chuẩn thống kê. Nhiều cấu hình bão hòa có thể tạo cùng tọa độ. PDF không ghi waiting factor tại từng đỉnh và không chứa chi phí tuyệt đối. Các độ lệch tới hình chiếu trên đường cong không phải sai số giữa hai cấu hình được ghép cặp. Mẫu số chuẩn hóa local dùng max của các cấu hình hoàn tất và có thể thay đổi khi đủ sweep.
+
+Các điểm trong khung chưa trùng đỉnh, được giữ nguyên:
+
+| dataset   | label                 |   waiting_factor |    avg_jct |   normalized_cloud_cost |
+|:----------|:----------------------|-----------------:|-----------:|------------------------:|
+| helios    | Constant-Wait + No-SJ |      20.00000000 | 1.88610489 |              0.28979146 |
+| helios    | Starburst (No-TE)     |       0.75000000 | 1.60562192 |              0.04901876 |
+
+Factor 20 có trong shell script, nhưng chưa tìm thấy đỉnh tương ứng trong bài báo. Factor 0,75 xuất hiện sau khi sửa lỗi gõ `inear_capacity...`; không trùng đỉnh không có nghĩa mô phỏng sai. Factor 0,2 No-TE khớp bài báo. Lượt phụ 0,25 theo điều kiện marker notebook khớp PDF figure của repo nhưng không trùng đỉnh trong bài báo, và được giữ riêng khỏi 153 cấu hình. Không xóa/đổi điểm để ép hình khớp.
+
+Kiểm tra độc lập mảng output: **76 checkpoint**, mỗi checkpoint đủ 300.000 job; tính lại JCT từ `start - arrival + runtime` cho sai lệch lớn nhất **1.879e-12 giờ** so với metric đã lưu. Quy tắc warmup inclusive trong simulator chọn 290.001 job để tính JCT; giữ nguyên để đối chiếu mã gốc. Phạm vi audit có thể nhỏ hơn snapshot vì các tiến trình vẫn đang tạo checkpoint mới.
+
+## Dữ liệu bằng chứng và giới hạn
+
+- [Bảng đối chiếu từng điểm Figure 8](evidence/figure8_point_comparison.csv) và [bảng tổng hợp](evidence/figure8_comparison_summary.csv).
+- [Tọa độ Figure 8 trích từ bài báo](evidence/paper_figure8_curve_vertices.csv), [xác minh PDF](evidence/paper_figure_verification.json) và [provenance](evidence/author_pdf_provenance.json).
+- [Kiểm tra mảng output](evidence/raw_result_audit.json) và [trạng thái snapshot](evidence/snapshot.json).
+
+Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật khi mô phỏng nền chạy tiếp. Log số gốc của tác giả chưa truy cập được (HTTP 403). Chưa kết luận tái lập toàn bộ hai hình. Không đưa raw trace, full PDF bài báo hay checkpoint pickle vào commit này.
+
+## Kiểm tra code trước khi công bố
+
+Đã chạy pipeline rút gọn cho cả Figure 7 Helios/Philly (2.000 job, warmup 100, 64 node, đủ 5 policy) và Figure 8 Helios/Philly (20.000 job, warmup 5.000, một cấu hình mỗi trace). Đây là kiểm tra tính chạy được của code, không phải bằng chứng full bổ sung. Đã kiểm tra số lượng grid, đường dẫn tương đối, phép trích vector và xuất hình chồng bằng code chuẩn bị công bố.

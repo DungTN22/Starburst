@@ -1,0 +1,35 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "matplotlib": "3.11.2",
+    "tabulate": "0.10.0",
+    "tqdm": "4.70.1",
+    "pypdf": "6.21.1",
+    "Pillow": "12.3.0"
+  },
+  "fig07_grid_equivalence": true,
+  "fig08_grid_equivalence": true,
+  "figure7_smoke": {
+    "datasets": [
+      "helios",
+      "philly"
+    ],
+    "jobs": 2000,
+    "warmup": 100,
+    "policies_each": 5,
+    "passed": true
+  },
+  "figure8_smoke": {
+    "datasets": [
+      "helios",
+      "philly"
+    ],
+    "jobs": 20000,
+    "warmup": 5000,
+    "new_configs_each": 1,
+    "passed": true
+  },
+  "syntax_and_notebook_cells": "PASS"
+}

@@ -1,0 +1,14 @@
+{
+  "runs": 160,
+  "expected_runs": 160,
+  "all_policy_node_pairs_present": true,
+  "baseline_costs_nonnegative": true,
+  "trace_matches_notebook": {
+    "gpu_hours_reference": 1853756.1241666232,
+    "arrival_span_hours_reference": 4651.911388888889,
+    "gpu_hours_match": true,
+    "arrival_span_match": true
+  },
+  "not_a_full_figure_reproduction": true,
+  "reason": "Helios panel only; no numeric comparison against published logs yet."
+}

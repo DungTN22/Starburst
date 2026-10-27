@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-27",
+  "counts": {
+    "philly": 40,
+    "helios": 58
+  },
+  "expected": {
+    "philly": 80,
+    "helios": 73
+  },
+  "total_local_points": 98,
+  "visible_points": 92,
+  "matching_vertices": 90,
+  "full_sweep_complete": false,
+  "audited_checkpoints": 76
+}

@@ -1,0 +1,67 @@
+{
+  "paper_path": "atc24-luo (2).pdf",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "pdf_page_one_based": 11,
+  "printed_page": 46,
+  "extracted_curves": 8,
+  "standalone_curves_matching_paper": 7,
+  "axes_calibration_verified": true,
+  "checks": [
+    {
+      "dataset": "philly",
+      "label": "Constant-Wait",
+      "paper_form": "/Im14",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "philly",
+      "label": "Constant-Wait + No-SJ",
+      "paper_form": "/Im14",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "philly",
+      "label": "Starburst (No-TE)",
+      "paper_form": "/Im14",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "philly",
+      "label": "Starburst",
+      "paper_form": "/Im14",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "helios",
+      "label": "Constant-Wait",
+      "paper_form": "/Im15",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "helios",
+      "label": "Constant-Wait + No-SJ",
+      "paper_form": "/Im15",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    },
+    {
+      "dataset": "helios",
+      "label": "Starburst (No-TE)",
+      "paper_form": "/Im15",
+      "matches_standalone_figure": false,
+      "max_coordinate_error_pdf_points": 13.05673800000001
+    },
+    {
+      "dataset": "helios",
+      "label": "Starburst",
+      "paper_form": "/Im15",
+      "matches_standalone_figure": true,
+      "max_coordinate_error_pdf_points": 0.0
+    }
+  ]
+}

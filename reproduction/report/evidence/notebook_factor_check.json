@@ -1,0 +1,11 @@
+{
+  "waiting_factor": 0.25,
+  "avg_jct": 1.5852809740669787,
+  "normalized_cost": 0.2800731161817163,
+  "max_coordinate_error_to_reference_vertex": 0.0798799327839575,
+  "matches_to_1e_minus_7": false,
+  "reason": "Factor 0.25 explicitly present in author notebook marker condition, unlike factor 0.2 in shell sweep",
+  "excluded_from_main_grid_counts": true,
+  "reference": "Actual paper Figure 8",
+  "error_to_standalone_vertex": 5.1607316198243325e-09
+}

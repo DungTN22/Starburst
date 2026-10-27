@@ -1,5 +1,9 @@
 # Starburst ⭐: A Cost-aware Scheduler for Cloud Bursting
 
+## Figure 7/8 reproduction adapters
+
+See [reproduction/README.md](reproduction/README.md) for runnable Figure 7 and Figure 8 adapters, dependencies, notebooks, and verification commands. The [Vietnamese reproduction report](reproduction/report/REPORT_VI.md) contains the evidence images, numerical comparison tables, and the exact scope of completed and partial runs.
+
 **Usenix ATC'24 Artifact Evaluation**
 
 # Abstract

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pkl
+*.pickle
+*.tmp
+/fig08/results/
+/fig08/RESULTS_VI.md
+/fig08/COMPARISON_VI.md

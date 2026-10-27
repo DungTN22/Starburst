@@ -1,0 +1,70 @@
+[
+  {
+    "dataset": "philly",
+    "path": "skyburst/notebooks/figures/evaluation/philly_pareto.pdf",
+    "sha256": "1ed42d910e46eaa2c2155c80eb142ee7d750179ef9e5cd6c7cfb99224538323e",
+    "git_blob": "8e58ea6be7971aff4b99473d851a0a70a03a2522",
+    "verified_against_commit": "39a380a451619dd99bb03bbab14b8012f3f2bd4b",
+    "axes_pdf_points": [
+      66.121875,
+      47.23125,
+      266.29,
+      179.8
+    ],
+    "xcoef": [
+      0.007510608734837956,
+      3.503384468061138
+    ],
+    "ycoef": [
+      0.0061179087820975205,
+      -0.33895647867501033
+    ],
+    "x_tick_fit_residual": 1.7763568394002505e-15,
+    "y_tick_fit_residual": 2.4471638049305966e-09,
+    "xlimits": [
+      4.0,
+      6.0
+    ],
+    "reference_kind": "Tracked figure PDF in author repository, not a verified page of the final paper",
+    "limitations": [
+      "No waiting-factor identities in vector geometry",
+      "No absolute cloud costs in PDF",
+      "May differ from saved PNG output in notebook",
+      "Clipping can create synthetic boundary vertices"
+    ]
+  },
+  {
+    "dataset": "helios",
+    "path": "skyburst/notebooks/figures/evaluation/helios_pareto.pdf",
+    "sha256": "cb682db54b1f8ac21c3f0984ce75cb2fe156f0318fac17ecfd524a26cedefe57",
+    "git_blob": "e15562e2b6d6c3c1168c4dc769d53f7f744706ea",
+    "verified_against_commit": "39a380a451619dd99bb03bbab14b8012f3f2bd4b",
+    "axes_pdf_points": [
+      66.121875,
+      47.23125,
+      266.335,
+      179.8
+    ],
+    "xcoef": [
+      0.009461768079726218,
+      0.8543701522394714
+    ],
+    "ycoef": [
+      0.006117908767126002,
+      -0.3389564753983658
+    ],
+    "x_tick_fit_residual": 1.3322676295501878e-15,
+    "y_tick_fit_residual": 1.835372742675645e-09,
+    "xlimits": [
+      1.48,
+      4.0
+    ],
+    "reference_kind": "Tracked figure PDF in author repository, not a verified page of the final paper",
+    "limitations": [
+      "No waiting-factor identities in vector geometry",
+      "No absolute cloud costs in PDF",
+      "May differ from saved PNG output in notebook",
+      "Clipping can create synthetic boundary vertices"
+    ]
+  }
+]
