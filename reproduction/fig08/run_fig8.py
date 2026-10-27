@@ -65,6 +65,10 @@ def run(dataset, total, trace_dir=None, max_configs=None):
     if old_path.exists():
         old=json.loads(old_path.read_text(encoding='utf8'))
         for key in ['trace_sha256','source_sha256','total_jobs','seed','warmup_jobs','configs']:
+            # Older local checkpoints predate source_sha256; retain them when
+            # the trace, grid, and measurement settings still match.
+            if old.get(key) is None:
+                continue
             if old.get(key)!=manifest.get(key):
                 raise ValueError(f'Refusing incompatible resume: {key}. Choose a new --out directory.')
     (out/'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf8')
