@@ -56,3 +56,11 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 ## Kiểm tra code trước khi công bố
 
 Đã chạy pipeline rút gọn cho cả Figure 7 Helios/Philly (2.000 job, warmup 100, 64 node, đủ 5 policy) và Figure 8 Helios/Philly (20.000 job, warmup 5.000, một cấu hình mỗi trace). Đây là kiểm tra tính chạy được của code, không phải bằng chứng full bổ sung. Đã kiểm tra số lượng grid, đường dẫn tương đối, phép trích vector và xuất hình chồng bằng code chuẩn bị công bố.
+
+## Figure 10 — ablation waiting policy và out-of-order
+
+Ảnh hai panel dưới đây được ghép từ các PDF Figure 10 đã có trong checkout upstream: `waiting_policies_ablation.pdf` và `loop_pareto.pdf`. Panel trái là ablation waiting policy; panel phải so sánh OO và No-OO trên đường Pareto. Đây là ảnh tham chiếu/khôi phục output của notebook tác giả, chưa được gắn nhãn là một lượt simulator mới nếu chưa có đủ log 300.000 job tương ứng.
+
+![Figure 10: waiting-policy và out-of-order ablation](figures/figure10_reference_panels.png)
+
+Nguồn code: `simulator_scripts/fig10.sh` và `skyburst/notebooks/fig10_ablate_pareto.ipynb`. Để chạy lại từ đầu, cần trace Helios/Philly, tạo log bằng `run_simulator_sweep.py`, sau đó nạp log vào notebook và gọi `simulator_plotting_fn` như trong notebook. Các policy và tham số phải giữ nguyên script; không dùng ảnh PDF để tạo lại số liệu.
