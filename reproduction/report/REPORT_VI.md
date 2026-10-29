@@ -61,6 +61,6 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 
 Ảnh hai panel dưới đây được ghép từ các PDF Figure 10 đã có trong checkout upstream: `waiting_policies_ablation.pdf` và `loop_pareto.pdf`. Panel trái là ablation waiting policy; panel phải so sánh OO và No-OO trên đường Pareto. Đây là ảnh tham chiếu/khôi phục output của notebook tác giả, chưa được gắn nhãn là một lượt simulator mới nếu chưa có đủ log 300.000 job tương ứng.
 
-![Figure 10: waiting-policy và out-of-order ablation](figures/figure10_reference_panels.png)
+![Figure 10: ba subplot liên tiếp — waiting-policy ablation và out-of-order ablation](figures/figure10_three_panels.png)
 
 Nguồn code: `simulator_scripts/fig10.sh` và `skyburst/notebooks/fig10_ablate_pareto.ipynb`. Để chạy lại từ đầu, cần trace Helios/Philly, tạo log bằng `run_simulator_sweep.py`, sau đó nạp log vào notebook và gọi `simulator_plotting_fn` như trong notebook. Các policy và tham số phải giữ nguyên script; không dùng ảnh PDF để tạo lại số liệu.
