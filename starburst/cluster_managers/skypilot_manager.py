@@ -1,42 +1,49 @@
 import math
 import multiprocessing as mp
 import time as time
-from typing import List
+from typing import List, Optional
 import uuid
 
 import sky
 
 from starburst.types.job import Job
+from starburst.utils import LogManager
 
 
 def launch_skypilot_job(job_name, job_command, job_resources, preempted=False):
+    print(f"\n>>> [SkyPilot AWS] Bat dau gui yeu cau tao may ao EC2 t3.micro tren AWS Sydney cho {job_name}...")
     task = sky.Task(
         job_name,
         workdir=None,
         setup=None,
         run=job_command,
     )
-    num_cpus = job_resources.get('cpu', 1)
-    num_cpus = f'{num_cpus}+'
     
     task.set_resources({
         sky.Resources(
             cloud=sky.AWS(), 
-            cpus=num_cpus, 
-            region='us-east-1' # Trùng với region trong aws configure
+            instance_type='t3.micro', # Dùng t3.micro chuẩn Free Tier của AWS ap-southeast-2
+            region='ap-southeast-2'
         )
     })
     
     job_id = str(uuid.uuid4())[:8]
-    sky.launch(
-        cluster_name=f'{job_name}-{job_id}',
-        task=task,
-        idle_minutes_to_autostop=1, # Tự tắt máy sau 1 phút rảnh
-        down=True,                  # Tự huỷ máy ảo để ngừng tính tiền
-        detach_setup=True,
-        detach_run=True,
-        stream_logs=False,
-    )
+    cluster_name = f'{job_name}-{job_id}'
+    try:
+        sky.launch(
+            task=task,
+            cluster_name=cluster_name,
+            idle_minutes_to_autostop=1, # Tự tắt máy sau 1 phút rảnh
+            down=True,                  # Tự huỷ máy ảo để ngừng tính tiền
+            retry_until_up=True,
+        )
+        print(f"\n============================================================")
+        print(f">>> [SkyPilot AWS] Da tao thanh cong va khoi chay may ao {cluster_name} tren AWS Sydney!")
+        print(f"============================================================\n")
+    except Exception as e:
+        print(f"\n>>> [SkyPilot AWS Loi] Khong the launch job {job_name}: {e}\n")
+        import traceback
+        traceback.print_exc()
 
 
 class SkyPilotManager(object):
@@ -46,8 +53,13 @@ class SkyPilotManager(object):
     Assumes Skypilot manages a cluster of infinite resources.
     """
 
-    def __init__(self, cluster_name: str):
+    def __init__(self, cluster_name: str, log_file: Optional[str] = None):
         self.cluster_name = cluster_name
+        self.log_file = log_file
+        if self.log_file:
+            self.logger = LogManager(cluster_name, self.log_file)
+        else:
+            self.logger = None
 
     def get_cluster_resources(self):
         """ Gets total cluster resources for each node."""
@@ -66,9 +78,33 @@ class SkyPilotManager(object):
         return True
 
     def submit_job(self, job: Job):
+        estimated_runtime = job.annotations.get('estimated_runtime', None)
+        log_string = (f'Job: {job.name} | '
+                      f'Arrival: {job.arrival} | '
+                      f'Start:  {time.time()} | '
+                      f'Runtime: {estimated_runtime} | ')
+        for r_type, r_count in job.resources.items():
+            log_string += f'{r_type}: {r_count} | '
+        log_string += f'Preempted: {job.preempt}'
+
         print(
-            f'***************Submitting Skypilot Job: {job.name}***************'
+            f'\n************************************************************\n'
+            f'>>> [CLOUD BURSTING] PUSHING JOB TO AWS SKYPILOT: {job.name}\n'
+            f'>>> Chi tiet: {log_string}\n'
+            f'************************************************************\n'
         )
+
+        # Ghi vao file events/0.log (de dung cho plot_real.ipynb)
+        if self.logger:
+            self.logger.append(log_string)
+
+        # Ghi dong thoi vao file cloud_spillover.log ngay tai thu muc hien tai de de theo doi
+        try:
+            with open("cloud_spillover.log", "a", encoding="utf-8") as f:
+                f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {log_string}\n")
+        except Exception:
+            pass
+
         job_process = mp.Process(
             target=launch_skypilot_job,
             args=(

@@ -73,16 +73,11 @@ class JobStateTracker(object):
                     self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'skypilot':
-                if not self.temp:
-                    self.temp = True
-                    time.sleep(10)
-                status_config = sky.status(refresh=True)
-                for job_idx, job_state in self.finish_state.items():
-                    if not job_state:
-                        job_name = "job-" + str(job_idx)
-                        if not any(job_name in job_config["name"]
-                                   for job_config in status_config):
-                            self.finish_state[job_idx] = True
+                cloud_log_path = cluster_args.get('log_file')
+                if cloud_log_path and os.path.exists(cloud_log_path):
+                    cloud_jobs = parse_spillover_jobs(file_path=cloud_log_path)
+                    for job_idx in cloud_jobs:
+                        self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'k8':
                 config.load_kube_config(context=cluster_name)

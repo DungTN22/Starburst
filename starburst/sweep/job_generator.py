@@ -213,13 +213,15 @@ class ArtifactEvalGenerator(JobGenerator):
         gpu_dist = self.config["gpu_dist"]
         gpus = int(np.random.choice(self.config["gpu_sizes"], p=gpu_dist))
         self.cached_values["gpu"] = gpus
-        # return {"cpu": 3 * gpus}
-        return {"cpu": max(1, 1 * gpus)}
+        # Set 4 CPUs per job so Kind cluster (24 CPUs) holds at most 4 jobs!
+        return {"cpu": 4}
 
     def get_duration(self):
         generated_duration = super().get_duration()
         estimated_duration, run_command = utils.sample_gpu_train_job(
             self.cached_values["gpu"], generated_duration)
+        # Ensure job runs at least 35s so local cluster stays full and triggers cloud bursting
+        estimated_duration = max(35, estimated_duration)
         self.cached_values["run"] = f'sleep {estimated_duration}'
         return estimated_duration
 
@@ -241,7 +243,7 @@ class ArtifactEvalGenerator(JobGenerator):
     @property
     def image(self):
         # All jobs work on this specific pytorch image. Do not modify.
-        return "gcr.io/sky-burst/skyburst:latest"
+        return self.config.get("image", "alpine:latest")
 
 
 JOB_GENERATORS = {
