@@ -59,6 +59,14 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 
 ## Figure 10 — ablation waiting policy và out-of-order
 
+### Cập nhật mô phỏng local ngày 01/11/2026
+
+Sweep waiting-policy Pareto đã hoàn thành **88/88 cấu hình riêng biệt**, mỗi cấu hình 300.000 job. Hai cấu hình trùng hoàn toàn trong script được chạy một lần; lỗi gõ `contant-0.25` được sửa và ghi vào manifest. Panel dưới được vẽ từ checkpoint local bằng đúng cells 3 và 4 của notebook Figure 10, không phải ảnh PDF tham chiếu.
+
+![Figure 10a — mô phỏng local đầy đủ waiting-policy Pareto](fig10_local/figure10a_waiting_policy_local.png)
+
+Đã tính lại mean JCT từ mảng job của cả 88 checkpoint; sai lệch lớn nhất so với metric simulator là **1,823 × 10⁻¹² giờ**. [Checks](fig10_local/checks.json), [metrics](fig10_local/waiting_policy_metrics.csv), [audit](fig10_local/waiting_policy_audit.csv). Đây là kiểm tra nội bộ output, chưa phải kiểm chứng sai số với bài báo. Panel OO/No-OO vẫn đang mô phỏng; chưa kết luận tái lập toàn bộ Figure 10. Nhãn Cloud Cost (%) được giữ theo notebook tác giả, dù số trên trục là tỷ lệ 0–1.
+
 Ảnh hai panel dưới đây được ghép từ các PDF Figure 10 đã có trong checkout upstream: `waiting_policies_ablation.pdf` và `loop_pareto.pdf`. Panel trái là ablation waiting policy; panel phải so sánh OO và No-OO trên đường Pareto. Đây là ảnh tham chiếu/khôi phục output của notebook tác giả, chưa được gắn nhãn là một lượt simulator mới nếu chưa có đủ log 300.000 job tương ứng.
 
 ![Figure 10: ba subplot liên tiếp — waiting-policy ablation và out-of-order ablation](figures/figure10_three_panels.png)

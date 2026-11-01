@@ -1,0 +1,10 @@
+{
+  "configurations": 88,
+  "expected": 88,
+  "all_present": true,
+  "jobs_each": 300000,
+  "max_recomputed_jct_error_hours": 1.822764161829582e-12,
+  "plot_source": "Released Figure 10 notebook cells 3 and 4",
+  "paper_numeric_comparison": "pending",
+  "other_panel": "OO/No-OO sweep still running"
+}
