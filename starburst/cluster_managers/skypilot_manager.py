@@ -22,7 +22,7 @@ def launch_skypilot_job(job_name, job_command, job_resources, preempted=False):
     task.set_resources({
         sky.Resources(
             cloud=sky.AWS(), 
-            instance_type='t3.micro', # Dùng t3.micro chuẩn Free Tier của AWS ap-southeast-2
+            instance_type='t3.small', # Dùng t3.micro chuẩn Free Tier của AWS ap-southeast-2
             region='ap-southeast-2'
         )
     })
