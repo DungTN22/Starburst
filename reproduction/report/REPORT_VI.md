@@ -69,11 +69,15 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 
 Giới hạn kiểm tra: runner Figure 9 chỉ lưu metric scalar, không lưu mảng từng job, nên chưa thể tính lại độc lập JCT từ các checkpoint này. Việc kiểm tra hash và đủ cấu hình không thay thế kiểm tra đó. Ralph vẫn tiếp tục sweep OO/No-OO và các hình kế tiếp; Figure 7 Philly và Figure 8 đầy đủ vẫn còn thiếu.
 
-## Figure 11 — snapshot kiểm tra trong khi sweep đang chạy
+## Figure 11 — local hoàn tất 224/224
 
-Snapshot ngày 01/11/2026 đã kiểm tra **176/224 cấu hình hoàn tất**, mỗi cấu hình dùng **83.154 job từ trace Philly thực**. Hash trace và mã nguồn khớp manifest; cấu hình trong từng pickle khớp grid; metric scalar khớp output đầy đủ. Tính lại JCT từ `start - arrival + runtime` theo warmup inclusive cho sai lệch lớn nhất **1,430 × 10⁻¹³ giờ**. [Checks](fig11_local/checks.json), [audit](fig11_local/audit.csv), [metrics](fig11_local/metrics.csv).
+Đã chạy và kiểm tra đủ **224/224 cấu hình**, mỗi cấu hình có 83.154 job từ trace Philly thực. Hash nguồn/trace, cấu hình và scalar đối chiếu full output đều đạt. Tính lại JCT từ mảng job cho sai lệch lớn nhất **1,430 × 10⁻¹³ giờ**. Ảnh dùng đúng cells 3–4 notebook Figure 11.
 
-Đây là kiểm tra nội bộ snapshot, **chưa phải kết quả đầy đủ hay kiểm chứng so với bài báo**. Chưa vẽ ảnh Figure 11 khi thiếu cấu hình để tránh trình bày mẫu số chuẩn hóa dở dang như kết quả cuối. Kiểm tra phần đã chạy bằng `python reproduction/render_fig11.py --audit-only`; sau khi đủ 224 cấu hình, dùng `python reproduction/render_fig11.py` để kiểm tra lại toàn bộ và dựng hình bằng đúng cells 3–4 notebook Figure 11.
+![Figure 11 — local OO/No-OO](fig11_local/figure11_local.png)
+
+Nét liền là OO, nét chấm là No-OO; cả hai đều local. Trục tiết kiệm đã chuẩn hóa theo trị tuyệt đối max toàn sweep dù giữ nhãn dollar của notebook. So trực quan Figure 11 trang PDF 12/trang in 47 cho xu hướng tương tự, chưa xác minh sai số từng điểm. Không phải mọi policy đều được cải thiện: tại 64 node, Constant-Wait OO có cost 249197,217778 cao hơn No-OO 243469,308611, trong khi JCT giảm từ 4,111219 xuống 4,028625 giờ. Compute-Wait OO có cost 171574,055556 thấp hơn No-OO 213498,089167, JCT tăng nhẹ từ 3,968578 lên 3,969213 giờ.
+
+[Checks](fig11_local/checks.json), [audit](fig11_local/audit.csv), [metrics](fig11_local/metrics.csv). Vẽ lại: python reproduction/render_fig11.py. Đã cập nhật tab 11 Google Docs, chèn ảnh local. Ralph tiếp tục Figure 12. Kế hoạch chạy và cập nhật tài liệu: [RALPH_PLAN_VI.md](../RALPH_PLAN_VI.md).
 
 ## Figure 10 — ablation waiting policy và out-of-order
 

@@ -1,0 +1,39 @@
+# Kế hoạch chạy và cập nhật báo cáo Starburst
+
+Cập nhật 01/11/2026. Thư mục làm việc: C:\Starburst; nhánh công bố: phuc.
+
+## Mục tiêu hoàn thành
+
+Mỗi hình cần đủ cấu hình local, kiểm tra dữ liệu và cấu hình, dựng bằng đúng notebook, đối chiếu bài báo, rồi có ảnh và phần giải thích dễ trình bày trong đúng tab Google Docs. Chạy xong simulator chỉ hoàn thành một bước.
+
+## Thứ tự thực hiện
+
+| Bước | Công việc | Điều kiện và đầu ra |
+|---|---|---|
+| 1 | Giữ Ralph hiện tại chạy Figure 11 | Không khởi chạy controller trùng. Đủ 224 cấu hình thì chạy `python reproduction/render_fig11.py`; kiểm tra JCT, hash và ảnh. |
+| 2 | Tiếp hàng đợi đang có: Figure 12, 13, data gravity, burstiness, queue/binpacking | Giữ grid/filter trong script, dựng từng hình ngay sau khi sweep tương ứng đủ; chưa có renderer thì tạo từ notebook đúng số hình. |
+| 3 | Bổ sung Figure 7 Philly và Figure 8 | Kiểm tra manifest/checkpoint cũ trước; không bỏ qua hash mismatch hoặc tự bổ sung bằng chứng nguồn còn thiếu. Figure 7 Philly dùng trace thực, Figure 8 dùng workload synthetic. Không ghi đè output cũ khi nguồn không tương thích. |
+| 4 | Hoàn thiện đối chiếu và Google Docs cho mọi hình | Cập nhật cả hình đã xong trước đó (9, 10). Có ảnh local, cách đọc, tham số, kết quả và giới hạn. Lưu riêng ngày snapshot và trạng thái kiểm chứng. |
+| 5 | Tổng kiểm tra và kết thúc | Mọi hình đủ cấu hình, ảnh và báo cáo khớp output; những sai khác được giải thích hoặc ghi rõ chưa giải quyết. Chỉ tắt lịch khi không còn việc bắt buộc. |
+
+Ralph đang chạy dùng hàng đợi đã nạp trong bộ nhớ. Kế hoạch này hướng dẫn phiên giám sát; không làm thay đổi thứ tự của tiến trình đang hoạt động. Các bước bổ sung 7/8 cần được khởi chạy có kiểm soát sau khi kiểm tra tiến trình và tài nguyên.
+
+## Quy trình bắt buộc sau mỗi sweep
+
+1. Kiểm tra đủ cấu hình, không trùng, trace/source hash, số job, seed, warmup và metric hữu hạn.
+2. Tính lại metric từ mảng output khi có dữ liệu; công bố rõ trường hợp chỉ còn scalar (Figure 9).
+3. Dùng đúng notebook và công thức chuẩn hóa. Không dùng diagnostic làm hình bài báo. Kiểm tra nhãn tỷ lệ 0–1 dù notebook ghi % hoặc $.
+4. Đối chiếu đúng hình trong PDF bài báo. Phân biệt so xu hướng, so tọa độ trích PDF và so cùng cấu hình; không gọi những mức này tương đương.
+5. Lưu ảnh, metrics CSV, checks và nhận xét vào báo cáo repo. Commit/push chọn file trên phuc; không đẩy trace, pickle hoặc checkpoint lớn.
+6. Cập nhật Google Docs: mục tiêu → khái niệm/cách đọc → dữ liệu và tham số → cách chạy → kết quả → bằng chứng đánh giá → giới hạn. Chèn ảnh local trực tiếp; với OO/No-OO, nét liền/đứt đều có thể là local, phải ghi đúng ý nghĩa.
+7. Xác nhận Docs đã lưu và ảnh hiển thị. Nếu kết nối lỗi, lưu bản dự phòng local, ghi rõ chưa đồng bộ; lần giám sát sau xử lý tiếp.
+
+## Nguồn trạng thái và tài liệu
+
+- Tiến trình: `reproduction_results/ralph/status.json`, `journal.jsonl`, log stdout/stderr và PID thực tế.
+- Figure 9: `reproduction/report/fig09_local/`; Figure 10: `reproduction/report/fig10_local/`; Figure 11: `reproduction/report/fig11_local/`.
+- Báo cáo repo: `reproduction/report/REPORT_VI.md`.
+- Google Docs: https://docs.google.com/document/d/1rjhOPMoRO0BcVyg7dYwuV8q6wrOW15Fqd60DylP-9yA/edit
+- Tab 00 là kế hoạch; các tab 07–16 chứa báo cáo hình. Số tab có thể khác số hình upstream: xác minh caption, script và notebook trước khi ghi.
+
+Nếu dừng: đọc lỗi, sửa dựa trên bằng chứng, xác nhận PID/lock, rồi resume manifest hợp lệ. Không khởi chạy lại cấu hình đã hoàn tất. Giữ thông báo theo yêu cầu người dùng: chỉ thông báo khi có hoàn tất, lỗi hoặc cần can thiệp.
