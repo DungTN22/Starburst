@@ -8,6 +8,8 @@ Cập nhật 01/11/2026. Thư mục làm việc: C:\Starburst; nhánh công bố
 
 ## Mục tiêu hoàn thành
 
+Yêu cầu bổ sung 02/11/2026: mỗi tab hình trong Docs phải có mục **Thời gian chạy**, cập nhật hồi tố cả các hình đã hoàn tất. Ghi thời điểm bắt đầu/kết thúc theo Asia/Saigon khi có log, số cấu hình hoàn tất/tổng, tổng seconds của cấu hình thành công, thời gian kiểm tra/vẽ nếu có đo. Tách thời gian lịch với thời gian thực thi, gián đoạn và retry. Không gọi tổng thời lượng cấu hình song song là elapsed thực. Thiếu log thì ghi chưa có số liệu, không ước lượng thành kết quả đo. Đây là điều kiện hoàn tất tài liệu trước khi tắt máy.
+
 Mỗi hình cần đủ cấu hình local, kiểm tra dữ liệu và cấu hình, dựng bằng đúng notebook, đối chiếu bài báo, rồi có ảnh và phần giải thích dễ trình bày trong đúng tab Google Docs. Chạy xong simulator chỉ hoàn thành một bước.
 
 ## Thứ tự thực hiện
