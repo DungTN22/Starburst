@@ -213,7 +213,8 @@ class ArtifactEvalGenerator(JobGenerator):
         gpu_dist = self.config["gpu_dist"]
         gpus = int(np.random.choice(self.config["gpu_sizes"], p=gpu_dist))
         self.cached_values["gpu"] = gpus
-        return {"cpu": 3 * gpus}
+        # return {"cpu": 3 * gpus}
+        return {"cpu": max(1, 1 * gpus)}
 
     def get_duration(self):
         generated_duration = super().get_duration()

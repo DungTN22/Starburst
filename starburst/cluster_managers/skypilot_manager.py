@@ -16,19 +16,23 @@ def launch_skypilot_job(job_name, job_command, job_resources, preempted=False):
         setup=None,
         run=job_command,
     )
-    num_cpus = job_resources['cpu']
+    num_cpus = job_resources.get('cpu', 1)
     num_cpus = f'{num_cpus}+'
-    num_gpus = None if job_resources['gpu'] == 0 else {
-        'V100': job_resources['gpu']
-    }
-    task.set_resources(
-        {sky.Resources(cloud=sky.GCP(), cpus=num_cpus, accelerators=num_gpus)})
+    
+    task.set_resources({
+        sky.Resources(
+            cloud=sky.AWS(), 
+            cpus=num_cpus, 
+            region='us-east-1' # Trùng với region trong aws configure
+        )
+    })
+    
     job_id = str(uuid.uuid4())[:8]
     sky.launch(
         cluster_name=f'{job_name}-{job_id}',
         task=task,
-        idle_minutes_to_autostop=1,
-        down=True,
+        idle_minutes_to_autostop=1, # Tự tắt máy sau 1 phút rảnh
+        down=True,                  # Tự huỷ máy ảo để ngừng tính tiền
         detach_setup=True,
         detach_run=True,
         stream_logs=False,
