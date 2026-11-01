@@ -2,7 +2,7 @@
 
 ## Yêu cầu tắt máy sau khi hoàn tất (02/11/2026)
 
-Người dùng đã yêu cầu chạy xong thì tắt máy. Chỉ thực hiện khi toàn bộ kế hoạch hoàn tất, kết quả đã lưu, Docs/GitHub đã cập nhật thành công và không còn tiến trình mô phỏng hoặc ghi dữ liệu. Không tắt khi chỉ xong một sweep, khi có lỗi hay còn hình thiếu. Khi đủ điều kiện: lưu tổng kết, xóa lịch giám sát rồi gọi `shutdown.exe /s /t 120`, không dùng `/f`. Thông báo máy sẽ tắt sau hai phút; có thể hủy bằng `shutdown /a`. Không lên lịch tắt theo thời gian ước lượng.
+Người dùng đã yêu cầu chạy xong thì tắt máy. Chỉ thực hiện khi toàn bộ kế hoạch hoàn tất, kết quả đã lưu, Docs/GitHub đã cập nhật thành công và không còn tiến trình mô phỏng hoặc ghi dữ liệu. Không tắt khi chỉ xong một sweep, khi có lỗi hay còn hình thiếu. Khi đủ điều kiện: lưu tổng kết, xóa lịch giám sát rồi gọi `shutdown.exe /s /t 0`, không dùng `/f` hoặc timeout dương (Windows ngầm ép đóng khi timeout dương). Nếu ứng dụng chưa lưu chặn tắt máy, không ép đóng. Không lên lịch tắt theo thời gian ước lượng.
 
 Cập nhật 01/11/2026. Thư mục làm việc: C:\Starburst; nhánh công bố: phuc.
 
