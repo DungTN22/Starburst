@@ -1,0 +1,14 @@
+{
+  "completed_audited": 176,
+  "expected": 224,
+  "complete": false,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "jobs_each": [
+    83154
+  ],
+  "max_recomputed_jct_error_hours": 1.4299672557172016e-13,
+  "plot_source": "Released Figure 11 notebook cells 3 and 4",
+  "plot_rendered": false,
+  "paper_numeric_comparison": "pending"
+}

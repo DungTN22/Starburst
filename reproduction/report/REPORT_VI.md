@@ -69,6 +69,12 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 
 Giới hạn kiểm tra: runner Figure 9 chỉ lưu metric scalar, không lưu mảng từng job, nên chưa thể tính lại độc lập JCT từ các checkpoint này. Việc kiểm tra hash và đủ cấu hình không thay thế kiểm tra đó. Ralph vẫn tiếp tục sweep OO/No-OO và các hình kế tiếp; Figure 7 Philly và Figure 8 đầy đủ vẫn còn thiếu.
 
+## Figure 11 — snapshot kiểm tra trong khi sweep đang chạy
+
+Snapshot ngày 01/11/2026 đã kiểm tra **176/224 cấu hình hoàn tất**, mỗi cấu hình dùng **83.154 job từ trace Philly thực**. Hash trace và mã nguồn khớp manifest; cấu hình trong từng pickle khớp grid; metric scalar khớp output đầy đủ. Tính lại JCT từ `start - arrival + runtime` theo warmup inclusive cho sai lệch lớn nhất **1,430 × 10⁻¹³ giờ**. [Checks](fig11_local/checks.json), [audit](fig11_local/audit.csv), [metrics](fig11_local/metrics.csv).
+
+Đây là kiểm tra nội bộ snapshot, **chưa phải kết quả đầy đủ hay kiểm chứng so với bài báo**. Chưa vẽ ảnh Figure 11 khi thiếu cấu hình để tránh trình bày mẫu số chuẩn hóa dở dang như kết quả cuối. Kiểm tra phần đã chạy bằng `python reproduction/render_fig11.py --audit-only`; sau khi đủ 224 cấu hình, dùng `python reproduction/render_fig11.py` để kiểm tra lại toàn bộ và dựng hình bằng đúng cells 3–4 notebook Figure 11.
+
 ## Figure 10 — ablation waiting policy và out-of-order
 
 ### Cập nhật mô phỏng local ngày 01/11/2026

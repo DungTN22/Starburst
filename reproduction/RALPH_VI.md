@@ -11,3 +11,5 @@ Checkpoint, log và manifest nằm trong `reproduction_results/ralph/`; thư m�
 Sửa lỗi gõ `contant-0.25` trong fig10 thành `constant-0.25`, bỏ các cấu hình trùng hoàn toàn và ghi lại trong manifest. Không chỉnh simulator hoặc tham số để ép khớp ảnh. Tối đa ba lần thử mỗi cấu hình; khi vẫn lỗi hoặc dung lượng trống dưới 3 GiB, dừng và giữ checkpoint.
 
 `diagnostic_local.png` chỉ là hình kiểm tra số liệu đang chạy, chưa phải bố cục của bài báo. Hoàn tất simulator không đồng nghĩa hoàn tất kiểm chứng: cần dựng hình theo notebook đúng số hình, kiểm tra đầy đủ cấu hình/metric và đối chiếu với bài báo rồi mới cập nhật kết luận báo cáo. Ảnh PDF upstream không được gọi là kết quả mô phỏng mới.
+
+Figure 11: `python reproduction/render_fig11.py --audit-only` kiểm tra snapshot checkpoint đã hoàn tất mà không vẽ hình dở dang. Khi đủ 224 cấu hình, chạy `python reproduction/render_fig11.py` để kiểm tra lại hash, cấu hình và JCT từng job, rồi chạy cells 3–4 notebook tác giả. Output báo cáo ở `reproduction/report/fig11_local/`. Hình này dùng trace Philly thực, không phải 300.000 job synthetic; số job cần lấy từ output.
