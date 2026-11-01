@@ -91,6 +91,8 @@ Sweep waiting-policy Pareto đã hoàn thành **88/88 cấu hình riêng biệt*
 
 ### Panel OO/No-OO đã hoàn tất
 
+Đã viết lại tab “10 Pareto và OO” trong Google Docs ngày 01/11/2026, gồm mục tiêu, khái niệm Pareto/OO/JCT, cách đọc, bảng tham số, cách chạy, kết quả, giới hạn kiểm chứng và cả hai ảnh local. Đã xác nhận ảnh hiển thị và Saved to Drive. Bản nội dung dự phòng: [figure10_docs.html](figure10_docs.html).
+
 Sweep thứ hai đã hoàn tất **74/74 cấu hình**, mỗi cấu hình 300.000 job Philly synthetic, seed 1337. Đã kiểm tra hash trace và toàn bộ nguồn trong manifest, cấu hình từng checkpoint, số job và metric hữu hạn. Tính lại JCT từ mảng output của cả 74 cấu hình cho sai lệch lớn nhất **5,912 × 10⁻¹² giờ**.
 
 ![Figure 10b — kết quả local OO/No-OO](fig10_local/figure10b_oo_local.png)
