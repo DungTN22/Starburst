@@ -1,0 +1,14 @@
+{
+  "completed_audited": 27,
+  "expected": 53,
+  "complete": false,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "jobs_each": [
+    300000
+  ],
+  "max_recomputed_jct_error_hours": 1.5631940186722204e-13,
+  "plot_source": "Released Figure 13 notebook: Philly cells 7-8, Helios cells 3-4",
+  "plot_rendered": false,
+  "paper_numeric_comparison": "pending"
+}
