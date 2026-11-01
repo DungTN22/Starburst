@@ -128,3 +128,11 @@ So trực quan Figure 12 trang PDF 12/trang in 47 cho xu hướng tương tự: 
 Thời gian Philly theo journal: 23:17:49 ngày 01/11 đến 03:17:47 ngày 02/11/2026 (Asia/Saigon), khoảng lịch 3:59:58. Tổng seconds của các cấu hình thành công 10565,462646 giây (2:56:05), không gồm setup, vẽ, lượt dở dang/retry hoặc khoảng dừng. Không quy chênh lệch toàn bộ thành downtime. Chưa đo riêng thời gian audit/vẽ. Đã bổ sung mục thời gian và ảnh vào tab 13 Google Docs.
 
 [Checks](fig13_local/philly/checks.json), [metrics](fig13_local/philly/metrics.csv), [audit](fig13_local/philly/audit.csv). Chạy lại `python reproduction/render_fig13.py --dataset philly`.
+
+## Figure 13 — hai sweep local đã hoàn tất
+
+Philly 53/53 và Helios 56/56, tổng 109 cấu hình. Helios kiểm tra hash/trace/cấu hình và JCT tính lại sai lệch tối đa 1,823 × 10⁻¹² giờ. Dùng cells 3–4 notebook gốc cho panel Helios. Đã đối chiếu trực quan Figure 13 trang PDF 13/trang in 48: xu hướng đường và marker tương tự; chưa xác minh sai số từng điểm. Các trạng thái thiếu Helios ở phần snapshot phía trên đã được cập nhật bởi mục này.
+
+![Figure 13 — Helios local](fig13_local/helios/figure13_local.png)
+
+Helios bắt đầu 03:17:58 và kết thúc 04:59:21 ngày 02/11/2026 (Asia/Saigon), khoảng lịch 1:41:23; tổng thời lượng cấu hình thành công 6058,511258 giây (1:40:59), không gồm setup/vẽ và thời gian ngoài các cấu hình thành công. Chưa đo riêng audit/vẽ. Đã bổ sung kết quả, ảnh và bảng thời gian cả hai panel trong tab 13 Docs. [Checks Helios](fig13_local/helios/checks.json). Ralph tiếp tục data gravity.
