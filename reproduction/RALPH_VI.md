@@ -1,0 +1,13 @@
+# Vòng lặp Ralph cho các hình còn lại
+
+Chạy từ repo: `python reproduction/ralph_figures.py`.
+Kiểm tra grid: `python reproduction/ralph_figures.py --dry-run`.
+Kiểm tra một cấu hình nhỏ: `python reproduction/ralph_figures.py --smoke`.
+
+Vòng lặp chạy Figure 10, 11, 12, 13, data gravity, burstiness và queue/binpacking theo script gốc. Script upstream gọi burstiness là fig14 và queue/binpacking là fig15; thứ tự tab Docs có thể khác. Figure 9 chạy riêng bằng `fig09/run_fig9.py`.
+
+Checkpoint, log và manifest nằm trong `reproduction_results/ralph/`; thư mục này bị Git bỏ qua. Mỗi cấu hình lưu kết quả simulator nén và summary JSON trước khi chạy tiếp. Khi chạy lại, kiểm tra manifest và bỏ qua cấu hình hoàn tất. Không chạy hai controller cùng thư mục. Nếu controller dừng đột ngột, kiểm tra PID trong lock.json trước khi xử lý lock cũ.
+
+Sửa lỗi gõ `contant-0.25` trong fig10 thành `constant-0.25`, bỏ các cấu hình trùng hoàn toàn và ghi lại trong manifest. Không chỉnh simulator hoặc tham số để ép khớp ảnh. Tối đa ba lần thử mỗi cấu hình; khi vẫn lỗi hoặc dung lượng trống dưới 3 GiB, dừng và giữ checkpoint.
+
+`diagnostic_local.png` chỉ là hình kiểm tra số liệu đang chạy, chưa phải bố cục của bài báo. Hoàn tất simulator không đồng nghĩa hoàn tất kiểm chứng: cần dựng hình theo notebook đúng số hình, kiểm tra đầy đủ cấu hình/metric và đối chiếu với bài báo rồi mới cập nhật kết luận báo cáo. Ảnh PDF upstream không được gọi là kết quả mô phỏng mới.
