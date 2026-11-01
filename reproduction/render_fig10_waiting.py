@@ -41,7 +41,7 @@ def main():
     (out/'checks.json').write_text(json.dumps(dict(configurations=len(rows),expected=len(manifest['configs']),
         all_present=True,jobs_each=300000,max_recomputed_jct_error_hours=maximum,
         plot_source='Released Figure 10 notebook cells 3 and 4',
-        paper_numeric_comparison='pending',other_panel='OO/No-OO sweep still running'),indent=2))
+        paper_numeric_comparison='pending',other_panel='See oo_checks.json for the separately audited OO/No-OO sweep'),indent=2))
     print('PASS',len(rows),maximum)
 
 if __name__=='__main__':main()

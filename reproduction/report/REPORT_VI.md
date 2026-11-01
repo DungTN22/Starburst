@@ -77,7 +77,17 @@ Sweep waiting-policy Pareto đã hoàn thành **88/88 cấu hình riêng biệt*
 
 ![Figure 10a — mô phỏng local đầy đủ waiting-policy Pareto](fig10_local/figure10a_waiting_policy_local.png)
 
-Đã tính lại mean JCT từ mảng job của cả 88 checkpoint; sai lệch lớn nhất so với metric simulator là **1,823 × 10⁻¹² giờ**. [Checks](fig10_local/checks.json), [metrics](fig10_local/waiting_policy_metrics.csv), [audit](fig10_local/waiting_policy_audit.csv). Đây là kiểm tra nội bộ output, chưa phải kiểm chứng sai số với bài báo. Panel OO/No-OO vẫn đang mô phỏng; chưa kết luận tái lập toàn bộ Figure 10. Nhãn Cloud Cost (%) được giữ theo notebook tác giả, dù số trên trục là tỷ lệ 0–1.
+Đã tính lại mean JCT từ mảng job của cả 88 checkpoint; sai lệch lớn nhất so với metric simulator là **1,823 × 10⁻¹² giờ**. [Checks](fig10_local/checks.json), [metrics](fig10_local/waiting_policy_metrics.csv), [audit](fig10_local/waiting_policy_audit.csv). Đây là kiểm tra nội bộ output, chưa phải kiểm chứng sai số với bài báo. Nhãn Cloud Cost (%) được giữ theo notebook tác giả, dù số trên trục là tỷ lệ 0–1.
+
+### Panel OO/No-OO đã hoàn tất
+
+Sweep thứ hai đã hoàn tất **74/74 cấu hình**, mỗi cấu hình 300.000 job Philly synthetic, seed 1337. Đã kiểm tra hash trace và toàn bộ nguồn trong manifest, cấu hình từng checkpoint, số job và metric hữu hạn. Tính lại JCT từ mảng output của cả 74 cấu hình cho sai lệch lớn nhất **5,912 × 10⁻¹² giờ**.
+
+![Figure 10b — kết quả local OO/No-OO](fig10_local/figure10b_oo_local.png)
+
+Ảnh vẽ bằng đúng cells 7–8 notebook Figure 10. Nét liền là OO, nét đứt là No-OO; **cả hai đều là mô phỏng local**, không phải một nét từ bài báo. Chi phí chia cho max của 74 cấu hình, mẫu số 257219,459722 simulator units. Các điểm marker giữ đúng factor notebook: Compute-Wait 0,08 và Star-Wait 0,8. Ở marker Compute-Wait, OO giảm cost từ 114709,201667 xuống 35739,578889 và JCT từ 4,141421 xuống 4,105550 giờ; Star-Wait tương ứng 175342,326944 xuống 39740,501111 và 4,306546 xuống 4,129397 giờ.
+
+Đối chiếu trực quan Figure 10b ở trang PDF 12/trang in 47 cho cùng xu hướng OO kéo đường chi phí–JCT xuống và sang trái. Chưa trích tọa độ từng điểm bài báo để xác minh sai số; **đủ sweep và kiểm tra nội bộ không đồng nghĩa tái lập số liệu bài báo chính xác**. [Checks](fig10_local/oo_checks.json), [metrics](fig10_local/oo_metrics.csv), [audit](fig10_local/oo_audit.csv). Vẽ lại bằng `python reproduction/render_fig10_oo.py`. Ralph đã chuyển tiếp sang sweep Figure 11 (224 cấu hình).
 
 Ảnh hai panel dưới đây được ghép từ các PDF Figure 10 đã có trong checkout upstream: `waiting_policies_ablation.pdf` và `loop_pareto.pdf`. Panel trái là ablation waiting policy; panel phải so sánh OO và No-OO trên đường Pareto. Đây là ảnh tham chiếu/khôi phục output của notebook tác giả, chưa được gắn nhãn là một lượt simulator mới nếu chưa có đủ log 300.000 job tương ứng.
 

@@ -1,0 +1,11 @@
+{
+  "configurations": 74,
+  "expected": 74,
+  "jobs_each": 300000,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "max_recomputed_jct_error_hours": 5.9117155615240335e-12,
+  "plot_source": "Released Figure 10 notebook cells 7 and 8",
+  "normalization_denominator": 257219.45972222282,
+  "paper_numeric_comparison": "pending"
+}
