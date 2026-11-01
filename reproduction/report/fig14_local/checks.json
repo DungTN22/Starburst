@@ -1,0 +1,14 @@
+{
+  "completed_audited": 192,
+  "expected": 192,
+  "complete": true,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "jobs_each": [
+    83154
+  ],
+  "max_recomputed_jct_error_hours": 1.2878587085651816e-13,
+  "plot_source": "Released Figure 14 appendix notebook cells 15 and 16",
+  "plot_rendered": true,
+  "paper_numeric_comparison": "pending"
+}

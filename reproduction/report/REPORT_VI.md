@@ -136,3 +136,13 @@ Philly 53/53 và Helios 56/56, tổng 109 cấu hình. Helios kiểm tra hash/tr
 ![Figure 13 — Helios local](fig13_local/helios/figure13_local.png)
 
 Helios bắt đầu 03:17:58 và kết thúc 04:59:21 ngày 02/11/2026 (Asia/Saigon), khoảng lịch 1:41:23; tổng thời lượng cấu hình thành công 6058,511258 giây (1:40:59), không gồm setup/vẽ và thời gian ngoài các cấu hình thành công. Chưa đo riêng audit/vẽ. Đã bổ sung kết quả, ảnh và bảng thời gian cả hai panel trong tab 13 Docs. [Checks Helios](fig13_local/helios/checks.json). Ralph tiếp tục data gravity.
+
+## Figure 14 — data gravity hoàn tất 192/192
+
+83.154 job Philly thực/cấu hình, 32 mức node × 3 policy × DG {-1;0,25 giờ}. Đã kiểm tra hash nguồn/trace, cấu hình, metric và JCT. Mảng runtime lưu trước bước DG nên kiểm tra phải cộng 0,25 giờ đúng cho TIMEOUT-CLOUD; sai lệch lớn nhất 1,288 × 10⁻¹³ giờ. Dựng bằng appendix notebook cells 15–16, đúng Figure 14 trong PDF.
+
+![Figure 14 — data gravity local](fig14_local/figure14_local.png)
+
+Nét liền No-DG, nét chấm DG, đều local. Tiết kiệm so No-Wait không DG cùng node, nhân 2,5 và chia max trị tuyệt đối. Giá trị âm thể hiện cost cao hơn baseline. Mô hình DG cộng 15 phút cố định, không đo truyền mạng thực. So trực quan Figure 14 trang PDF 13/trang in 48 cho xu hướng tương tự; chưa xác minh sai số từng điểm.
+
+Thời gian: 04:59:26 → 06:17:30 ngày 02/11/2026, Asia/Saigon; khoảng lịch 1:18:04; tổng cấu hình thành công 4650,941977 giây (1:17:31). Không gồm setup/vẽ/retry/khoảng dừng; chưa đo riêng audit/vẽ. Đã viết lại tab 14 Docs và chèn ảnh. [Checks](fig14_local/checks.json), [metrics](fig14_local/metrics.csv), [audit](fig14_local/audit.csv). Chạy lại `python reproduction/render_fig14.py`.
