@@ -1,0 +1,12 @@
+{
+  "configurations": 156,
+  "expected": 156,
+  "jobs_each": 300000,
+  "source_hashes_match": true,
+  "trace_hash_matches": true,
+  "mean_gpu_runtime_hours": 10.622266363888889,
+  "plot_source": "Original notebook cells 3 and 4",
+  "normalization": "2.5*(No-Wait cost - policy cost), divided by maximum over all 156 configurations",
+  "limitation": "Only scalar checkpoints retained: independent per-job JCT recomputation unavailable",
+  "paper_numeric_comparison": "pending"
+}

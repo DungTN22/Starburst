@@ -57,6 +57,18 @@ Các ảnh trong báo cáo là snapshot cố định, không tự cập nhật k
 
 Đã chạy pipeline rút gọn cho cả Figure 7 Helios/Philly (2.000 job, warmup 100, 64 node, đủ 5 policy) và Figure 8 Helios/Philly (20.000 job, warmup 5.000, một cấu hình mỗi trace). Đây là kiểm tra tính chạy được của code, không phải bằng chứng full bổ sung. Đã kiểm tra số lượng grid, đường dẫn tương đối, phép trích vector và xuất hình chồng bằng code chuẩn bị công bố.
 
+## Figure 9 — sweep local hoàn tất ngày 01/11/2026
+
+Đã hoàn tất **156/156 cấu hình** (26 arrival rate × 6 policy), mỗi cấu hình 300.000 job, Helios synthetic, seed 1994, 64 node × 8 GPU, 48 CPU/node, warmup 5.000. Kiểm tra lại grid bằng filter gốc, index/policy/arrival/job count, metric hữu hạn, hash trace và năm file nguồn so với manifest đều đạt. Không chạy lại sweep đã hoàn tất.
+
+![Figure 9 — kết quả simulator local, vẽ bằng notebook tác giả](fig09_local/figure9_local.png)
+
+Ảnh dùng đúng cells 3–4 của `fig9_ablate_waiting_policy.ipynb`. Trục X dùng arrival × trung bình GPU-runtime / 512. Trục Y trái là 2,5 × (cost No-Wait − cost policy), rồi chia cho giá trị lớn nhất của toàn bộ sweep. Vì đã đủ 156 cấu hình, mẫu số snapshot này không còn là mẫu số của sweep dở dang. Nhãn “Cost Savings ($)” được giữ theo notebook, nhưng các giá trị 0–1 thực tế đã chuẩn hóa, không phải USD tuyệt đối. [Metrics](fig09_local/metrics.csv), [checks](fig09_local/checks.json). Chạy lại bước kiểm tra/vẽ: `python reproduction/render_fig09.py`.
+
+Đã đối chiếu trực quan với Figure 9 ở trang PDF 12/trang in 47 của bài báo (SHA-256 `12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9`): đường tiết kiệm có đỉnh gần tải 1, Compute-Wait cao nhất rồi Star-Wait; Constant-Wait có mức tiết kiệm thấp và JCT gần No-Wait. Đây là đối chiếu xu hướng, **chưa có kiểm chứng sai số từng điểm từ PDF**. Chẳng hạn tại arrival 48 (s = 0,995837), Compute-Wait local có JCT 1,668177 giờ, tăng 4,8879% so với No-Wait 1,590438 giờ; văn bản bài báo nêu khoảng 6% tại s = 1. Giữ nguyên sai khác này, không điều chỉnh số để ép khớp.
+
+Giới hạn kiểm tra: runner Figure 9 chỉ lưu metric scalar, không lưu mảng từng job, nên chưa thể tính lại độc lập JCT từ các checkpoint này. Việc kiểm tra hash và đủ cấu hình không thay thế kiểm tra đó. Ralph vẫn tiếp tục sweep OO/No-OO và các hình kế tiếp; Figure 7 Philly và Figure 8 đầy đủ vẫn còn thiếu.
+
 ## Figure 10 — ablation waiting policy và out-of-order
 
 ### Cập nhật mô phỏng local ngày 01/11/2026
