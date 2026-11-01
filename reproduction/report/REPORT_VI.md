@@ -118,3 +118,13 @@ Nguồn code: `simulator_scripts/fig10.sh` và `skyburst/notebooks/fig10_ablate_
 So trực quan Figure 12 trang PDF 12/trang in 47 cho xu hướng tương tự: P90 wait của Compute/Star gần 0 ở nhiều tải, P99 wait tăng ở nhóm đuôi. Chưa xác minh sai số từng điểm bài báo. Tại 64 node, mean wait Constant/Compute/Star lần lượt 0,019044/0,036718/0,026470 giờ; P90 wait 0,024444/0/0; P99 wait 0,446944/0,416919/0,25. Vì vậy không suy diễn cả phân bố đều cải thiện chỉ từ P90.
 
 [Checks](fig12_local/checks.json), [audit](fig12_local/audit.csv), [metrics](fig12_local/metrics.csv). Vẽ lại: `python reproduction/render_fig12.py`. Đã viết lại tab 12 Docs và chèn ảnh local. Ralph tiếp tục sweep waiting budget Figure 13.
+
+## Figure 13 — Philly đủ 53/53, Helios chưa hoàn tất
+
+Đã dựng panel Philly bằng cells 7–8 notebook tác giả và kiểm tra đủ 53 cấu hình × 300.000 job. Hash nguồn/trace và cấu hình khớp; JCT tính lại lệch tối đa 1,563 × 10⁻¹³ giờ. Chưa xác minh sai số từng điểm bài báo; panel Helios đang mô phỏng nên chưa coi toàn bộ Figure 13 hoàn tất.
+
+![Figure 13 — Philly local](fig13_local/philly/figure13_local.png)
+
+Thời gian Philly theo journal: 23:17:49 ngày 01/11 đến 03:17:47 ngày 02/11/2026 (Asia/Saigon), khoảng lịch 3:59:58. Tổng seconds của các cấu hình thành công 10565,462646 giây (2:56:05), không gồm setup, vẽ, lượt dở dang/retry hoặc khoảng dừng. Không quy chênh lệch toàn bộ thành downtime. Chưa đo riêng thời gian audit/vẽ. Đã bổ sung mục thời gian và ảnh vào tab 13 Google Docs.
+
+[Checks](fig13_local/philly/checks.json), [metrics](fig13_local/philly/metrics.csv), [audit](fig13_local/philly/audit.csv). Chạy lại `python reproduction/render_fig13.py --dataset philly`.
