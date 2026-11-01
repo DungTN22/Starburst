@@ -1,0 +1,15 @@
+{
+  "completed_audited": 96,
+  "expected": 96,
+  "complete": true,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "jobs_each": [
+    170384
+  ],
+  "max_recomputed_metric_error_hours": 9.00390872971002e-13,
+  "plot_source": "Released Figure 12 notebook cells 3-6 and 8-11",
+  "plot_rendered": true,
+  "paper_numeric_comparison": "pending",
+  "caveat": "Notebook solid curve labelled 50% uses mean, not median; 99_wait capped at 24 hours in simulator"
+}

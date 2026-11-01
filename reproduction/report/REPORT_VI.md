@@ -106,3 +106,15 @@ Sweep thứ hai đã hoàn tất **74/74 cấu hình**, mỗi cấu hình 300.00
 ![Figure 10: ba subplot liên tiếp — waiting-policy ablation và out-of-order ablation](figures/figure10_three_panels.png)
 
 Nguồn code: `simulator_scripts/fig10.sh` và `skyburst/notebooks/fig10_ablate_pareto.ipynb`. Để chạy lại từ đầu, cần trace Helios/Philly, tạo log bằng `run_simulator_sweep.py`, sau đó nạp log vào notebook và gọi `simulator_plotting_fn` như trong notebook. Các policy và tham số phải giữ nguyên script; không dùng ảnh PDF để tạo lại số liệu.
+
+## Figure 12 — hoàn tất 96/96 và cập nhật Docs
+
+Đã chạy đủ 96 cấu hình (32 node × 3 policy), 170.384 job Helios thực mỗi cấu hình, seed 1994, warmup 5.000. Hash nguồn/trace và cấu hình khớp manifest. Tính lại mean JCT/mean wait, P90/P99 chờ và JCT theo nearest và cap 99_wait=24 giờ cho sai lệch tối đa **9,004 × 10⁻¹³ giờ**.
+
+![Figure 12 — bốn panel local](fig12_local/figure12_local.png)
+
+Ảnh dùng cells 3–6, 8–11 notebook tác giả, ghép theo thứ tự chờ90/chờ99/JCT90/JCT99. **Nhãn nét liền 50% trong notebook không khớp metric:** code vẽ mean, không phải median/P50. Giữ nguyên hình để truy nguyên, diễn giải đúng là trung bình. Không thay đổi simulator. P99 waiting có cap 24 giờ trong code gốc.
+
+So trực quan Figure 12 trang PDF 12/trang in 47 cho xu hướng tương tự: P90 wait của Compute/Star gần 0 ở nhiều tải, P99 wait tăng ở nhóm đuôi. Chưa xác minh sai số từng điểm bài báo. Tại 64 node, mean wait Constant/Compute/Star lần lượt 0,019044/0,036718/0,026470 giờ; P90 wait 0,024444/0/0; P99 wait 0,446944/0,416919/0,25. Vì vậy không suy diễn cả phân bố đều cải thiện chỉ từ P90.
+
+[Checks](fig12_local/checks.json), [audit](fig12_local/audit.csv), [metrics](fig12_local/metrics.csv). Vẽ lại: `python reproduction/render_fig12.py`. Đã viết lại tab 12 Docs và chèn ảnh local. Ralph tiếp tục sweep waiting budget Figure 13.
