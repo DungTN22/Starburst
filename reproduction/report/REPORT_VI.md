@@ -146,3 +146,15 @@ Helios bắt đầu 03:17:58 và kết thúc 04:59:21 ngày 02/11/2026 (Asia/Sai
 Nét liền No-DG, nét chấm DG, đều local. Tiết kiệm so No-Wait không DG cùng node, nhân 2,5 và chia max trị tuyệt đối. Giá trị âm thể hiện cost cao hơn baseline. Mô hình DG cộng 15 phút cố định, không đo truyền mạng thực. So trực quan Figure 14 trang PDF 13/trang in 48 cho xu hướng tương tự; chưa xác minh sai số từng điểm.
 
 Thời gian: 04:59:26 → 06:17:30 ngày 02/11/2026, Asia/Saigon; khoảng lịch 1:18:04; tổng cấu hình thành công 4650,941977 giây (1:17:31). Không gồm setup/vẽ/retry/khoảng dừng; chưa đo riêng audit/vẽ. Đã viết lại tab 14 Docs và chèn ảnh. [Checks](fig14_local/checks.json), [metrics](fig14_local/metrics.csv), [audit](fig14_local/audit.csv). Chạy lại `python reproduction/render_fig14.py`.
+# Hình 15 — kết quả full ngày 02/11/2026
+
+Sweep burstiness đã hoàn tất **208/208** lúc 22:12:00 Asia/Saigon. Đã kiểm tra source/trace hash, cấu hình, 300.000 job mỗi lượt và tính lại JCT; sai số lớn nhất 1,580957587066223e-13 giờ. Renderer `reproduction/render_fig15.py` chạy đúng cells 3–4 của `fig14_ablate_robustness.ipynb`. Ảnh local: [figure15_local.png](fig15_local/figure15_local.png); metric/audit/checks cùng thư mục.
+
+Đối chiếu trực quan đúng Hình 15, PDF trang 13/trang in 48: tái hiện đường CV=8 có đỉnh tiết kiệm chuẩn hóa cao hơn và JCT ở vùng tải trung bình/cao thấp hơn CV=1. Chưa trích tọa độ PDF, trạng thái so sánh số học từng điểm vẫn pending. JCT cực đại theo CV 1/2/4/8 lần lượt 4,535257 / 4,523345 / 4,477870 / 4,377489 giờ. Không suy rộng thành JCT giảm tại mọi tải: tại arrival rate 32, CV=8 có JCT 4,161736 so với 4,118196 giờ ở CV=1.
+
+Chi phí tiết kiệm theo notebook là `2.5*(NoWaitCost-StarburstCost)` ghép cùng CV/rate, rồi chia giá trị tiết kiệm lớn nhất của sweep. Nhãn $ giữ từ notebook nhưng số đã chuẩn hóa. Tất cả đường trong ảnh là kết quả local.
+
+Thời gian bắt đầu 02/11/2026 06:17:36, kết thúc 22:12:00; thời gian lịch 15:54:24. Tổng seconds checkpoint thành công 47984.69179272652 (13:19:44.69). Có lượt bị ngắt/resume; chưa đo riêng thời gian gián đoạn/retry/kiểm tra/vẽ, không coi chênh lệch với thời gian lịch là downtime thuần.
+
+Đã viết lại tab **15 Burstiness** (`t.6j8n3z1o3b7w`), chèn ảnh local và xác nhận Saved to Drive, ảnh hiển thị. Bản nội dung: `figure15_docs.html`; bằng chứng local: `figure15_docs_proof.png`. Ralph tiếp tục scheduling Hình 16; toàn kế hoạch chưa hoàn tất.
+
