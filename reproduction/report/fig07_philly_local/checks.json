@@ -1,0 +1,14 @@
+{
+  "runs": 160,
+  "expected_runs": 160,
+  "all_policy_node_pairs_present": true,
+  "baseline_costs_nonnegative": true,
+  "trace_matches_notebook": {
+    "gpu_hours_reference": 1155998.77277777,
+    "arrival_span_hours_reference": 2559.3205555555555,
+    "gpu_hours_match": true,
+    "arrival_span_match": false
+  },
+  "not_a_full_figure_reproduction": true,
+  "reason": "Philly panel only; no numeric comparison against published logs yet."
+}

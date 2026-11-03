@@ -1,0 +1,9 @@
+{
+  "completed": 160,
+  "source_trace_hash_match": true,
+  "max_jct_error": 1.2878587085651816e-13,
+  "arrival_span_matches_notebook": false,
+  "local_span": 2613.525,
+  "notebook_span": 2559.3205555555555,
+  "paper_comparison": "pending"
+}
