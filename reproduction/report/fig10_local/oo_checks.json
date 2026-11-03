@@ -5,7 +5,22 @@
   "source_and_trace_hashes_match": true,
   "configurations_match": true,
   "max_recomputed_jct_error_hours": 5.9117155615240335e-12,
+  "scalar_checkpoints_match": true,
   "plot_source": "Released Figure 10 notebook cells 7 and 8",
   "normalization_denominator": 257219.45972222282,
+  "zero_wait_cost": 232810.8669444446,
+  "zero_wait_notebook_coordinate": 0.9051059635840243,
+  "maximum_cost_configuration": {
+    "waiting_policy": "linear_capacity",
+    "waiting_factor": 0.2,
+    "loop": 0,
+    "long_job_thres": 0.25,
+    "preempt_cloud_ratio": 3.0,
+    "avg_jct": 4.098163230253726,
+    "total_cloud_cost": 257219.45972222282,
+    "notebook_normalized_cost": 1.0,
+    "zero_wait_relative_cost": 1.1048430131210447
+  },
+  "normalization_scope": "Original notebook maximum over all 74 configurations. Baseline-relative values are diagnostic only and do not replace the plotted values.",
   "paper_numeric_comparison": "pending"
 }

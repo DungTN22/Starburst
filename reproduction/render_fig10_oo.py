@@ -27,7 +27,10 @@ def main():
         assert spec['waiting_policy'] == policy and spec['waiting_factor'] == float(factor)
         assert all(spec[k] == v for k, v in config.items() if k != 'waiting_policy')
         n = len(result['idx']); warm = spec['warmup_jobs']
-        assert n == 300000
+        assert n == 300000 and np.array_equal(result['idx'],np.arange(n))
+        scalar=json.loads((source/f'run_{i:04}.json').read_text())
+        assert scalar['index']==i and scalar['jobs']==n, i
+        assert all(scalar[k]==float(v) for k,v in result['stats'].items()), i
         mask = (result['idx'] >= warm) & (result['idx'] <= n-warm)
         recomputed = float(np.mean((result['start']-result['arrival']+result['runtime'])[mask]))
         error = abs(recomputed-float(result['stats']['avg_jct']))
@@ -40,6 +43,17 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(out/'oo_metrics.csv', index=False)
     pd.DataFrame(audit).to_csv(out/'oo_audit.csv', index=False)
+    maximum=float(df.total_cloud_cost.max())
+    baselines=df[(df.waiting_policy=='linear_cost') & (df.waiting_factor==0)]
+    assert not baselines.empty, 'Missing zero-wait Compute-Wait baseline'
+    baseline=float(baselines.total_cloud_cost.iloc[0])
+    assert baseline>0 and np.allclose(baselines.total_cloud_cost,baseline,rtol=1e-12,atol=1e-7)
+    normalization=df[['waiting_policy','waiting_factor','loop','long_job_thres',
+                      'preempt_cloud_ratio','avg_jct','total_cloud_cost']].copy()
+    normalization['notebook_normalized_cost']=normalization.total_cloud_cost/maximum
+    normalization['zero_wait_relative_cost']=normalization.total_cloud_cost/baseline
+    normalization.to_csv(out/'oo_normalization_audit.csv',index=False)
+    peak=normalization.loc[normalization.total_cloud_cost.idxmax()].to_dict()
     notebook = json.loads((ROOT/'skyburst/notebooks/fig10_ablate_pareto.ipynb').read_text())
     env = dict(plt=plt, np=np, pd=pd, loop_pareto_df=df)
     previous = Path.cwd()
@@ -54,8 +68,12 @@ def main():
     (out/'oo_checks.json').write_text(json.dumps(dict(
         configurations=74, expected=74, jobs_each=300000, source_and_trace_hashes_match=True,
         configurations_match=True, max_recomputed_jct_error_hours=max(a['jct_error_hours'] for a in audit),
+        scalar_checkpoints_match=True,
         plot_source='Released Figure 10 notebook cells 7 and 8',
-        normalization_denominator=float(df.total_cloud_cost.max()),
+        normalization_denominator=maximum,
+        zero_wait_cost=baseline,zero_wait_notebook_coordinate=baseline/maximum,
+        maximum_cost_configuration=peak,
+        normalization_scope='Original notebook maximum over all 74 configurations. Baseline-relative values are diagnostic only and do not replace the plotted values.',
         paper_numeric_comparison='pending'), indent=2))
     print('PASS: 74 configurations, hashes, configuration identity, per-job JCT audit')
 

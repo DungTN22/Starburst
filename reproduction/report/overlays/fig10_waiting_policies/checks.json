@@ -5,7 +5,7 @@
   "paper_form": "Im17",
   "paper_page": 12,
   "local_source": "reproduction\\report\\fig10_local\\figures\\evaluation\\waiting_policy_pareto.pdf",
-  "local_source_sha256": "b082a76d1bc718bc58e57965ccb8056a7a1eecfb5e5b8872e3d7f8cecf5feff2",
+  "local_source_sha256": "bc82293396e0682857ae818f79924f5e70cec4a030126b4484f360ec274a191b",
   "local_savings_normalization_denominator": null,
   "calibration": [
     {
@@ -89,9 +89,9 @@
   ],
   "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
   "overlay_timing": {
-    "started_at": "2026-11-03T22:31:14.654668+07:00",
-    "finished_at": "2026-11-03T22:31:15.121741+07:00",
-    "seconds": 0.46709150000242516,
+    "started_at": "2026-11-03T22:43:14.503700+07:00",
+    "finished_at": "2026-11-03T22:43:15.038081+07:00",
+    "seconds": 0.5413416000010329,
     "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
   }
 }

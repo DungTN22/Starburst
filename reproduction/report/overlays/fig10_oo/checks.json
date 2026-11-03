@@ -5,7 +5,7 @@
   "paper_form": "Im18",
   "paper_page": 12,
   "local_source": "reproduction\\report\\fig10_local\\figures\\evaluation\\loop_pareto.pdf",
-  "local_source_sha256": "6ac657aa900583c173f9f8a6d944bfad53d9441e7583fd3c658e59afd8122cae",
+  "local_source_sha256": "4870739f22564bcd17cc943b83d6cac4fbe8fe9ea095cde4b61d0a9649d7e2c6",
   "local_savings_normalization_denominator": null,
   "calibration": [
     {
@@ -78,9 +78,9 @@
   ],
   "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
   "overlay_timing": {
-    "started_at": "2026-11-03T22:31:15.122460+07:00",
-    "finished_at": "2026-11-03T22:31:15.489251+07:00",
-    "seconds": 0.36681010000029346,
+    "started_at": "2026-11-03T22:43:15.038564+07:00",
+    "finished_at": "2026-11-03T22:43:15.361403+07:00",
+    "seconds": 0.3228538999974262,
     "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
   }
 }

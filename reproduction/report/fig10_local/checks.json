@@ -1,6 +1,9 @@
 {
   "configurations": 88,
   "expected": 88,
+  "source_and_trace_hashes_match": true,
+  "configurations_match": true,
+  "scalar_checkpoints_match": true,
   "all_present": true,
   "jobs_each": 300000,
   "max_recomputed_jct_error_hours": 1.822764161829582e-12,
