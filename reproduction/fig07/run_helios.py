@@ -207,4 +207,4 @@ def main():
     print('Finished: summary.csv, figure7_helios.png, figure7_helios.pdf',flush=True)
 
 
-if __name__ == '__main__': main()\n
+if __name__ == '__main__': main()
