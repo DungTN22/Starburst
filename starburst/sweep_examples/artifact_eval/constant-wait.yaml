@@ -1,37 +1,39 @@
+# ==============================================================================
+# Sweep Artifact Eval: Constant-Wait Policy
+# Moi job deu cho co dinh mot khoang thoi gian (25% avg duration ~ 12.5s) roi moi burst
+# ==============================================================================
+
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 10800 # 3 hours
-random_seed: 13
+submit_time: 75 # Sinh jobs trong 75s (~25 jobs tong cong)
+random_seed: 42 # Seed co dinh de ca 4 policy nhan dung 1 tap jobs nhu nhau
 
 # Job generation parameters
-arrival_dist: poisson
-# 24 for s=0.75, 32 for s=1.1
-arrival_param: 32 # Jobs/hour
-min_arrival_time: 3
-mean_duration: 2700 # 45 minutes, in seconds
-min_duration: 30
-max_duration: 10000
-gpu_dist: [0.7, 0.15, 0.1, 0.05] #Philly Distribution
-gpu_sizes: [1, 2, 4, 8]
-image: gcr.io/sky-burst/skyburst:latest
+arrival_dist: uniform
+arrival_param: 3.0 # Cu 3.0 giay sinh 1 job moi
+min_arrival_time: 1
+mean_duration: 50 # Thoi gian chay trung binh 50s
+min_duration: 35 # Thoi gian toi thieu 35s
+max_duration: 65 # Thoi gian toi da 65s
+
+# Resource configuration (Khong che max 4 GPU = 12 vCPUs de vua van node Kind 14 vCPUs)
+gpu_dist: [0.6, 0.3, 0.1]
+gpu_sizes: [1, 2, 4] # Tuong ung 3, 6, 12 vCPUs (khong dung 8 GPU de tranh loi Insufficient CPU)
+image: alpine:latest
 
 # Policy Parameters
-# Zero Policy
 waiting_policy: [constant]
 waiting_coeff: -1
 waiting_budget: 0.25
 queue_policy: fifo
-# Rerun constant with loop=False.
 loop: False
-min_waiting_time: 15
- 
+min_waiting_time: 5
+
 # Cluster Parameters
 clusters:
-  # On-premise cluster config.
   onprem:
     cluster_type: k8
     cluster_name: local
-  # Cloud cluster config.
   cloud:
     cluster_type: log #skypilot
     cluster_name: cloud

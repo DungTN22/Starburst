@@ -1,40 +1,39 @@
 # ==============================================================================
-# Sweep ~25 Jobs: Chay chu yeu tren Kind (on-prem), day 1-2 jobs len AWS that qua SkyPilot
-# Cac job keo dai 40-65s de bieu do spacetime day dan, hinh khoi ro net dung chuan paper
+# Sweep Artifact Eval: Starburst Policy (Compute Waiting + Backfilling)
+# w(j) = coeff * CPU * runtime. Job lon kien nhan cho, job nho burst som; co backfilling (loop: True)
 # ==============================================================================
 
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 75 # Sinh jobs trong 75 giay. Voi toc do 3.0s/job => ~25 jobs tong cong
-random_seed: 42
+submit_time: 75 # Sinh jobs trong 75s (~25 jobs tong cong)
+random_seed: 42 # Seed co dinh de ca 4 policy nhan dung 1 tap jobs nhu nhau
 
 # Job generation parameters
 arrival_dist: uniform
 arrival_param: 3.0 # Cu 3.0 giay sinh 1 job moi
 min_arrival_time: 1
-mean_duration: 50 # Thoi gian chay trung binh 50 giay
-min_duration: 40 # Thoi gian toi thieu 40s
+mean_duration: 50 # Thoi gian chay trung binh 50s
+min_duration: 35 # Thoi gian toi thieu 35s
 max_duration: 65 # Thoi gian toi da 65s
-gpu_dist: [0.7, 0.15, 0.1, 0.05]
-gpu_sizes: [1, 2, 4, 8]
-image: alpine:latest
-job_cpu: 4 # Moi job chiem 4 CPU (Kind worker 14 CPU chi chua duoc 3 jobs song song)
 
-# Policy Parameters - Chinh sach cho doi truoc khi day len Cloud
-waiting_policy: [constant]
-waiting_coeff: 18 # Cho toi da 18 giay. Khi 3 jobs dau chiem kin Kind, cac job sau vuot 18s se burst len AWS!
-waiting_budget: -1
+# Resource configuration (Khong che max 4 GPU = 12 vCPUs de vua van node Kind 14 vCPUs)
+gpu_dist: [0.6, 0.3, 0.1]
+gpu_sizes: [1, 2, 4] # Tuong ung 3, 6, 12 vCPUs (khong dung 8 GPU de tranh loi Insufficient CPU)
+image: alpine:latest
+
+# Policy Parameters
+waiting_policy: [compute]
+waiting_coeff: -1
+waiting_budget: 0.25
 queue_policy: fifo
 loop: True
 min_waiting_time: 5
 
 # Cluster Parameters
 clusters:
-  # Cum noi bo tren Kind (chay ~21-22 jobs)
   onprem:
     cluster_type: k8
     cluster_name: local
-  # Cloud chay qua SkyPilot (khoi tao 1-2 may ao EC2 t3.micro that tren AWS Sydney)
   cloud:
-    cluster_type: skypilot
+    cluster_type: log
     cluster_name: cloud
