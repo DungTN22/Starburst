@@ -98,4 +98,23 @@ Hình 10b: 74/74 cấu hình; bắt đầu 01/11/2026 13:03:32, hoàn tất 19:1
 
 Nguồn thời gian là journal của Ralph và trường seconds trong checkpoint. Khoảng thời gian lịch bao gồm các khoảng nghỉ và công việc giữa hai lượt; tổng seconds chỉ cộng thời lượng cấu hình thành công. Thời gian gián đoạn, chạy lại, kiểm tra và vẽ hình chưa được đo riêng.
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Hình 10a — các chính sách chờ
+
+Phần lớn đường chồng sát. Constant-Wait còn một đoạn khác nhỏ; số đỉnh được giữ trong đường local là 18, còn đường bài báo là 17. Chưa có nhãn tham số tại từng đỉnh PDF để xác định trực tiếp cấu hình gây khác biệt.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Hình 10b — có và không có OO
+
+Các đường còn lệch rõ về chi phí. Mẫu số chuẩn hóa local là 257219,459722, trong khi cấu hình mốc có chi phí 232810,866944 nên được vẽ ở 0,905106 thay vì 1 như bài báo. Giá trị lớn nhất local thuộc Star-Wait, factor 0,2, không OO. Cần kiểm tra nguyên nhân chênh chi phí ở cấu hình này; ảnh giữ kết quả gốc để thấy sai khác.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:14 đến 2026-11-03 22:31:15 (UTC+07:00), tổng 0,834 giây cho 2 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "axes_pdf_points": [
+    [
+      65.52,
+      76.17599999999999,
+      493.92,
+      221.904
+    ]
+  ],
+  "tolerance_pt": 1.5,
+  "failures": [],
+  "scope": "Comparable rectangular plot areas; no text-collision guarantee"
+}

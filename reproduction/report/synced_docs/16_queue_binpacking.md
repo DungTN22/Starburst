@@ -44,7 +44,7 @@ Tại waiting factor = 0,08, EDF có chi phí thấp hơn FIFO và JCT cao hơn 
 
 ## 5. Bằng chứng và giới hạn
 
-Cả 51 checkpoint hàng đợi và 34 checkpoint cấp tài nguyên đã được kiểm tra hash của nguồn và trace, tham số simulator_spec và số lượng 300.000 công việc mỗi lượt. Sai lệch lớn nhất khi tính lại JCT là 1,5543122344752192 × 10⁻¹³ giờ ở cả hai nhóm. Ảnh PNG/PDF được dựng từ notebook và đã được xem tại máy chạy. Việc đối chiếu trực tiếp với PDF bài báo còn chờ thực hiện do tệp tham chiếu trên ổ J: chưa truy cập được trong lượt kiểm tra này.
+Cả 51 checkpoint hàng đợi và 34 checkpoint cấp tài nguyên đã được kiểm tra hash của nguồn và trace, tham số simulator_spec và số lượng 300.000 công việc mỗi lượt. Sai lệch lớn nhất khi tính lại JCT là 1,5543122344752192 × 10⁻¹³ giờ ở cả hai nhóm. Ảnh PNG/PDF được dựng từ notebook và đã được xem tại máy chạy. Hai biểu đồ đã được chồng với đường trích từ PDF bài báo, cho kết quả gần như trùng; ảnh và bảng tọa độ nằm ở mục đối chiếu trực tiếp bên dưới.
 
 ## 6. Thời gian chạy (Asia/Saigon)
 
@@ -62,4 +62,23 @@ Hai biểu đồ lần lượt trình bày kết quả so sánh thuật toán h�
 
 [Ảnh đã chèn trong tab Google Docs]
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Thuật toán hàng đợi
+
+Các đường FCFS, SJF và EDF chồng gần như trùng với bài báo.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Thuật toán cấp tài nguyên
+
+Các đường first-fit và best-fit chồng gần như trùng với bài báo.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:20 đến 2026-11-03 22:31:20 (UTC+07:00), tổng 0,777 giây cho 2 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

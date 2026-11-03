@@ -50,7 +50,7 @@ Hai biểu đồ cho thấy mỗi chính sách có mức đánh đổi chi phí�
 
 Cả 56 checkpoint Helios và 53 checkpoint Philly đã được kiểm tra hash của nguồn và trace, tham số, số lượng 300.000 công việc mỗi lượt và giá trị metric hữu hạn. Sai lệch lớn nhất khi tính lại JCT là 1,822542117224657 × 10⁻¹² giờ với Helios và 1,5631940186722204 × 10⁻¹³ giờ với Philly.
 
-Đối chiếu trực quan với Hình 13 ở trang 13 của PDF (trang in 48) cho thấy xu hướng đường và các dấu P tương tự. Kiểm tra tính lại JCT xác nhận sự nhất quán của kết quả local; mức sai lệch giữa từng điểm local và bài báo còn cần xác minh.
+Đối chiếu trực quan với Hình 13 ở trang 13 của PDF (trang in 48) cho thấy xu hướng đường và các dấu P tương tự. Kiểm tra tính lại JCT xác nhận sự nhất quán của kết quả local; Kết quả đối chiếu hình học của đường vẽ được bổ sung ở mục đối chiếu trực tiếp bên dưới.
 
 ## 6. Thời gian chạy — Asia/Saigon
 
@@ -74,4 +74,23 @@ Các mốc thời gian lấy từ nhật ký Ralph, còn thời gian thực thi 
 
 [Ảnh đã chèn trong tab Google Docs]
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Ngân sách chờ — Helios
+
+Ba đường chồng gần như trùng với bài báo.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Ngân sách chờ — Philly
+
+Constant-Wait và Starburst chồng gần như trùng. Đường Starburst No-TE có chênh lệch chi phí rõ ở một số điểm dù tọa độ JCT rất sát. Trong hai dãy có cùng số đỉnh và cùng thứ tự vẽ, chênh tọa độ chi phí lớn nhất khoảng 0,106746 trên thang 0–1. Đây là đối chiếu hình học, chưa xác nhận cặp cấu hình từ log gốc.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:17 đến 2026-11-03 22:31:18 (UTC+07:00), tổng 0,794 giây cho 2 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

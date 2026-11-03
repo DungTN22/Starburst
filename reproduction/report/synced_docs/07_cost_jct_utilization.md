@@ -182,8 +182,27 @@ Philly đã hoàn tất 160/160 cấu hình; thời lượng được tổng h�
 
 Thời gian chạy Philly: tổng elapsed_seconds của 160 cấu hình thành công là 5785,7329864 giây (1 giờ 36 phút 25,73 giây). Do hai worker chạy song song, con số này là tổng thời lượng cấu hình. Chưa có timestamp bắt đầu/kết thúc đủ tin cậy để xác định thời gian lịch, và chưa đo riêng thời gian kiểm tra, vẽ hình, gián đoạn hoặc chạy lại.
 
-Ảnh kết quả Philly gồm tiết kiệm chi phí theo hệ số USD trong notebook, tỷ lệ tiết kiệm, JCT và mức sử dụng GPU. Ảnh, bảng và tệp kiểm tra nằm tại reproduction/report/fig07_philly_local/. Lần cập nhật này chưa đối chiếu trực tiếp với PDF bài báo do đường dẫn PDF trên ổ J: chưa truy cập được.
+Ảnh kết quả Philly gồm tiết kiệm chi phí theo hệ số USD trong notebook, tỷ lệ tiết kiệm, JCT và mức sử dụng GPU. Ảnh, bảng và tệp kiểm tra nằm tại reproduction/report/fig07_philly_local/. Ảnh chồng với PDF bài báo được bổ sung trong mục đối chiếu trực tiếp bên dưới.
 
 [Ảnh đã chèn trong tab Google Docs]
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Helios
+
+Bốn biểu đồ chồng gần như trùng với đường trong bài báo. Biểu đồ tiết kiệm đầu tiên được chia cho mức tiết kiệm lớn nhất của toàn bộ sweep để dùng cùng thang 0–1 của bài báo; các số liệu chi phí gốc được giữ nguyên.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Philly
+
+Bốn biểu đồ cũng chồng gần như trùng. Sai khác khoảng thời gian trace đã nêu ở trên vẫn là điểm cần làm rõ về nguồn dữ liệu; hình đối chiếu sử dụng cách tính tải bằng hằng số notebook.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:11 đến 2026-11-03 22:31:13 (UTC+07:00), tổng 1,867 giây cho 2 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

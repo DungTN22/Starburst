@@ -64,4 +64,35 @@ Tổng thời gian thực thi ghi trong 96 checkpoint thành công là 6.873,77 
 
 Nhật ký chưa tách riêng thời gian gián đoạn, chạy lại, kiểm tra và vẽ. Phần chênh lệch giữa hai số thời gian còn bao gồm ghi kết quả và chuyển cấu hình.
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Thời gian chờ — trung bình và P90
+
+Các đường local và bài báo gần như trùng. Trong ảnh chồng, nhánh từng được notebook ghi 50% được gọi đúng là mean, tức trung bình.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Thời gian chờ — trung bình và P99
+
+Các đường trùng về tọa độ vector trong phép trích hiện tại; giới hạn P99 thời gian chờ của simulator vẫn được giữ.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+JCT — trung bình và P90
+
+Các đường trùng về tọa độ vector trong phép trích hiện tại.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+JCT — trung bình và P99
+
+Các đường trùng về tọa độ vector trong phép trích hiện tại.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:16 đến 2026-11-03 22:31:17 (UTC+07:00), tổng 1,870 giây cho 4 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

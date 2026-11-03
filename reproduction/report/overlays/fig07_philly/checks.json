@@ -1,0 +1,300 @@
+{
+  "figure": 7,
+  "panel_group": "philly",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im13",
+  "paper_page": 10,
+  "local_source": "reproduction\\report\\fig07_philly_local\\summary.csv",
+  "local_source_sha256": "4f592c6f30eb50579ec85e3af0df466f75dc73766210a68d1ab7d9cc7cef4ae1",
+  "local_savings_normalization_denominator": 225895.9638888913,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im13",
+      "xcoef": [
+        0.009679138119984611,
+        -0.4047517734697621
+      ],
+      "ycoef": [
+        0.006237580462698378,
+        -0.3651476471598236
+      ],
+      "xlimits": [
+        0.23525098740759542,
+        2.9999999999999996
+      ],
+      "ylimits": [
+        -0.07053892493100083,
+        1.0509780422621675
+      ]
+    },
+    {
+      "panel": 2,
+      "reference_form": "Im13",
+      "xcoef": [
+        0.009679138119984606,
+        -3.850040987278282
+      ],
+      "ycoef": [
+        0.5365534697128845,
+        -29.747498741983303
+      ],
+      "xlimits": [
+        0.23525098740759542,
+        2.9999999999999982
+      ],
+      "ylimits": [
+        -4.405407675606625,
+        92.06690617877001
+      ]
+    },
+    {
+      "panel": 3,
+      "reference_form": "Im13",
+      "xcoef": [
+        0.009679138119984618,
+        -7.295330201086814
+      ],
+      "ycoef": [
+        0.004866870528517087,
+        3.473586688174665
+      ],
+      "xlimits": [
+        0.23525098740759365,
+        3.000000000000001
+      ],
+      "ylimits": [
+        3.7034550668246875,
+        4.57851838785206
+      ]
+    },
+    {
+      "panel": 4,
+      "reference_form": "Im13",
+      "xcoef": [
+        0.009679138119984589,
+        -10.740619414895296
+      ],
+      "ycoef": [
+        0.00298293810857577,
+        0.33949901519665565
+      ],
+      "xlimits": [
+        0.23525098740760342,
+        3.0000000000000018
+      ],
+      "ylimits": [
+        0.480386910737325,
+        1.0167191826592483
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Constant-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 3.3015392967002445e-09,
+      "median_normalized_geometric_distance": 9.146105564548371e-10,
+      "max_paper_to_local_distance": 3.6650524324397144e-09,
+      "symmetric_vertex_to_polyline_distance": 3.6650524324397144e-09
+    },
+    {
+      "panel": 1,
+      "series": "Constant-Wait + No-SJ",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 3.612182591732372e-09,
+      "median_normalized_geometric_distance": 1.0571311974378192e-09,
+      "max_paper_to_local_distance": 3.4854300097187407e-09,
+      "symmetric_vertex_to_polyline_distance": 3.612182591732372e-09
+    },
+    {
+      "panel": 1,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.43085062384239e-09,
+      "median_normalized_geometric_distance": 1.056557427481032e-09,
+      "max_paper_to_local_distance": 2.3548636926515092e-09,
+      "symmetric_vertex_to_polyline_distance": 2.43085062384239e-09
+    },
+    {
+      "panel": 1,
+      "series": "Starburst",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 4.020648100129926e-09,
+      "median_normalized_geometric_distance": 1.0855706973999532e-09,
+      "max_paper_to_local_distance": 3.0548032914508212e-09,
+      "symmetric_vertex_to_polyline_distance": 4.020648100129926e-09
+    },
+    {
+      "panel": 2,
+      "series": "Constant-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.4702350830362698e-09,
+      "median_normalized_geometric_distance": 1.1085535232041962e-09,
+      "max_paper_to_local_distance": 3.0060559772984647e-09,
+      "symmetric_vertex_to_polyline_distance": 3.0060559772984647e-09
+    },
+    {
+      "panel": 2,
+      "series": "Constant-Wait + No-SJ",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.889833774902886e-09,
+      "median_normalized_geometric_distance": 1.1836376012043213e-09,
+      "max_paper_to_local_distance": 2.6805026124611033e-09,
+      "symmetric_vertex_to_polyline_distance": 2.889833774902886e-09
+    },
+    {
+      "panel": 2,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.6866540874992533e-09,
+      "median_normalized_geometric_distance": 1.3724335087585162e-09,
+      "max_paper_to_local_distance": 3.60246901335631e-09,
+      "symmetric_vertex_to_polyline_distance": 3.60246901335631e-09
+    },
+    {
+      "panel": 2,
+      "series": "Starburst",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 3.0618272097072084e-09,
+      "median_normalized_geometric_distance": 1.0009162160123536e-09,
+      "max_paper_to_local_distance": 3.0137683525724055e-09,
+      "symmetric_vertex_to_polyline_distance": 3.0618272097072084e-09
+    },
+    {
+      "panel": 3,
+      "series": "Constant-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 4.606057030380887e-09,
+      "median_normalized_geometric_distance": 1.4988711895296297e-09,
+      "max_paper_to_local_distance": 4.685132349277011e-09,
+      "symmetric_vertex_to_polyline_distance": 4.685132349277011e-09
+    },
+    {
+      "panel": 3,
+      "series": "Constant-Wait + No-SJ",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 4.457582530902093e-09,
+      "median_normalized_geometric_distance": 2.141064517596345e-09,
+      "max_paper_to_local_distance": 4.4586944494015685e-09,
+      "symmetric_vertex_to_polyline_distance": 4.4586944494015685e-09
+    },
+    {
+      "panel": 3,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 4.738550191960686e-09,
+      "median_normalized_geometric_distance": 2.1492952524457602e-09,
+      "max_paper_to_local_distance": 4.735733856541475e-09,
+      "symmetric_vertex_to_polyline_distance": 4.738550191960686e-09
+    },
+    {
+      "panel": 3,
+      "series": "Starburst",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 4.723941499470008e-09,
+      "median_normalized_geometric_distance": 1.8688564168385764e-09,
+      "max_paper_to_local_distance": 4.7276178631613104e-09,
+      "symmetric_vertex_to_polyline_distance": 4.7276178631613104e-09
+    },
+    {
+      "panel": 3,
+      "series": "No-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 8.64910261240547e-10,
+      "median_normalized_geometric_distance": 2.2920332298781432e-10,
+      "max_paper_to_local_distance": 2.2920332298781432e-10,
+      "symmetric_vertex_to_polyline_distance": 8.64910261240547e-10
+    },
+    {
+      "panel": 4,
+      "series": "Constant-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 3.0556861154407446e-09,
+      "median_normalized_geometric_distance": 1.3313506465248155e-09,
+      "max_paper_to_local_distance": 3.4897687756832384e-09,
+      "symmetric_vertex_to_polyline_distance": 3.4897687756832384e-09
+    },
+    {
+      "panel": 4,
+      "series": "Constant-Wait + No-SJ",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.2886500666077787e-09,
+      "median_normalized_geometric_distance": 1.0486183647063942e-09,
+      "max_paper_to_local_distance": 2.3956937123321417e-09,
+      "symmetric_vertex_to_polyline_distance": 2.3956937123321417e-09
+    },
+    {
+      "panel": 4,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.849360893852384e-09,
+      "median_normalized_geometric_distance": 1.152220401316812e-09,
+      "max_paper_to_local_distance": 3.0546721510359734e-09,
+      "symmetric_vertex_to_polyline_distance": 3.0546721510359734e-09
+    },
+    {
+      "panel": 4,
+      "series": "Starburst",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 3.2050666314987463e-09,
+      "median_normalized_geometric_distance": 1.1121945722554748e-09,
+      "max_paper_to_local_distance": 3.195488561005984e-09,
+      "symmetric_vertex_to_polyline_distance": 3.2050666314987463e-09
+    },
+    {
+      "panel": 4,
+      "series": "No-Wait",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 31,
+      "max_normalized_geometric_distance": 2.9799792335396568e-09,
+      "median_normalized_geometric_distance": 1.2967031698077677e-09,
+      "max_paper_to_local_distance": 3.191704910071879e-09,
+      "symmetric_vertex_to_polyline_distance": 3.191704910071879e-09
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:12.545898+07:00",
+    "finished_at": "2026-11-03T22:31:13.365233+07:00",
+    "seconds": 0.8193518000007316,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

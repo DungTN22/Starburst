@@ -1,0 +1,64 @@
+{
+  "figure": 16,
+  "panel_group": "binpacking",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im29",
+  "paper_page": 14,
+  "local_source": "reproduction\\report\\fig16_local\\binpacking\\figures\\evaluation\\binpack_pareto.pdf",
+  "local_source_sha256": "fcf852058e8e73d884709eb1d43523b487a759a684aba2b45b3e9fd4c28f171c",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im29",
+      "xcoef": [
+        0.0007151355404971508,
+        4.0154650456336585
+      ],
+      "ycoef": [
+        0.006117858313509331,
+        -0.33894543319435144
+      ],
+      "xlimits": [
+        4.062751148450468,
+        4.2557693765561355
+      ],
+      "ylimits": [
+        -0.04999133772441383,
+        1.0499995870445638
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Best-fit",
+      "local_vertices": 17,
+      "paper_vertices": 17,
+      "in_frame_local_vertices": 17,
+      "max_normalized_geometric_distance": 5.281119398788928e-09,
+      "median_normalized_geometric_distance": 8.554296292678667e-10,
+      "max_paper_to_local_distance": 5.930921194714597e-09,
+      "symmetric_vertex_to_polyline_distance": 5.930921194714597e-09
+    },
+    {
+      "panel": 1,
+      "series": "First-fit",
+      "local_vertices": 17,
+      "paper_vertices": 17,
+      "in_frame_local_vertices": 17,
+      "max_normalized_geometric_distance": 4.367945532819668e-09,
+      "median_normalized_geometric_distance": 1.9743420122071128e-09,
+      "max_paper_to_local_distance": 4.682391622669027e-09,
+      "symmetric_vertex_to_polyline_distance": 4.682391622669027e-09
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:20.503811+07:00",
+    "finished_at": "2026-11-03T22:31:20.889000+07:00",
+    "seconds": 0.3852033000002848,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "figure": 12,
+  "panel_group": "wait_p90",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im20",
+  "paper_page": 12,
+  "local_source": "reproduction\\report\\fig12_local\\figures\\evaluation\\helios_90.pdf",
+  "local_source_sha256": "91073d3569ddcbe64a8acc1173f8c8f7be9b762ecd046df370b4382eed429f99",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im20",
+      "xcoef": [
+        0.01093604107231448,
+        -0.41115785970966157
+      ],
+      "ycoef": [
+        0.0027775305775563767,
+        -0.15388624023573047
+      ],
+      "xlimits": [
+        0.20754866395653015,
+        3.251595696435266
+      ],
+      "ylimits": [
+        -0.022699999144520838,
+        0.4766999987001157
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Constant-Wait / mean",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 6.267348612700215e-09,
+      "median_normalized_geometric_distance": 1.9722099269676415e-09,
+      "max_paper_to_local_distance": 6.0439701412398825e-09,
+      "symmetric_vertex_to_polyline_distance": 6.267348612700215e-09
+    },
+    {
+      "panel": 1,
+      "series": "Constant-Wait / percentile",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 6.346425493507546e-09,
+      "median_normalized_geometric_distance": 2.122691993745809e-09,
+      "max_paper_to_local_distance": 6.460392918828679e-09,
+      "symmetric_vertex_to_polyline_distance": 6.460392918828679e-09
+    },
+    {
+      "panel": 1,
+      "series": "Star-Wait / mean",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 4.68553912145097e-09,
+      "median_normalized_geometric_distance": 2.122691993745809e-09,
+      "max_paper_to_local_distance": 4.6663149363441924e-09,
+      "symmetric_vertex_to_polyline_distance": 4.68553912145097e-09
+    },
+    {
+      "panel": 1,
+      "series": "Star-Wait / percentile",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 2.6795957765419284e-09,
+      "median_normalized_geometric_distance": 2.122691993745809e-09,
+      "max_paper_to_local_distance": 2.1369303088747994e-09,
+      "symmetric_vertex_to_polyline_distance": 2.6795957765419284e-09
+    },
+    {
+      "panel": 1,
+      "series": "Compute-Wait / mean",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 6.7292982072775e-09,
+      "median_normalized_geometric_distance": 2.136901953952129e-09,
+      "max_paper_to_local_distance": 6.677444463295475e-09,
+      "symmetric_vertex_to_polyline_distance": 6.7292982072775e-09
+    },
+    {
+      "panel": 1,
+      "series": "Compute-Wait / percentile",
+      "local_vertices": 32,
+      "paper_vertices": 32,
+      "in_frame_local_vertices": 32,
+      "max_normalized_geometric_distance": 4.139888886121122e-09,
+      "median_normalized_geometric_distance": 2.122691993745809e-09,
+      "max_paper_to_local_distance": 4.155049188540176e-09,
+      "symmetric_vertex_to_polyline_distance": 4.155049188540176e-09
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:16.081281+07:00",
+    "finished_at": "2026-11-03T22:31:16.543710+07:00",
+    "seconds": 0.4624440000006871,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

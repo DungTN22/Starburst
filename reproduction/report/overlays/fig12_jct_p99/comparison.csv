@@ -1,0 +1,7 @@
+panel,series,local_vertices,paper_vertices,in_frame_local_vertices,max_normalized_geometric_distance,median_normalized_geometric_distance,max_paper_to_local_distance,symmetric_vertex_to_polyline_distance
+1,Constant-Wait / mean,32,32,28,0.0,0.0,0.0,0.0
+1,Constant-Wait / percentile,32,32,28,0.0,0.0,0.0,0.0
+1,Star-Wait / mean,32,32,28,0.0,0.0,0.0,0.0
+1,Star-Wait / percentile,32,32,28,0.0,0.0,0.0,0.0
+1,Compute-Wait / mean,32,32,28,0.0,0.0,0.0,0.0
+1,Compute-Wait / percentile,32,32,28,0.0,0.0,0.0,0.0

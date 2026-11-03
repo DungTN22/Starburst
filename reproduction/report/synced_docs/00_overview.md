@@ -80,11 +80,11 @@ Trạng thái kiểm tra ngày 03/11/2026: Hình 7 có đủ 160 cấu hình Hel
 | --- | --- | --- |
 | 7 | Helios 160/160; Philly 160/160; đã có biểu đồ và kiểm tra nội bộ. | Làm rõ sai khác khoảng thời gian trace Philly và bổ sung đối chiếu số từng điểm. |
 | 8 | Bộ chạy lại mới còn thiếu cấu hình; bộ lịch sử đã có đối chiếu một phần. | Hoàn tất bộ mới có manifest đầy đủ, rồi cập nhật hình và đối chiếu. |
-| 9–12 | Các sweep đã đủ: 156; 88+74; 224; 96 cấu hình. Đã dựng ảnh local và ghi báo cáo. | Bổ sung đối chiếu số từng điểm với bài báo và tổng hợp giới hạn. |
+| 9–12 | Các sweep đã đủ: 156; 88+74; 224; 96 cấu hình. Đã dựng ảnh local và ghi báo cáo. | Đã bổ sung ảnh chồng và bảng tọa độ với PDF. Những đường còn khác được nêu trong tab tương ứng; ghép cặp cấu hình vẫn cần log gốc. |
 | 13 | Philly 53/53, Helios 56/56; đã dựng ảnh và kiểm tra nội bộ. | Hoàn thiện mức so sánh định lượng với bài báo. |
 | 14 | 192/192; đã dựng ảnh và kiểm tra nội bộ. | Hoàn thiện mức so sánh định lượng với bài báo. |
-| 15 | 208/208; đã dựng ảnh và kiểm tra nội bộ. | Bổ sung đối chiếu định lượng với bài báo. |
-| 16 | Scheduling 51/51 và bin-packing 34/34; đã dựng hình và kiểm tra nội bộ. | Bổ sung đối chiếu định lượng với bài báo. |
+| 15 | 208/208; đã dựng ảnh và kiểm tra nội bộ. | Đã bổ sung ảnh chồng và bảng tọa độ với PDF. Những đường còn khác được nêu trong tab tương ứng; ghép cặp cấu hình vẫn cần log gốc. |
+| 16 | Scheduling 51/51 và bin-packing 34/34; đã dựng hình và kiểm tra nội bộ. | Đã bổ sung ảnh chồng và bảng tọa độ với PDF. Những đường còn khác được nêu trong tab tương ứng; ghép cặp cấu hình vẫn cần log gốc. |
 
 Công việc tiếp theo gồm hoàn tất bộ chạy lại Hình 8, làm rõ sai khác thời gian trace ở Hình 7 Philly và bổ sung các phần đối chiếu số liệu với bài báo. Kết quả cập nhật được lưu cùng ảnh, bảng số liệu và log kiểm tra của từng hình.
 
@@ -97,5 +97,4 @@ Thời gian được trình bày theo Asia/Saigon. Khi có log, báo cáo ghi m�
 Tab 01 mô tả nguồn và chuẩn bị dữ liệu; tab 02 trình bày cách chạy và kiểm tra; tab 03 giải thích cơ chế mô phỏng; tab 07–16 báo cáo từng thí nghiệm theo thứ tự: mục tiêu → khái niệm/cách đọc → dữ liệu/tham số → cách chạy → kết quả → bằng chứng → giới hạn.
 
 Nguồn theo dõi tiến độ: reproduction_results/ralph/status.json, journal.jsonl và log tiến trình. Kế hoạch vận hành đầy đủ được lưu trong reproduction/RALPH_PLAN_VI.md. Việc kết thúc hàng đợi và việc hoàn thành toàn bộ báo cáo là hai mốc riêng.
-
 

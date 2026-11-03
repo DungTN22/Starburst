@@ -204,4 +204,3 @@ Ghi thời điểm bắt đầu/kết thúc theo Asia/Saigon khi có log; số c
 
 Kết quả của từng hình được trình bày theo các bước đã hoàn thành: đủ cấu hình, kiểm tra nội bộ, dựng đúng notebook, đối chiếu bài báo và lưu báo cáo. Số liệu, thời gian đo và giới hạn cụ thể nằm tại tab của từng hình.
 
-

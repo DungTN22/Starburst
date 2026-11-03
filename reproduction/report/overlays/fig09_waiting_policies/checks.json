@@ -1,0 +1,183 @@
+{
+  "figure": 9,
+  "panel_group": "waiting_policies",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im16",
+  "paper_page": 12,
+  "local_source": "reproduction\\report\\fig09_local\\figures\\evaluation\\waiting_policies_ablation.pdf",
+  "local_source_sha256": "668911fff189926401e234c8f5ae0e23d9cfca438b62926b9d7f4fc51c83400a",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im16",
+      "xcoef": [
+        0.006694325791052916,
+        -0.36380424190996924
+      ],
+      "ycoef": [
+        0.0061179087820975205,
+        -0.33895647867501033
+      ],
+      "xlimits": [
+        0.07883713125530784,
+        1.995824264781221
+      ],
+      "ylimits": [
+        -0.04999999951056683,
+        1.0499999995105673
+      ]
+    },
+    {
+      "panel": 2,
+      "reference_form": "Im16",
+      "xcoef": [
+        0.006694325791052913,
+        -2.719537487781487
+      ],
+      "ycoef": [
+        0.0017570858043157783,
+        1.4930888280495986
+      ],
+      "xlimits": [
+        0.07883713125531022,
+        1.9958242647812225
+      ],
+      "ylimits": [
+        1.5760781869446883,
+        1.8920022145606652
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Constant-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 7.260871630273873e-09,
+      "median_normalized_geometric_distance": 2.1170675603627145e-09,
+      "max_paper_to_local_distance": 7.416902177961068e-09,
+      "symmetric_vertex_to_polyline_distance": 7.416902177961068e-09
+    },
+    {
+      "panel": 1,
+      "series": "Resource-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 5.093674524514743e-09,
+      "median_normalized_geometric_distance": 1.8919733763301377e-09,
+      "max_paper_to_local_distance": 4.678190258628672e-09,
+      "symmetric_vertex_to_polyline_distance": 5.093674524514743e-09
+    },
+    {
+      "panel": 1,
+      "series": "Star-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 5.978480828776648e-09,
+      "median_normalized_geometric_distance": 1.302314407558583e-09,
+      "max_paper_to_local_distance": 6.4748997164681506e-09,
+      "symmetric_vertex_to_polyline_distance": 6.4748997164681506e-09
+    },
+    {
+      "panel": 1,
+      "series": "Compute-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 7.212779833300876e-09,
+      "median_normalized_geometric_distance": 1.731715932608389e-09,
+      "max_paper_to_local_distance": 7.291582564913962e-09,
+      "symmetric_vertex_to_polyline_distance": 7.291582564913962e-09
+    },
+    {
+      "panel": 1,
+      "series": "Runtime-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 7.081559750004487e-09,
+      "median_normalized_geometric_distance": 1.8905872177941233e-09,
+      "max_paper_to_local_distance": 7.049204913035155e-09,
+      "symmetric_vertex_to_polyline_distance": 7.081559750004487e-09
+    },
+    {
+      "panel": 2,
+      "series": "Constant-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 5.520011773137221e-09,
+      "median_normalized_geometric_distance": 2.104857705964329e-09,
+      "max_paper_to_local_distance": 5.506680413960921e-09,
+      "symmetric_vertex_to_polyline_distance": 5.520011773137221e-09
+    },
+    {
+      "panel": 2,
+      "series": "Resource-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 5.131024771701941e-09,
+      "median_normalized_geometric_distance": 1.6780023613896808e-09,
+      "max_paper_to_local_distance": 4.23092144901972e-09,
+      "symmetric_vertex_to_polyline_distance": 5.131024771701941e-09
+    },
+    {
+      "panel": 2,
+      "series": "Star-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 4.9928433734889765e-09,
+      "median_normalized_geometric_distance": 2.0938603867114934e-09,
+      "max_paper_to_local_distance": 4.576079794113567e-09,
+      "symmetric_vertex_to_polyline_distance": 4.9928433734889765e-09
+    },
+    {
+      "panel": 2,
+      "series": "Compute-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 5.706889032265004e-09,
+      "median_normalized_geometric_distance": 1.5704496156447086e-09,
+      "max_paper_to_local_distance": 5.1808799227316586e-09,
+      "symmetric_vertex_to_polyline_distance": 5.706889032265004e-09
+    },
+    {
+      "panel": 2,
+      "series": "Runtime-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 4.294271966666198e-09,
+      "median_normalized_geometric_distance": 1.979812328406398e-09,
+      "max_paper_to_local_distance": 4.2843032963501735e-09,
+      "symmetric_vertex_to_polyline_distance": 4.294271966666198e-09
+    },
+    {
+      "panel": 2,
+      "series": "No-Wait",
+      "local_vertices": 26,
+      "paper_vertices": 26,
+      "in_frame_local_vertices": 26,
+      "max_normalized_geometric_distance": 3.1943576672688323e-09,
+      "median_normalized_geometric_distance": 3.1943576672688323e-09,
+      "max_paper_to_local_distance": 3.878682506871577e-09,
+      "symmetric_vertex_to_polyline_distance": 3.878682506871577e-09
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:14.113324+07:00",
+    "finished_at": "2026-11-03T22:31:14.653841+07:00",
+    "seconds": 0.5405351000008523,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

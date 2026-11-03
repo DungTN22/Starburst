@@ -1,0 +1,4 @@
+panel,series,local_vertices,paper_vertices,in_frame_local_vertices,max_normalized_geometric_distance,median_normalized_geometric_distance,max_paper_to_local_distance,symmetric_vertex_to_polyline_distance
+1,Constant-Wait,16,16,16,4.879243660393303e-09,3.052183654266784e-09,4.4941517948791225e-09,4.879243660393303e-09
+1,Starburst (No-TE),9,9,9,3.818297869442577e-09,8.180987636639292e-10,4.138037347459854e-09,4.138037347459854e-09
+1,Starburst,19,19,19,3.77031693802725e-09,1.6951933822198111e-09,3.717447801580823e-09,3.77031693802725e-09

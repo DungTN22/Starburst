@@ -1,0 +1,75 @@
+{
+  "figure": 13,
+  "panel_group": "philly",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im25",
+  "paper_page": 13,
+  "local_source": "reproduction\\report\\fig13_local\\philly\\figures\\evaluation\\philly_budget.pdf",
+  "local_source_sha256": "cf2455a1ff301c0109748877c229917227106df0c5ee9ee5ee1a0edbbaac371b",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im25",
+      "xcoef": [
+        0.0006292321169007509,
+        4.022064736365009
+      ],
+      "ycoef": [
+        0.006150212298071279,
+        -0.3460263809223585
+      ],
+      "xlimits": [
+        4.063670743744706,
+        4.236457883045652
+      ],
+      "ylimits": [
+        -0.05554416631907938,
+        1.0502640048741365
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Constant-Wait",
+      "local_vertices": 14,
+      "paper_vertices": 14,
+      "in_frame_local_vertices": 14,
+      "max_normalized_geometric_distance": 5.865732093597309e-09,
+      "median_normalized_geometric_distance": 1.2506925424640262e-09,
+      "max_paper_to_local_distance": 5.393106960806031e-09,
+      "symmetric_vertex_to_polyline_distance": 5.865732093597309e-09
+    },
+    {
+      "panel": 1,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 10,
+      "paper_vertices": 10,
+      "in_frame_local_vertices": 10,
+      "max_normalized_geometric_distance": 0.034893136550798995,
+      "median_normalized_geometric_distance": 0.029302137244114443,
+      "max_paper_to_local_distance": 0.04304829674399236,
+      "symmetric_vertex_to_polyline_distance": 0.04304829674399236
+    },
+    {
+      "panel": 1,
+      "series": "Starburst",
+      "local_vertices": 19,
+      "paper_vertices": 19,
+      "in_frame_local_vertices": 19,
+      "max_normalized_geometric_distance": 7.91767808183381e-09,
+      "median_normalized_geometric_distance": 4.305424008452851e-09,
+      "max_paper_to_local_distance": 7.919150577482099e-09,
+      "symmetric_vertex_to_polyline_distance": 7.919150577482099e-09
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:18.332213+07:00",
+    "finished_at": "2026-11-03T22:31:18.747818+07:00",
+    "seconds": 0.4156237000024703,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

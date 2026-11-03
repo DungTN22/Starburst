@@ -1,0 +1,87 @@
+{
+  "figure": 8,
+  "panel_group": "helios_snapshot",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im15",
+  "paper_page": 11,
+  "local_source": "reproduction\\report\\evidence\\figure8_point_comparison.csv",
+  "local_source_sha256": "4557af2ff66b368df7b512e05f39c8ca966278e27c56f2fb63b5cb3808deb4f2",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im15",
+      "xcoef": [
+        0.009461768079726218,
+        0.8543701522394714
+      ],
+      "ycoef": [
+        0.006117908767126002,
+        -0.3389564753983658
+      ],
+      "xlimits": [
+        1.4799999984861185,
+        4.0
+      ],
+      "ylimits": [
+        -0.04999999694104584,
+        1.0499999993882092
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Constant-Wait",
+      "local_vertices": 13,
+      "paper_vertices": 10,
+      "in_frame_local_vertices": 8,
+      "max_normalized_geometric_distance": 2.4492468702688907e-09,
+      "median_normalized_geometric_distance": 1.9400962759688022e-09,
+      "max_paper_to_local_distance": 3.0046465070480603e-09,
+      "symmetric_vertex_to_polyline_distance": 3.0046465070480603e-09
+    },
+    {
+      "panel": 1,
+      "series": "Constant-Wait + No-SJ",
+      "local_vertices": 13,
+      "paper_vertices": 11,
+      "in_frame_local_vertices": 13,
+      "max_normalized_geometric_distance": 0.011634800972079973,
+      "median_normalized_geometric_distance": 1.7966093370616185e-09,
+      "max_paper_to_local_distance": 2.508609420098477e-09,
+      "symmetric_vertex_to_polyline_distance": 0.011634800972079973
+    },
+    {
+      "panel": 1,
+      "series": "Starburst (No-TE)",
+      "local_vertices": 15,
+      "paper_vertices": 7,
+      "in_frame_local_vertices": 15,
+      "max_normalized_geometric_distance": 0.0003995447210151479,
+      "median_normalized_geometric_distance": 1.4506559401436622e-09,
+      "max_paper_to_local_distance": 2.3131636245912295e-09,
+      "symmetric_vertex_to_polyline_distance": 0.0003995447210151479
+    },
+    {
+      "panel": 1,
+      "series": "Starburst",
+      "local_vertices": 17,
+      "paper_vertices": 19,
+      "in_frame_local_vertices": 17,
+      "max_normalized_geometric_distance": 3.04297023674818e-09,
+      "median_normalized_geometric_distance": 1.2501192635990701e-09,
+      "max_paper_to_local_distance": 0.002669847767181683,
+      "symmetric_vertex_to_polyline_distance": 0.002669847767181683
+    }
+  ],
+  "historical_snapshot": "2026-10-27: Helios58/73, Philly40/80; not current fresh-run results",
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:13.366168+07:00",
+    "finished_at": "2026-11-03T22:31:13.758318+07:00",
+    "seconds": 0.3921678000006068,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

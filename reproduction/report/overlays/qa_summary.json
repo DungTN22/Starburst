@@ -1,0 +1,95 @@
+{
+  "audit_seconds": 5.985427100000379,
+  "results": [
+    {
+      "group": "fig07_helios",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig07_philly",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig08_helios_snapshot",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig08_philly_snapshot",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig09_waiting_policies",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig10_oo",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig10_waiting_policies",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig11_oo",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig12_jct_p90",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig12_jct_p99",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig12_wait_p90",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig12_wait_p99",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig13_helios",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig13_philly",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig14_data_gravity",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig15_burstiness",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig16_binpacking",
+      "collision_exit": 0,
+      "text_exit": 0
+    },
+    {
+      "group": "fig16_scheduling",
+      "collision_exit": 0,
+      "text_exit": 0
+    }
+  ]
+}

@@ -86,4 +86,3 @@ Kiểm tra tiến trình: xem PID, status và log trước khi khởi chạy đ�
 
 Nguồn của phần chuẩn bị gồm README.md, reproduction/README.md, skyburst/job_generator.py, skyburst/traces/philly.py, skyburst/traces/helios.py, simulator_scripts/ và manifest của các lượt chạy. Thời gian mô phỏng được trình bày tại từng tab hình. Thời gian tải và chuẩn bị dữ liệu chưa có log đo riêng.
 
-

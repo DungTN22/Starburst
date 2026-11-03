@@ -1,0 +1,86 @@
+{
+  "figure": 10,
+  "panel_group": "oo",
+  "paper_sha256": "12cfc750c192201ac604302e6c899b746e5f5957ba1b0933946ae634ae06dbc9",
+  "paper_form": "Im18",
+  "paper_page": 12,
+  "local_source": "reproduction\\report\\fig10_local\\figures\\evaluation\\loop_pareto.pdf",
+  "local_source_sha256": "6ac657aa900583c173f9f8a6d944bfad53d9441e7583fd3c658e59afd8122cae",
+  "local_savings_normalization_denominator": null,
+  "calibration": [
+    {
+      "panel": 1,
+      "reference_form": "Im18",
+      "xcoef": [
+        0.0033786320326025126,
+        3.676598514900329
+      ],
+      "ycoef": [
+        0.006117876952804913,
+        -0.33894951378662375
+      ],
+      "xlimits": [
+        3.899999999831068,
+        4.800000000675725
+      ],
+      "ylimits": [
+        -0.049994537959456686,
+        1.0499997381548667
+      ]
+    }
+  ],
+  "comparison_scope": "Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.",
+  "series_summaries": [
+    {
+      "panel": 1,
+      "series": "Star-Wait / No-OO",
+      "local_vertices": 8,
+      "paper_vertices": 8,
+      "in_frame_local_vertices": 7,
+      "max_normalized_geometric_distance": 0.0643782785870677,
+      "median_normalized_geometric_distance": 0.06020726416898699,
+      "max_paper_to_local_distance": 0.06184607709805568,
+      "symmetric_vertex_to_polyline_distance": 0.0643782785870677
+    },
+    {
+      "panel": 1,
+      "series": "Star-Wait / OO",
+      "local_vertices": 9,
+      "paper_vertices": 9,
+      "in_frame_local_vertices": 9,
+      "max_normalized_geometric_distance": 0.005738419509247549,
+      "median_normalized_geometric_distance": 0.003884532587438214,
+      "max_paper_to_local_distance": 0.0843519580393395,
+      "symmetric_vertex_to_polyline_distance": 0.0843519580393395
+    },
+    {
+      "panel": 1,
+      "series": "Compute-Wait / No-OO",
+      "local_vertices": 11,
+      "paper_vertices": 11,
+      "in_frame_local_vertices": 10,
+      "max_normalized_geometric_distance": 0.03434618730816162,
+      "median_normalized_geometric_distance": 0.02718250186417471,
+      "max_paper_to_local_distance": 0.08626775329163153,
+      "symmetric_vertex_to_polyline_distance": 0.08626775329163153
+    },
+    {
+      "panel": 1,
+      "series": "Compute-Wait / OO",
+      "local_vertices": 19,
+      "paper_vertices": 19,
+      "in_frame_local_vertices": 19,
+      "max_normalized_geometric_distance": 0.005036985273957067,
+      "median_normalized_geometric_distance": 0.0009507900507639507,
+      "max_paper_to_local_distance": 0.08626775329163153,
+      "symmetric_vertex_to_polyline_distance": 0.08626775329163153
+    }
+  ],
+  "plotting_script_sha256": "cbb44f27e9194686307b0a935515d2a8053352cc31e67fc0626889ac556d24d6",
+  "overlay_timing": {
+    "started_at": "2026-11-03T22:31:15.122460+07:00",
+    "finished_at": "2026-11-03T22:31:15.489251+07:00",
+    "seconds": 0.36681010000029346,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+}

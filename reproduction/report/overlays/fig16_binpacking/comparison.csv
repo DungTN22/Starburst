@@ -1,0 +1,3 @@
+panel,series,local_vertices,paper_vertices,in_frame_local_vertices,max_normalized_geometric_distance,median_normalized_geometric_distance,max_paper_to_local_distance,symmetric_vertex_to_polyline_distance
+1,Best-fit,17,17,17,5.281119398788928e-09,8.554296292678667e-10,5.930921194714597e-09,5.930921194714597e-09
+1,First-fit,17,17,17,4.367945532819668e-09,1.9743420122071128e-09,4.682391622669027e-09,4.682391622669027e-09

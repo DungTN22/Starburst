@@ -216,4 +216,23 @@ Báo cáo và ảnh đối chiếu · Bảng từng điểm · Snapshot phạm v
 
 Hình 8 khảo sát sự đánh đổi giữa JCT trung bình và chi phí cloud khi thay đổi thời gian chờ. Mỗi điểm là một cấu hình chạy trên 300.000 job. Điểm gần góc dưới trái có cả chi phí và JCT thấp. Trong snapshot đã kiểm tra, 90/92 điểm trong khung gần một đỉnh cùng chính sách của bài báo. Do PDF chưa cho biết tham số từng đỉnh và sweep mới còn thiếu, kết quả được báo cáo ở mức tái lập một phần.
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Helios — bộ kết quả ngày 27/10/2026
+
+Ảnh dùng 58/73 cấu hình Helios của bộ kết quả lịch sử. Một số điểm No-TE và Constant-Wait + No-SJ khác đường bài báo. Đây là bộ đã đối chiếu trước đây, tách biệt với bộ chạy mới đang tiếp tục.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Philly — bộ kết quả ngày 27/10/2026
+
+Ảnh dùng 40/80 cấu hình Philly của bộ lịch sử. Những điểm đã có nằm rất sát đường bài báo; đoạn nối còn thưa do thiếu cấu hình. Hai ảnh Hình 8 cộng lại có 98/153 cấu hình, chưa thể hiện kết quả full của bộ chạy mới.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:13 đến 2026-11-03 22:31:14 (UTC+07:00), tổng 0,746 giây cho 2 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

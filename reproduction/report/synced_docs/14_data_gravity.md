@@ -38,7 +38,7 @@ Trong giả định độ trễ dữ liệu 15 phút, JCT tăng và mức tiết
 
 ## 6. Bằng chứng và giới hạn
 
-Cả 192 cấu hình đã được kiểm tra hash của nguồn và trace, tham số và các metric. Sau khi cộng DG đúng cho nhóm TIMEOUT-CLOUD, JCT tính lại có sai lệch lớn nhất 1,288 × 10⁻¹³ giờ so với giá trị lưu. Đối chiếu trực quan với Hình 14 ở trang 13 của PDF (trang in 48) cho thấy xu hướng tương tự; mức sai lệch giữa từng điểm local và bài báo còn cần xác minh.
+Cả 192 cấu hình đã được kiểm tra hash của nguồn và trace, tham số và các metric. Sau khi cộng DG đúng cho nhóm TIMEOUT-CLOUD, JCT tính lại có sai lệch lớn nhất 1,288 × 10⁻¹³ giờ so với giá trị lưu. Đối chiếu trực quan với Hình 14 ở trang 13 của PDF (trang in 48) cho thấy xu hướng tương tự; Kết quả đối chiếu hình học của đường vẽ được bổ sung ở mục đối chiếu trực tiếp bên dưới.
 
 ## 7. Thời gian chạy — Asia/Saigon
 
@@ -50,4 +50,17 @@ Thí nghiệm bắt đầu 04:59:26 và hoàn tất 06:17:30 ngày 02/11/2026, t
 
 [Ảnh đã chèn trong tab Google Docs]
 
+## Đối chiếu trực tiếp với đường trong bài báo
+
+Nét liền là kết quả mô phỏng local; nét đứt là đường trích từ đúng PDF bài báo. Cùng màu biểu diễn cùng chính sách. Với hình có nhiều nhánh, dấu tròn và dấu chéo phân biệt các biến thể thí nghiệm.
+
+Hai biểu đồ ảnh hưởng độ trễ dữ liệu
+
+Các đường chồng gần như trùng với bài báo, gồm cả trường hợp có và không có độ trễ dữ liệu.
+
+[Ảnh đã chèn trong tab Google Docs]
+
+Tọa độ của cả hai nguồn và bảng khoảng cách đường cong được lưu trong reproduction/report/overlays/. Khoảng cách được đo sau khi chia mỗi trục cho độ rộng hoặc chiều cao khung hiển thị; kết quả đánh giá mức trùng hình học của đường biểu diễn. Việc đối chiếu cùng một cấu hình vẫn cần nhãn tham số hoặc log gốc của tác giả.
+
+Thời gian dựng ảnh chồng và tính khoảng cách đường cong: 2026-11-03 22:31:18 đến 2026-11-03 22:31:19 (UTC+07:00), tổng 0,694 giây cho 1 ảnh. Số đo này gồm đọc/hiệu chuẩn tọa độ, đối chiếu và xuất ảnh; thời gian mô phỏng, kiểm tra bố cục và cập nhật Docs được tính riêng.
 

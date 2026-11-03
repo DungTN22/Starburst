@@ -338,4 +338,3 @@ Chi phí triển khai cần lấy từ tài nguyên thực sử dụng và số 
 
 Thử nghiệm thu gọn hỗ trợ kiểm tra quá trình điều phối trên máy trạm. Đánh giá hiệu quả trên quy mô lớn được trình bày riêng trong các thí nghiệm mô phỏng Hình 7–16.
 
-

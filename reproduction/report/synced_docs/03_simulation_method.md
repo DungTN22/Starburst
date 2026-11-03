@@ -18,6 +18,8 @@ Phần mã bổ sung phục vụ việc chạy tiếp sau gián đoạn, lưu ng
 
 Quy trình tổng quát:
 
+[Ảnh đã chèn trong tab Google Docs]
+
 Các hình trong báo cáo có ba vai trò:
 
 • Ảnh tham chiếu: ảnh/PDF có sẵn trong repository hoặc bài báo của tác giả.
@@ -52,7 +54,7 @@ Các thành phần chính của tác giả:
 
 • skyburst/notebooks/: xử lý log, chuẩn hóa và vẽ đồ thị.
 
-Các chương trình chạy thí nghiệm nằm ngoài simulator, phụ trách chọn dữ liệu, quản lý output, lưu checkpoint và kiểm tra kết quả. Manifest ghi cấu hình cùng hash dữ liệu và mã nguồn, giúp xác định phiên bản đã tạo ra mỗi bộ kết quả.
+Manifest ghi cấu hình cùng hash dữ liệu và mã nguồn, giúp xác định phiên bản đã tạo ra mỗi bộ kết quả.
 
 ## 3. Tác giả mô phỏng hệ thống như thế nào?
 
@@ -102,13 +104,27 @@ Ví dụ minh họa: cụm nội bộ kín lúc 10:00 và có đủ tài nguyên
 
 ## 5. Dữ liệu đầu vào và khả năng lặp lại
 
-Hai nguồn trace chính là Helios Venus và Philly. Helios cần cluster_log.csv; Philly cần cluster_job_log. Loader và bước xử lý của tác giả được giữ để bảo toàn tiêu chí chọn job.
+Hai nguồn trace chính là Helios Venus và Philly.
+
+Helios cần cluster_log.csv;
+
+Philly cần cluster_job_log.
+
+Loader và bước xử lý của tác giả được giữ để bảo toàn tiêu chí chọn job.
 
 Hình 7 phát lại trace sau xử lý. Với helios_gen và philly_gen, chương trình lấy mẫu đặc điểm job từ trace rồi sinh lại thời điểm đến theo tốc độ đến, CV và seed. Hai cách tạo đầu vào này được tách rõ khi so sánh các thí nghiệm.
 
-Một cấu hình là một tổ hợp workload, kích thước cụm, chính sách, hệ số chờ, thuật toán hàng đợi, cờ loop, threshold và các lựa chọn bổ sung. Mỗi cấu hình xử lý cả tập job. Ví dụ, 156 cấu hình nghĩa là 156 lượt mô phỏng với điều kiện khác nhau.
+Một cấu hình là một tổ hợp workload, kích thước cụm, chính sách, hệ số chờ, thuật toán hàng đợi, cờ loop, threshold và các lựa chọn bổ sung. Mỗi cấu hình xử lý cả tập job.
 
-Seed khởi tạo bộ sinh số ngẫu nhiên và được cố định theo script. Hình 9 dùng seed 1994; các sweep Pareto Hình 10 dùng seed 1337. Để tái tạo kết quả, các lượt chạy còn cần dùng cùng dữ liệu, mã nguồn, tham số và môi trường phần mềm.
+Ví dụ, 156 cấu hình nghĩa là 156 lượt mô phỏng với điều kiện khác nhau.
+
+Seed khởi tạo bộ sinh số ngẫu nhiên và được cố định theo script.
+
+Hình 9 dùng seed 1994; các sweep Pareto
+
+Hình 10 dùng seed 1337.
+
+Để tái tạo kết quả, các lượt chạy còn cần dùng cùng dữ liệu, mã nguồn, tham số và môi trường phần mềm.
 
 Warmup thường đặt 5.000 job ở mỗi đầu. Cửa sổ đo được chọn theo đúng điều kiện chỉ số của tác giả, gồm cả cận trên. Số job được đo được đếm từ mask áp dụng trong code.
 
@@ -267,5 +283,4 @@ Có thể trình bày trong 5 ý: vấn đề chi phí–JCT; cách simulator v�
 Đoạn thuyết trình mẫu:
 
 “Em chạy lại các thí nghiệm Starburst bằng chương trình mô phỏng công khai của tác giả. Chương trình theo dõi job đến, chờ, được cấp tài nguyên hoặc chuyển lên cloud. Em giữ mô hình của tác giả và bổ sung công cụ quản lý các lượt chạy, lưu checkpoint, ghi nguồn dữ liệu và tham số. Từ kết quả chạy, em tính lại chỉ số, dựng biểu đồ và đối chiếu với bài báo. Phần báo cáo trình bày kết quả đã hoàn thành cùng các sai khác và bước kiểm tra còn lại.”
-
 
