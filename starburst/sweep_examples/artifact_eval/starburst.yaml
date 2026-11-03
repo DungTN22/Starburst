@@ -1,70 +1,40 @@
-# # Sweep Parameters
-# workload_type: artifact_eval
-# submit_time: 10800 # 3 hours
-# random_seed: 13
-
-# # Job generation parameters
-# arrival_dist: poisson
-# # 24 for s=0.75, 32 for s=1.1
-# arrival_param: 32 # Jobs/hour
-# min_arrival_time: 3
-# mean_duration: 2700 # 45 minutes, in seconds
-# min_duration: 30
-# max_duration: 10000
-# gpu_dist: [0.7, 0.15, 0.1, 0.05] #Philly Distribution
-# gpu_sizes: [1, 2, 4, 8]
-# image: gcr.io/sky-burst/skyburst:latest
-
-# # Policy Parameters
-# # Zero Policy
-# waiting_policy: [compute]
-# waiting_coeff: -1
-# waiting_budget: 0.25
-# queue_policy: fifo
-# # Rerun constant with loop=False.
-# loop: True
-# min_waiting_time: 15
-
-# # Cluster Parameters
-# clusters:
-#   # On-premise cluster config.
-#   onprem:
-#     cluster_type: k8
-#     cluster_name: local
-#   # Cloud cluster config.
-#   cloud:
-#     cluster_type: log #skypilot
-#     cluster_name: cloud
+# ==============================================================================
+# Sweep ~25 Jobs: Chay chu yeu tren Kind (on-prem), day 1-2 jobs len AWS that qua SkyPilot
+# Cac job keo dai 40-65s de bieu do spacetime day dan, hinh khoi ro net dung chuan paper
+# ==============================================================================
 
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 12 # Sinh 8 jobs tổng cộng (4 jobs local + 4 jobs burst lên AWS)
-random_seed: 13
+submit_time: 75 # Sinh jobs trong 75 giay. Voi toc do 3.0s/job => ~25 jobs tong cong
+random_seed: 42
 
 # Job generation parameters
 arrival_dist: uniform
-arrival_param: 1.5 # Cứ 1.5 giây sinh 1 job
+arrival_param: 3.0 # Cu 3.0 giay sinh 1 job moi
 min_arrival_time: 1
-mean_duration: 40 # Mỗi job chạy ít nhất 35s
-min_duration: 30
-max_duration: 60
-gpu_dist: [0.7, 0.3, 0, 0]
+mean_duration: 50 # Thoi gian chay trung binh 50 giay
+min_duration: 40 # Thoi gian toi thieu 40s
+max_duration: 65 # Thoi gian toi da 65s
+gpu_dist: [0.7, 0.15, 0.1, 0.05]
 gpu_sizes: [1, 2, 4, 8]
 image: alpine:latest
+job_cpu: 4 # Moi job chiem 4 CPU (Kind worker 14 CPU chi chua duoc 3 jobs song song)
 
-# Policy Parameters - CỐ ĐỊNH TIMEOUT 3 GIÂY
+# Policy Parameters - Chinh sach cho doi truoc khi day len Cloud
 waiting_policy: [constant]
-waiting_coeff: 3 # Chờ đúng 3 giây không có chỗ là ĐẨY LÊN AWS!
+waiting_coeff: 18 # Cho toi da 18 giay. Khi 3 jobs dau chiem kin Kind, cac job sau vuot 18s se burst len AWS!
 waiting_budget: -1
 queue_policy: fifo
 loop: True
-min_waiting_time: 3
+min_waiting_time: 5
 
 # Cluster Parameters
 clusters:
+  # Cum noi bo tren Kind (chay ~21-22 jobs)
   onprem:
     cluster_type: k8
     cluster_name: local
+  # Cloud chay qua SkyPilot (khoi tao 1-2 may ao EC2 t3.micro that tren AWS Sydney)
   cloud:
-    cluster_type: skypilot # Chạy thật trên AWS Sydney qua SkyPilot
+    cluster_type: skypilot
     cluster_name: cloud

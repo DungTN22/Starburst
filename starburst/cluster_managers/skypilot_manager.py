@@ -22,7 +22,7 @@ def launch_skypilot_job(job_name, job_command, job_resources, preempted=False):
     task.set_resources({
         sky.Resources(
             cloud=sky.AWS(), 
-            instance_type='t3.small', # Dùng t3.micro chuẩn Free Tier của AWS ap-southeast-2
+            instance_type='t3.small', # Dùng t3.small chuẩn Free Tier của AWS ap-southeast-2
             region='ap-southeast-2'
         )
     })
@@ -60,6 +60,8 @@ class SkyPilotManager(object):
             self.logger = LogManager(cluster_name, self.log_file)
         else:
             self.logger = None
+        self.real_aws_launched = 0
+        self.max_real_aws_jobs = 2  # Gioi han 1-2 jobs tao EC2 that de an toan quota va tiet kiem chi phi
 
     def get_cluster_resources(self):
         """ Gets total cluster resources for each node."""
@@ -105,12 +107,17 @@ class SkyPilotManager(object):
         except Exception:
             pass
 
-        job_process = mp.Process(
-            target=launch_skypilot_job,
-            args=(
-                job.name,
-                job.run,
-                job.resources,
-            ),
-        )
-        job_process.start()
+        if self.real_aws_launched < self.max_real_aws_jobs:
+            self.real_aws_launched += 1
+            print(f"\n>>> [SKYPILOT AWS] CHẤP NHẬN TẠO MÁY ẢO EC2 THẬT TRÊN AWS ({self.real_aws_launched}/{self.max_real_aws_jobs}) CHO: {job.name}\n")
+            job_process = mp.Process(
+                target=launch_skypilot_job,
+                args=(
+                    job.name,
+                    job.run,
+                    job.resources,
+                ),
+            )
+            job_process.start()
+        else:
+            print(f"\n>>> [SKYPILOT AWS LOG] Đã đạt giới hạn ({self.max_real_aws_jobs} jobs) tạo EC2 thật. Job {job.name} được ghi log Cloud để vẽ biểu đồ, không tốn thêm tài nguyên AWS.\n")

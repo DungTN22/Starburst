@@ -6,13 +6,17 @@ import seaborn as sns
 GPUS_PER_NODE = 8
 
 
-def plot_trace_spacetime(jobs, num_nodes):
+def plot_trace_spacetime(jobs, num_nodes, figsize=None):
     jobs = jobs.copy()
-    NUM_COLORS = len(jobs['idx'])
+    num_jobs = len(jobs.get('idx', []))
+    if figsize is None:
+        figsize = (24, 12) if num_jobs < 50 else (100, 50)
+    
+    NUM_COLORS = num_jobs if num_jobs > 0 else 1
     cm = plt.get_cmap('gist_rainbow')
     colors = [cm(1. * i / NUM_COLORS) for i in range(NUM_COLORS)]
     #jobs.sort(key=lambda x: x.idx)
-    fig, ax = plt.subplots(figsize=(100, 50))
+    fig, ax = plt.subplots(figsize=figsize)
     total_gpus = num_nodes * GPUS_PER_NODE
     for j_idx in range(len(jobs['idx'])):
         allocated_gpus = jobs['allocated_gpus'][j_idx]
@@ -32,30 +36,38 @@ def plot_trace_spacetime(jobs, num_nodes):
                             left=jobs['start'][j_idx],
                             align='edge',
                             color=colors[jobs['idx'][j_idx]])
-    import math
+    multiplier = math.ceil(num_nodes / 32)
+    line_w = (8 if figsize[0] >= 50 else 4) / multiplier
     for i in range(total_gpus + 1):
-        multiplier = math.ceil(num_nodes / 32)
         if (i + 1) % GPUS_PER_NODE == 1:
-            plt.axhline(y=i + 1, linewidth=8 / multiplier, color='brown')
+            plt.axhline(y=i + 1, linewidth=line_w, color='brown')
         else:
             plt.axhline(y=i + 1,
                         linewidth=1 / multiplier,
                         color='black',
                         linestyle='--')
-    max_arrival = max(jobs['arrival'])
+    max_arrival = max(jobs['arrival']) if len(jobs['arrival']) > 0 else 0
     plt.ylim(bottom=1, top=total_gpus + 1)
-    plt.xlim(right=1.5 * max_arrival)
-    plt.axvline(x=max_arrival, color='black', linewidth=5)
+    if max_arrival > 0:
+        plt.xlim(right=1.5 * max_arrival)
+    else:
+        max_time = max([jobs['start'][i] + jobs['runtime'][i] for i in range(len(jobs['idx']))], default=1.0)
+        plt.xlim(right=1.2 * max_time if max_time > 0 else 1.0)
+    plt.axvline(x=max_arrival, color='black', linewidth=5 if figsize[0] >= 50 else 3)
     plt.tight_layout()
     plt.show()
 
 
-def plot_trace_spacetime_and_spillover(jobs, num_nodes):
+def plot_trace_spacetime_and_spillover(jobs, num_nodes, figsize=None):
     jobs = jobs.copy()
-    NUM_COLORS = len(jobs['idx']) + 5
+    num_jobs = len(jobs.get('idx', []))
+    if figsize is None:
+        figsize = (24, 12) if num_jobs < 50 else (100, 50)
+    
+    NUM_COLORS = num_jobs + 5
     cm = plt.get_cmap('gist_rainbow')
     colors = [cm(1. * i / NUM_COLORS) for i in range(NUM_COLORS)]
-    fig, ax = plt.subplots(figsize=(100, 50))
+    fig, ax = plt.subplots(figsize=figsize)
     total_gpus = num_nodes * GPUS_PER_NODE
     segment_height_list = {}
     for j_idx in range(len(jobs['idx'])):
@@ -91,28 +103,35 @@ def plot_trace_spacetime_and_spillover(jobs, num_nodes):
                             left=jobs['start'][j_idx],
                             align='edge',
                             color=colors[jobs['idx'][j_idx]])
+    multiplier = math.ceil(num_nodes / 32)
+    line_w = (8 if figsize[0] >= 50 else 4) / multiplier
     for i in range(total_gpus + 1):
-        multiplier = math.ceil(num_nodes / 32)
         if (i + 1) % GPUS_PER_NODE == 1:
-            plt.axhline(y=i + 1, linewidth=8 / multiplier, color='brown')
+            plt.axhline(y=i + 1, linewidth=line_w, color='brown')
         else:
             pass
-    max_arrival = max(jobs['arrival'])
+    max_arrival = max(jobs['arrival']) if len(jobs['arrival']) > 0 else 0
     plt.ylim(bottom=1)  #, #top=total_gpus + 1)
-    plt.xlim(right=1.4 * max_arrival)
-    plt.axvline(x=max_arrival, color='black', linewidth=5)
+    if max_arrival > 0:
+        plt.xlim(right=1.4 * max_arrival)
+    else:
+        max_time = max([jobs['start'][i] + jobs['runtime'][i] for i in range(len(jobs['idx']))], default=1.0)
+        plt.xlim(right=1.2 * max_time if max_time > 0 else 1.0)
+    plt.axvline(x=max_arrival, color='black', linewidth=5 if figsize[0] >= 50 else 3)
     plt.tight_layout()
     plt.show()
 
 
-def visualize_jobs(jobs, mode='all'):
+def visualize_jobs(jobs, mode='all', figsize=None):
     jobs = jobs.copy()
+    if figsize is None:
+        figsize = (24, 12) if len(jobs) < 50 else (100, 50)
     NUM_COLORS = len(jobs)
     cm = plt.get_cmap('gist_rainbow')
     colors = [cm(1. * i / NUM_COLORS) for i in range(NUM_COLORS)]
     jobs.sort(key=lambda x: x.idx)
     x = [(j.arrival, j.deadline) for j in jobs]
-    fig, ax = plt.subplots(figsize=(100, 50))
+    fig, ax = plt.subplots(figsize=figsize)
 
     count = 0
     for i, evt in enumerate(x):
@@ -129,14 +148,6 @@ def visualize_jobs(jobs, mode='all'):
             else:
                 mask = 1
 
-
-#         ax.barh(count,
-#                 width=(evt[1]-evt[0]),
-#                 edgecolor='black' if mask else None,
-#                 height=1.0*jobs[i].num_gpus,
-#                 left=evt[0],
-#                 align='edge',
-#                 color=colors[i] if mask else 'grey')
         ax.barh(count,
                 width=mask * (evt[1] - evt[0]),
                 edgecolor='black' if mask else None,
