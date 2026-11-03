@@ -40,7 +40,7 @@ def retrieve_events_df(event_number, log_path: str = '../sweep_logs'):
 	return cluster_event_data_df, submission_data_df, sweep_data_df
 
 
-def gather_job_statistics(cluster_event_df=None, submission_df=None, sweep_df=None, cloud_log_list=None, run_id = 0):
+def gather_job_statistics(cluster_event_df=None, submission_df=None, sweep_df=None, cloud_log_list=None, run_id = 0, sweep_name = None):
     '''
     Parse all the logs and return a dictionary of jobs.
     '''
@@ -101,18 +101,31 @@ def gather_job_statistics(cluster_event_df=None, submission_df=None, sweep_df=No
             all_nodes[node] = temp
             temp += 1
 
-    for job in all_job_names:
-        try:
-            job_id = int(job.split('-')[1])
-        except (ValueError, IndexError):
+    # Duyet qua cac job theo submission_df de dam bao lay dung job thuoc sweep nay
+    for job_id_raw in submission_df:
+        if job_id_raw == 'hyperparameters':
             continue
-        if job_id not in submission_df:
+        try:
+            job_id = int(job_id_raw)
+        except (ValueError, TypeError):
             continue
         if job_id in intervals:
             continue
 
+        # Tim ten job chinh xac thuoc sweep hien tai
+        expected_job_name = f"job-{job_id}-{sweep_name}" if sweep_name else None
+        matched_job = None
+        if expected_job_name and expected_job_name in job_start_times:
+            matched_job = expected_job_name
+        else:
+            for jn in all_job_names:
+                if jn.startswith(f"job-{job_id}-") and (not sweep_name or sweep_name in jn):
+                    matched_job = jn
+                    break
+
+        job = matched_job if matched_job else f"job-{job_id}"
         job_arrival = submission_df[job_id].get('scheduler_submit_time', 0)
-        job_submit = job_start_times.get(job, 0)
+        job_submit = job_start_times.get(job, job_arrival)
         
         # Guard against stale K8s events from hours ago
         if job_arrival > 0 and (job_submit < job_arrival or job_submit == 0):
@@ -124,10 +137,11 @@ def gather_job_statistics(cluster_event_df=None, submission_df=None, sweep_df=No
         if job_start < job_submit:
             job_start = job_submit
 
-        if job not in job_end_times:
-            job_end = job_start + 2 + submission_df[job_id].get('job_duration', 35)
-        else:
+        job_duration = submission_df[job_id].get('job_duration', 40)
+        if job in job_end_times and job_end_times[job] > job_start:
             job_end = job_end_times[job]
+        else:
+            job_end = job_start + job_duration
 
         times = {"arrival": job_arrival, \
                 "submit": job_submit, \
@@ -273,7 +287,7 @@ def parse_sweep(event_number=0, log_path='../sweep_logs/'):
         cloud_logs = []
 
     runs = {}
-    run = gather_job_statistics(cluster_event_df=cluster_event_df, submission_df=submission_df, sweep_df=sweep_df, run_id=run_id, cloud_log_list=cloud_logs)
+    run = gather_job_statistics(cluster_event_df=cluster_event_df, submission_df=submission_df, sweep_df=sweep_df, run_id=run_id, cloud_log_list=cloud_logs, sweep_name=str(event_number))
     runs[run_id] = pd.Series(run)
     runs_df = pd.DataFrame.from_dict(runs)
     runs_df = runs_df.transpose()
