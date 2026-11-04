@@ -1,5 +1,11 @@
 # Kế hoạch chạy và cập nhật báo cáo Starburst
 
+## Trạng thái bổ sung 04/11/2026
+
+Hàng đợi Ralph Hình 10–16 đã kết thúc, Hình 7 Philly đủ160/160. Hình 7–16 đã có ảnh chồng với đường vector từ PDF bài báo trong `reproduction/report/overlays/`; riêng Hình8 vẫn dùng snapshot lịch sử98/153 cho phần đối chiếu hiện có. Các tab Docs đã có mục thời gian và ảnh chồng. Hình10b và No-TE Philly Hình13 còn sai khác được giữ rõ trong báo cáo.
+
+Bộ chạy mới Hình8 còn thiếu: Philly65/80 khi kiểm tra07:19 ngày04/11, Helios chưa chạy. Bộ điều phối `reproduction/fig08/resume_queue.ps1` đã resume theo manifest hợp lệ và sẽ chuyển tuần tự Philly→Helios; không chạy trùng. Khi giám sát, ưu tiên `reproduction_results/fig08_full_1103/queue_status.json` và stdout/stderr được ghi trong đó; status Ralph cũ không mô tả tiến trình Hình8. Chỉ sau khi hai sweep đủ mới kiểm tra toàn bộ số liệu, thay ảnh snapshot và thời gian trong Docs/GitHub. Quy tắc hoàn tất và tắt máy bên dưới vẫn áp dụng.
+
 ## Yêu cầu tắt máy sau khi hoàn tất (02/11/2026)
 
 Người dùng đã yêu cầu chạy xong thì tắt máy. Chỉ thực hiện khi toàn bộ kế hoạch hoàn tất, kết quả đã lưu, Docs/GitHub đã cập nhật thành công và không còn tiến trình mô phỏng hoặc ghi dữ liệu. Không tắt khi chỉ xong một sweep, khi có lỗi hay còn hình thiếu. Khi đủ điều kiện: lưu tổng kết, xóa lịch giám sát rồi gọi `shutdown.exe /s /t 0`, không dùng `/f` hoặc timeout dương (Windows ngầm ép đóng khi timeout dương). Nếu ứng dụng chưa lưu chặn tắt máy, không ép đóng. Không lên lịch tắt theo thời gian ước lượng.
