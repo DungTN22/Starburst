@@ -37,9 +37,11 @@ try {
         # against its existing manifest before reusing any completed checkpoint.
         $arguments = @('-u', $runner, '--dataset', $dataset.name, '--trace-dir', $dataset.trace, '--out', $OutputRoot)
         $child = Start-Process -FilePath $PythonExe -ArgumentList $arguments -WorkingDirectory $repo -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+        # Retain the native handle before waiting so Windows PowerShell preserves ExitCode.
+        $childHandle = $child.Handle
         Save-QueueStatus @{state='running'; dataset=$dataset.name; child_pid=$child.Id; stdout=$stdout; stderr=$stderr; expected=$dataset.expected}
         $child.WaitForExit()
-        $child.Refresh()
+        if ($null -eq $child.ExitCode) { throw 'Child exit code unavailable; refusing to advance.' }
         if ($child.ExitCode -ne 0) { throw ('Figure 8 ' + $dataset.name + ' exited with code ' + $child.ExitCode + '; inspect ' + $stderr) }
         $folder = Join-Path $OutputRoot ($dataset.name + '_300000')
         $completed = @(Get-ChildItem -LiteralPath $folder -Filter 'run_*.pkl' -File).Count
@@ -53,3 +55,4 @@ try {
 } finally {
     Remove-Item -LiteralPath $queueLock -ErrorAction SilentlyContinue
 }
+
