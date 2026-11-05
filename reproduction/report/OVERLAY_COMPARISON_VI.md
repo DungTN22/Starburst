@@ -6,7 +6,7 @@
 
 - Hình 7 cả Helios và Philly, Hình 9, 11, 12, 14, 15 và 16: đường biểu diễn gần như trùng trong phép đối chiếu này; khoảng cách chuẩn hóa hình học hai chiều không quá khoảng 9,1e-9. Hình 13 Helios cũng ở mức này.
 - Hình 7: biểu đồ tiết kiệm đầu tiên phải chuẩn hóa về 0–1 khi so với bài báo. Ảnh local trước đó hiển thị giá trị USD quy đổi theo notebook. Việc đổi thang hiển thị không thay kết quả simulator.
-- Hình 8 dùng snapshot ngày 27/10: 58/73 Helios và 40/80 Philly. Các điểm Philly đã có rất sát đường, nhưng chiều so từ đường bài báo về đường local còn chênh do thiếu điểm. Helios còn một số điểm khác. Không dùng snapshot này để công bố bộ chạy lại mới đã hoàn tất.
+- Hình 8 đã dùng bộ mới hoàn tất 05/11/2026: Helios 73/73 và Philly 80/80, audit đủ 153 checkpoint đạt. Philly gần trùng bài báo; Helios còn khác một số điểm No-TE và Constant-Wait + No-SJ, chưa xác định nguyên nhân.
 - Hình 10a: phần lớn đường sát, Constant-Wait còn một đoạn khác nhỏ (18 đỉnh local, 17 đỉnh bài báo).
 - Hình 10b: còn khác chi phí rõ. Mẫu số local 257219,459722 làm mốc chi phí 232810,866944 có tọa độ 0,905106 thay vì 1 như bài báo. Điểm chi phí local lớn nhất là Star-Wait factor0,2, loop0. Đây là nguyên nhân của thành phần co tỷ lệ dọc; nguyên nhân khác biệt chi phí tại cấu hình đó chưa được xác định.
 - Hình 13 Philly: Constant-Wait và Starburst sát; No-TE khác chi phí ở một số đỉnh dù JCT rất sát. Chênh tọa độ y lớn nhất khi xếp hai dãy theo cùng thứ tự vẽ là khoảng0,106746. Đây chưa phải phép ghép cặp cấu hình theo log gốc.
@@ -50,17 +50,15 @@ Bốn biểu đồ cũng chồng gần như trùng. Sai khác khoảng thời gi
 
 ![Ảnh chồng](overlays/fig07_philly/overlay.png)
 
-### Hình 8 — Helios — bộ kết quả ngày 27/10/2026
+### Hình 8 — bộ chạy mới 05/11/2026
 
-Ảnh dùng 58/73 cấu hình Helios của bộ kết quả lịch sử. Một số điểm No-TE và Constant-Wait + No-SJ khác đường bài báo. Đây là bộ đã đối chiếu trước đây, tách biệt với bộ chạy mới đang tiếp tục.
+Helios đủ 73/73, Philly đủ 80/80. Khoảng cách hình học chuẩn hóa lớn nhất: Helios 0,0116348 và Philly 2,97 × 10^-9. Đây là độ trùng đường biểu diễn, không phải sai số metric từng cấu hình.
 
-![Ảnh chồng](overlays/fig08_helios_snapshot/overlay.png)
+![Helios](overlays/fig08_helios_fresh/overlay.png)
 
-### Hình 8 — Philly — bộ kết quả ngày 27/10/2026
+![Philly](overlays/fig08_philly_fresh/overlay.png)
 
-Ảnh dùng 40/80 cấu hình Philly của bộ lịch sử. Những điểm đã có nằm rất sát đường bài báo; đoạn nối còn thưa do thiếu cấu hình. Hai ảnh Hình 8 cộng lại có 98/153 cấu hình, chưa thể hiện kết quả full của bộ chạy mới.
-
-![Ảnh chồng](overlays/fig08_philly_snapshot/overlay.png)
+Xem [audit, metric và thời gian chạy](fig08_fresh/RESULTS_VI.md). Hai dòng snapshot trong bảng lịch sử phía trên được giữ để ghi nhận lần đối chiếu cũ; kết quả hiện hành là hai ảnh fresh này.
 
 ### Hình 9 — Hai biểu đồ Hình 9
 
