@@ -19,3 +19,6 @@ Bộ chạy mới và đối chiếu local đã hoàn tất. Google Docs tab 08 
 
 Cập nhật Docs ngày 05/11/2026: đã thay phần kết quả và hai ảnh snapshot trong tab 08 bằng bộ mới qua Google Docs API; đọc lại xác nhận hai inline image và nội dung audit/thời gian mới. Chưa xác nhận giao diện Saved to Drive/ảnh render sau lần cập nhật này. Thời lượng DONE đủ: Philly 46587,7 giây, Helios 16092,6 giây; chi tiết runtime_by_config.csv và runtime_summary.json. Tab 00 vẫn cần đồng bộ lại dòng tiến độ Hình 8 trong bảng thời gian.
 
+
+Xác minh 06/11/2026: xuất PDF trực tiếp từ Google Docs và xem trang 42; cả hai ảnh overlay Helios fresh và Philly fresh hiển thị đầy đủ. Tab00/08 đã đọc lại và sao lưu synced_docs; thời gian dựng đã bổ sung vào tab08. Chưa quan sát badge Saved to Drive trên UI; PDF export xác nhận nội dung đã lưu phía máy chủ.
+
