@@ -1,0 +1,16 @@
+[
+  {
+    "dataset": "helios",
+    "started_at": "2026-11-05T21:31:21.664195+07:00",
+    "finished_at": "2026-11-05T21:31:23.563431+07:00",
+    "seconds": 1.930905100016389,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  },
+  {
+    "dataset": "philly",
+    "started_at": "2026-11-05T21:31:23.564292+07:00",
+    "finished_at": "2026-11-05T21:31:24.059153+07:00",
+    "seconds": 0.4948918000154663,
+    "scope": "Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload"
+  }
+]

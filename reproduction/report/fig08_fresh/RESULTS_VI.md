@@ -15,7 +15,7 @@
 
 ## Trạng thái báo cáo
 
-Bộ chạy mới và đối chiếu local đã hoàn tất. Google Docs chưa được thay các ảnh snapshot bằng ảnh mới này. Thời lượng thành công của từng cấu hình đang chờ tổng hợp từ các log sau resume; mốc hoàn tất ở trên không phải tổng thời gian thực thi. Không dùng thời gian sửa tệp để suy ra thời gian chạy. Thời gian dựng ảnh chồng được ghi riêng trong checks.json ở từng nhóm overlay.
+Bộ chạy mới và đối chiếu local đã hoàn tất. Google Docs tab 08 đã thay hai ảnh snapshot và phần kết quả bằng bộ mới qua API. Tổng thời lượng cấu hình thành công: Philly 46.587,7 giây; Helios 16.092,6 giây (runtime_summary.json). mốc hoàn tất ở trên không phải tổng thời gian thực thi. Không dùng thời gian sửa tệp để suy ra thời gian chạy. Thời gian dựng ảnh chồng được ghi riêng trong checks.json ở từng nhóm overlay.
 
 Cập nhật Docs ngày 05/11/2026: đã thay phần kết quả và hai ảnh snapshot trong tab 08 bằng bộ mới qua Google Docs API; đọc lại xác nhận hai inline image và nội dung audit/thời gian mới. Chưa xác nhận giao diện Saved to Drive/ảnh render sau lần cập nhật này. Thời lượng DONE đủ: Philly 46587,7 giây, Helios 16092,6 giây; chi tiết runtime_by_config.csv và runtime_summary.json. Tab 00 vẫn cần đồng bộ lại dòng tiến độ Hình 8 trong bảng thời gian.
 
