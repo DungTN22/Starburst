@@ -1,0 +1,8 @@
+{
+  "checked_checkpoints": 153,
+  "total_jobs_each": 300000,
+  "measured_jct_jobs_each": 290001,
+  "max_jct_recompute_error": 6.679101716144942e-12,
+  "all_passed": true,
+  "note": "Inclusive upper bound is inherited from author simulator; no statistical correction applied"
+}

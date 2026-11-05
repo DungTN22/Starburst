@@ -101,8 +101,8 @@ def local7(dataset):
     return out,path,denom
 
 def local8(dataset):
-    path=ROOT/'reproduction/report/evidence/figure8_point_comparison.csv'
-    df=pd.read_csv(path);df=df[df.dataset==dataset];series=[]
+    path=ROOT/'reproduction/report/fig08_fresh/figure8_summary.csv'
+    df=pd.read_csv(path);assert len(df)==153;df=df[df.dataset==dataset];assert len(df)==(73 if dataset=='helios' else 80);series=[]
     for label,g in df.groupby('label',sort=False):
         color=next(k for k,v in LABELS[8].items() if v==label)
         g=g.sort_values('waiting_factor')
@@ -112,7 +112,7 @@ def local8(dataset):
 # Explicit paper form mapping is verified against captions on PDF pages 10–14.
 SPECS=[
  (7,'helios','Im12',None),(7,'philly','Im13',None),
- (8,'helios_snapshot','Im15',None),(8,'philly_snapshot','Im14',None),
+ (8,'helios_fresh','Im15',None),(8,'philly_fresh','Im14',None),
  (9,'waiting_policies','Im16','fig09_local/figures/evaluation/waiting_policies_ablation.pdf'),
  (10,'waiting_policies','Im17','fig10_local/figures/evaluation/waiting_policy_pareto.pdf'),
  (10,'oo','Im18','fig10_local/figures/evaluation/loop_pareto.pdf'),
@@ -203,7 +203,7 @@ def run(spec):
     hs=list(handles.values());fig.legend(handles=hs,loc='upper center',bbox_to_anchor=(.5,.90),ncol=min(2 if n==1 else 4,len(hs)),fontsize=8,frameon=False)
     footer='Solid: local simulation | Dashed: actual paper PDF\nCircles/crosses distinguish experimental variants' if n==1 else 'Solid: local simulation | Dashed: actual paper PDF | Circles/crosses distinguish experimental variants'
     fig.text(.5,.055 if n==1 else .045,footer,ha='center',fontsize=8)
-    if number==8:fig.text(.5,.005,'Historical snapshot: 98/153 configurations combined; missing points retained as an explicit limitation',ha='center',fontsize=7)
+    if number==8:fig.text(.5,.005,'Fresh simulation: Helios 73/73 and Philly 80/80 configurations; all checkpoints audited',ha='center',fontsize=7)
     require_matplotlib_panel_alignment(fig,dest/'alignment.json')
     fig.savefig(dest/'overlay.png',dpi=300)
     fig.savefig(dest/'overlay.pdf')
@@ -211,7 +211,7 @@ def run(spec):
     plt.close(fig)
     pd.DataFrame(rows).to_csv(dest/'curve_vertices.csv',index=False);pd.DataFrame(summaries).to_csv(dest/'comparison.csv',index=False)
     metadata=dict(figure=number,panel_group=name,paper_sha256=hashlib.sha256(PAPER.read_bytes()).hexdigest(),paper_form=form,paper_page=10 if number==7 else 11 if number==8 else 12 if number<=12 else 13 if number<=15 else 14,local_source=str(localpath.relative_to(ROOT)),local_source_sha256=hashlib.sha256(localpath.read_bytes()).hexdigest(),local_savings_normalization_denominator=denom,calibration=cal,comparison_scope='Geometric curve comparison, not paired configuration errors. All original vertices retained in CSV.',series_summaries=summaries)
-    if number==8:metadata['historical_snapshot']='2026-10-27: Helios58/73, Philly40/80; not current fresh-run results'
+    if number==8:metadata['fresh_run']='2026-11-05: Helios73/73, Philly80/80; JCT audit passed for all153 checkpoints'
     metadata['plotting_script_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     metadata['overlay_timing']=dict(started_at=started,finished_at=datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).isoformat(),seconds=time.perf_counter()-clock_start,scope='Read/calibrate vectors, compare, draw and export this overlay; excludes simulation, standalone reference extraction, QA and Docs upload')
     (dest/'checks.json').write_text(json.dumps(metadata,indent=2));print(json.dumps(dict(figure=number,group=name,panels=n,series=len(summaries),max_distance=max(s['max_normalized_geometric_distance'] or 0 for s in summaries))))
