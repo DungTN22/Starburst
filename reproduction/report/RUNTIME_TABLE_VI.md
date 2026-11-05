@@ -8,8 +8,8 @@ Cập nhật ngày 05/11/2026. Thời điểm theo Asia/Saigon (UTC+7).
 |---|---:|---:|---:|---|
 | 7 — Helios | 160/160 | Ước tính khoảng 3 giờ 06 phút (tổng thời lượng cấu hình) | Chưa đủ log | Chưa đủ log |
 | 7 — Philly | 160/160 | 1 giờ 36 phút 26 giây | Chưa đủ log; chạy 2 worker | Chưa đủ log |
-| 8 — Philly, bộ mới | 80/80 | Chưa tổng hợp các log sau resume | Chưa tổng hợp | Đã xong mô phỏng; chờ audit đầy đủ |
-| 8 — Helios, bộ mới | 55/73 tại lúc kiểm tra | Chưa chốt | Chưa kết thúc | Đang theo dõi |
+| 8 — Philly, bộ mới | 80/80 | 12 giờ 56 phút 27,7 giây | Chưa đủ log thời gian lịch | Audit đủ; kết thúc hai sweep 05/11/2026 19:11:12 |
+| 8 — Helios, bộ mới | 73/73 | 4 giờ 28 phút 12,6 giây | Chưa đủ log thời gian lịch | Audit đủ; kết thúc hai sweep 05/11/2026 19:11:12 |
 | 9 — chính sách chờ | 156/156 | 6 giờ 39 phút 56 giây | Chưa đủ timestamp | Hoàn tất ngày 01/11/2026 |
 | 10a — chính sách chờ | 88/88 | 2 giờ 46 phút 44 giây | 2 giờ 47 phút 27 giây | 01/11 10:15:59 → 01/11 13:03:26 |
 | 10b — OO | 74/74 | 6 giờ 13 phút 18 giây | 6 giờ 13 phút 42 giây | 01/11 13:03:32 → 01/11 19:17:14 |

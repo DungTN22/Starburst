@@ -49,3 +49,7 @@ Ralph đang chạy dùng hàng đợi đã nạp trong bộ nhớ. Kế hoạch 
 - Tab 00 là kế hoạch; các tab 07–16 chứa báo cáo hình. Số tab có thể khác số hình upstream: xác minh caption, script và notebook trước khi ghi.
 
 Nếu dừng: đọc lỗi, sửa dựa trên bằng chứng, xác nhận PID/lock, rồi resume manifest hợp lệ. Không khởi chạy lại cấu hình đã hoàn tất. Giữ thông báo theo yêu cầu người dùng: chỉ thông báo khi có hoàn tất, lỗi hoặc cần can thiệp.
+
+## Cập nhật 05/11/2026 — đóng sweep Hình 8
+Philly 80/80 và Helios 73/73 đã hoàn tất, audit đủ 153 checkpoint đạt. Bộ mới và ảnh chồng ở reproduction/report/fig08_fresh và overlays/fig08_*_fresh, đã push phuc. Tab 08 Docs đã thay snapshot bằng hai ảnh mới; tab 00 đã cập nhật thời lượng Philly 12 giờ 56 phút và Helios 4 giờ 28 phút qua API và đọc lại xác nhận. Chưa xác minh trực quan ảnh mới và trạng thái Saved to Drive vì browser iab hiện không khả dụng. Cần rà soát nội dung cũ còn nhắc snapshot trước khi chốt báo cáo. Chưa đủ điều kiện tắt máy.
+
