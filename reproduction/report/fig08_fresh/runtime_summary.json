@@ -1,0 +1,18 @@
+[
+  {
+    "dataset": "philly",
+    "expected": 80,
+    "timed_successful_configs": 80,
+    "successful_config_seconds": 46587.7,
+    "precision": "stdout rounded to 0.1 seconds",
+    "scope": "One successful DONE per grid index; excludes interrupted attempts, setup, plotting, audit and downtime"
+  },
+  {
+    "dataset": "helios",
+    "expected": 73,
+    "timed_successful_configs": 73,
+    "successful_config_seconds": 16092.6,
+    "precision": "stdout rounded to 0.1 seconds",
+    "scope": "One successful DONE per grid index; excludes interrupted attempts, setup, plotting, audit and downtime"
+  }
+]
