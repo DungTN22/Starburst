@@ -1,6 +1,11 @@
 # Kế hoạch chạy và cập nhật báo cáo Starburst
 
-## Trạng thái bổ sung 04/11/2026
+## Trạng thái kết thúc 06/11/2026
+
+Các sweep Hình 7–16 đã hoàn tất. Hình 8 mới đủ 153/153 checkpoint và audit đạt; đã dựng ảnh, đối chiếu PDF, kiểm tra bố cục/cỡ chữ, cập nhật Docs tab 08 và bảng thời gian tab 00. Xuất PDF từ Docs và xem trang 42 xác nhận hai ảnh mới hiển thị; đây là xác minh nội dung lưu phía máy chủ, không phải quan sát badge Saved to Drive. Bản sao tab 00/08 đã đồng bộ. Các sai khác còn lại được ghi rõ trong báo cáo, không ép số liệu khớp. Không còn tiến trình Python mô phỏng/ghi kết quả Starburst khi kiểm tra cuối. GitHub phuc đã đồng bộ. Các mục bên dưới là kế hoạch và nhật ký lịch sử.
+
+
+## Nhật ký trạng thái 04/11/2026 (lịch sử, đã được thay thế)
 
 Hàng đợi Ralph Hình 10–16 đã kết thúc, Hình 7 Philly đủ160/160. Hình 7–16 đã có ảnh chồng với đường vector từ PDF bài báo trong `reproduction/report/overlays/`; riêng Hình8 vẫn dùng snapshot lịch sử98/153 cho phần đối chiếu hiện có. Các tab Docs đã có mục thời gian và ảnh chồng. Hình10b và No-TE Philly Hình13 còn sai khác được giữ rõ trong báo cáo.
 
@@ -50,6 +55,6 @@ Ralph đang chạy dùng hàng đợi đã nạp trong bộ nhớ. Kế hoạch 
 
 Nếu dừng: đọc lỗi, sửa dựa trên bằng chứng, xác nhận PID/lock, rồi resume manifest hợp lệ. Không khởi chạy lại cấu hình đã hoàn tất. Giữ thông báo theo yêu cầu người dùng: chỉ thông báo khi có hoàn tất, lỗi hoặc cần can thiệp.
 
-## Cập nhật 05/11/2026 — đóng sweep Hình 8
+## Nhật ký 05/11/2026 — đóng sweep Hình 8 (lịch sử)
 Philly 80/80 và Helios 73/73 đã hoàn tất, audit đủ 153 checkpoint đạt. Bộ mới và ảnh chồng ở reproduction/report/fig08_fresh và overlays/fig08_*_fresh, đã push phuc. Tab 08 Docs đã thay snapshot bằng hai ảnh mới; tab 00 đã cập nhật thời lượng Philly 12 giờ 56 phút và Helios 4 giờ 28 phút qua API và đọc lại xác nhận. Chưa xác minh trực quan ảnh mới và trạng thái Saved to Drive vì browser iab hiện không khả dụng. Cần rà soát nội dung cũ còn nhắc snapshot trước khi chốt báo cáo. Chưa đủ điều kiện tắt máy.
 
