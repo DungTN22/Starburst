@@ -43,6 +43,13 @@ The running time is a rough estimation with maximum number of GPUs (usually 8) a
 Suggested configurations for large jobs: 4-8 GPUs for Job 21-23, 2-4 GPUs for Job 12-4 and 18-20. This considers the trade-off between individual job running time (if it is too long, then total job running time is too long) and total job running time (if it take too many GPUs, then no GPUs for other jobs, which also makes total running time too long). Any number of GPUs for other jobs does not matter so much.
 
 
+
+
+
+
+
+
+
 source venv/bin/activate
 
 PHẦN 1: Xem / Lấy AKI (Access Key ID) và SAK (Secret Access Key) ở đâu?
@@ -302,6 +309,14 @@ Nhập mã <MÃ_RUN_ID_VỪA_CHẠY> vào SWEEP_LOG_IDS.
 Bấm chạy 
 →
 → Bạn sẽ có biểu đồ Gantt Chart 2 tầng: Tầng dưới là các job chạy trên Kind local, và tầng trên là các job chạy trên máy ảo AWS EC2!
+
+
+
+
+
+
+
+
 
 
 
