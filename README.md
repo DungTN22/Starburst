@@ -4,6 +4,10 @@
 
 See [reproduction/README.md](reproduction/README.md) for runnable Figure 7 and Figure 8 adapters, dependencies, notebooks, and verification commands. The [Vietnamese reproduction report](reproduction/report/REPORT_VI.md) contains the evidence images, numerical comparison tables, and the exact scope of completed and partial runs.
 
+## Runtime-aware Improvement & VNU-UET Course Report (`starburst_runtime_te/`)
+
+See [starburst_runtime_te/README.md](starburst_runtime_te/README.md) for the modular extension codebase (`src/core`, `src/experiments`, `src/visualization`, `src/reporting`), verification suites (`tests/`), aggregated CSV/JSON tables (`results/`), and final deliverables (`Bao_cao_Starburst_Tai_lap_va_Cai_tien.pdf`, `Bao_cao_Starburst_Tai_lap_va_Cai_tien.docx`, `Slide_Bao_cao_Starburst.pptx`).
+
 **Usenix ATC'24 Artifact Evaluation**
 
 # Abstract

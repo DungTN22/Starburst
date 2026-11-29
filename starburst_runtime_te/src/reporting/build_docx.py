@@ -1,0 +1,1484 @@
+"""Build VNU-UET Vietnamese course-report Word (.docx) matching report_uet/main.tex style and content."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import List, Optional
+
+from docx import Document
+from docx.enum.section import WD_SECTION
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Cm, Inches, Pt, RGBColor
+from PIL import Image
+
+_SRC_DIR = Path(__file__).resolve().parents[1]
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from core.paths import (  # noqa: E402
+    ASSETS_A4_DIR as ASSETS_DIR,
+    DELIVERABLES_DIR as DELIV_DIR,
+    PROJECT_ROOT as BASE_DIR,
+    REPORT_UET_DIR as UET_DIR,
+)
+DOCX_PATH = DELIV_DIR / "Bao_cao_Starburst_Tai_lap_va_Cai_tien.docx"
+
+FONT_MAIN = "Times New Roman"
+BLACK = RGBColor(0x00, 0x00, 0x00)
+
+
+def _apply_rfonts(rpr, font_name: str = FONT_MAIN) -> None:
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = OxmlElement("w:rFonts")
+        rpr.insert(0, rfonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(attr), font_name)
+
+
+def _set_run_font(
+    run,
+    size_pt: Optional[float] = 13.0,
+    bold: Optional[bool] = None,
+    italic: Optional[bool] = None,
+    color: Optional[RGBColor] = BLACK,
+    font_name: str = FONT_MAIN,
+) -> None:
+    run.font.name = font_name
+    _apply_rfonts(run._r.get_or_add_rPr(), font_name)
+    if size_pt is not None:
+        run.font.size = Pt(size_pt)
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+    if color is not None:
+        run.font.color.rgb = color
+
+
+def _set_style_font(style, font_name: str = FONT_MAIN, size_pt: float = 13.0) -> None:
+    style.font.name = font_name
+    _apply_rfonts(style._element.get_or_add_rPr(), font_name)
+    style.font.size = Pt(size_pt)
+    style.font.color.rgb = BLACK
+
+
+def _add_field(p, field_name: str, size_pt: float = 11.0) -> None:
+    run = p.add_run()
+    _set_run_font(run, size_pt=size_pt)
+    fld_begin = parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="begin"/>')
+    instr = parse_xml(f'<w:instrText {nsdecls("w")} xml:space="preserve"> {field_name} </w:instrText>')
+    fld_sep = parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="separate"/>')
+    fld_end = parse_xml(f'<w:fldChar {nsdecls("w")} w:fldCharType="end"/>')
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_sep)
+    run._r.append(fld_end)
+
+
+def _set_cell_margins(cell, top: int = 65, bottom: int = 65, left: int = 100, right: int = 100) -> None:
+    tc_mar = parse_xml(
+        f'<w:tcMar {nsdecls("w")}>'
+        f'<w:top w:w="{top}" w:type="dxa"/>'
+        f'<w:bottom w:w="{bottom}" w:type="dxa"/>'
+        f'<w:left w:w="{left}" w:type="dxa"/>'
+        f'<w:right w:w="{right}" w:type="dxa"/>'
+        "</w:tcMar>"
+    )
+    cell._tc.get_or_add_tcPr().append(tc_mar)
+
+
+def _set_full_grid_borders(table) -> None:
+    tbl_pr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        '<w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        '<w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
+        "</w:tblBorders>"
+    )
+    tbl_pr.append(borders)
+
+
+def _set_borderless(table) -> None:
+    tbl_pr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="none"/><w:bottom w:val="none"/>'
+        '<w:left w:val="none"/><w:right w:val="none"/>'
+        '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
+        "</w:tblBorders>"
+    )
+    tbl_pr.append(borders)
+
+
+def _export_uet_logo() -> Optional[Path]:
+    logo_pdf = UET_DIR / "UET logo.pdf"
+    logo_png = UET_DIR / "uet_logo_tmp.png"
+    if logo_pdf.exists():
+        import fitz
+
+        d = fitz.open(logo_pdf)
+        d[0].get_pixmap(dpi=240, alpha=True).save(logo_png)
+        return logo_png
+    return None
+
+
+def _add_cover(doc: Document, logo_png: Optional[Path], is_subcover: bool) -> None:
+    if is_subcover:
+        doc.add_page_break()
+
+    tbl = doc.add_table(rows=1, cols=1)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="double" w:sz="12" w:space="0" w:color="000000"/>'
+        '<w:bottom w:val="double" w:sz="12" w:space="0" w:color="000000"/>'
+        '<w:left w:val="double" w:sz="12" w:space="0" w:color="000000"/>'
+        '<w:right w:val="double" w:sz="12" w:space="0" w:color="000000"/>'
+        "</w:tblBorders>"
+    )
+    tbl._tbl.tblPr.append(borders)
+    cell = tbl.rows[0].cells[0]
+    _set_cell_margins(cell, top=360, bottom=360, left=360, right=360)
+
+    def c_para(txt: str, sz: float, bold: bool = True, sb: float = 2, sa: float = 4, align=WD_ALIGN_PARAGRAPH.CENTER) -> None:
+        p = cell.add_paragraph() if len(cell.paragraphs[0].text) > 0 or len(cell.paragraphs) > 1 or len(cell.paragraphs[0].runs) > 0 else cell.paragraphs[0]
+        p.alignment = align
+        p.paragraph_format.space_before = Pt(sb)
+        p.paragraph_format.space_after = Pt(sa)
+        p.paragraph_format.line_spacing = 1.25
+        r = p.add_run(txt)
+        _set_run_font(r, size_pt=sz, bold=bold)
+
+    c_para("ĐẠI HỌC QUỐC GIA HÀ NỘI", 12.0, True, 4, 2)
+    c_para("TRƯỜNG ĐẠI HỌC CÔNG NGHỆ", 12.0, True, 0, 20)
+
+    if not is_subcover and logo_png is not None and logo_png.exists():
+        lp = cell.add_paragraph()
+        lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        lp.paragraph_format.space_before = Pt(12)
+        lp.paragraph_format.space_after = Pt(18)
+        lp.add_run().add_picture(str(logo_png), width=Inches(1.15))
+
+    c_para("[Họ và tên sinh viên / Nhóm thực hiện]", 14.0, True, 18 if not is_subcover else 36, 26)
+    c_para(
+        "TÁI LẬP, PHÂN TÍCH VÀ CẢI TIẾN\nBỘ LẬP LỊCH STARBURST TRÊN\nMÔI TRƯỜNG ĐÁM MÂY LAI",
+        16.0,
+        True,
+        16,
+        36,
+    )
+    c_para("BÁO CÁO MÔN HỌC", 14.0, True, 18, 6)
+    c_para("Học phần: Các chuyên đề trong Mạng máy tính và Truyền thông dữ liệu", 13.0, True, 2, 34)
+    if is_subcover:
+        c_para(
+            "Giảng viên hướng dẫn: TS. Dương Lê Minh",
+            14.0,
+            True,
+            18,
+            56,
+            align=WD_ALIGN_PARAGRAPH.LEFT,
+        )
+    else:
+        c_para("", 12.0, False, 30, 30)
+    c_para("HÀ NỘI – 2026", 12.0, True, 42, 4)
+
+
+def _add_preamble_heading(doc: Document, title: str, centered: bool = True, size_pt: float = 13.0, page_break: bool = True) -> None:
+    doc.add_page_break()
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centered else WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(18)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(title)
+    _set_run_font(r, size_pt=size_pt, bold=True)
+
+
+def _add_chapter(doc: Document, title: str, numbered: bool = True) -> None:
+    doc.add_page_break()
+    h = doc.add_heading("", level=1)
+    h.paragraph_format.space_before = Pt(0)
+    h.paragraph_format.space_after = Pt(8)
+    h.paragraph_format.keep_with_next = True
+    r = h.add_run(title)
+    _set_run_font(r, size_pt=16.0, bold=True)
+
+
+def _add_section(doc: Document, text: str) -> None:
+    h = doc.add_heading("", level=2)
+    h.paragraph_format.space_before = Pt(14)
+    h.paragraph_format.space_after = Pt(4)
+    h.paragraph_format.keep_with_next = True
+    r = h.add_run(text)
+    _set_run_font(r, size_pt=14.0, bold=True)
+
+
+def _add_subsection(doc: Document, text: str) -> None:
+    h = doc.add_heading("", level=3)
+    h.paragraph_format.space_before = Pt(10)
+    h.paragraph_format.space_after = Pt(3)
+    h.paragraph_format.keep_with_next = True
+    r = h.add_run(text)
+    _set_run_font(r, size_pt=13.0, bold=True)
+
+
+def _add_para(
+    doc: Document,
+    text: str,
+    size_pt: float = 13.0,
+    indent: bool = True,
+    bold_lead: str = "",
+) -> None:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(5)
+    if indent:
+        p.paragraph_format.first_line_indent = Cm(1.0)
+    if bold_lead:
+        r0 = p.add_run(bold_lead)
+        _set_run_font(r0, size_pt=size_pt, bold=True)
+    r1 = p.add_run(text)
+    _set_run_font(r1, size_pt=size_pt)
+
+
+def _add_bullet(doc: Document, lead: str, body: str, numbered: bool = False) -> None:
+    p = doc.add_paragraph(style="List Number" if numbered else "List Bullet")
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(4)
+    if lead:
+        r1 = p.add_run(lead)
+        _set_run_font(r1, size_pt=13.0, bold=True)
+    r2 = p.add_run(body)
+    _set_run_font(r2, size_pt=13.0)
+
+
+def _omath_run(text: str, italic: bool = True) -> str:
+    sty = "" if italic else '<m:rPr><m:sty m:val="p"/></m:rPr>'
+    esc = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return f"<m:r>{sty}<m:t>{esc}</m:t></m:r>"
+
+
+def _omath_sub(base: str, sub: str, base_italic: bool = True) -> str:
+    return f"<m:sSub><m:e>{_omath_run(base, base_italic)}</m:e><m:sub>{_omath_run(sub, False)}</m:sub></m:sSub>"
+
+
+def _omath_sup(base_xml: str, sup: str) -> str:
+    return f"<m:sSup><m:e>{base_xml}</m:e><m:sup>{_omath_run(sup, True)}</m:sup></m:sSup>"
+
+
+def _omath_nary_sum(sub: str, expr_xml: str) -> str:
+    return (
+        "<m:nary><m:naryPr><m:chr m:val=\"∑\"/>"
+        "<m:limLoc m:val=\"subSup\"/><m:supHide m:val=\"1\"/></m:naryPr>"
+        f"<m:sub>{_omath_run(sub, True)}</m:sub><m:sup/><m:e>{expr_xml}</m:e></m:nary>"
+    )
+
+
+def _omath_for_eq(eq_num: str, fallback: str) -> str:
+    if eq_num == "1.1":
+        inner = _omath_sub("c", "j") + _omath_run(" = ", False) + _omath_nary_sum(
+            "k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk")
+        )
+    elif eq_num == "1.2":
+        inner = (
+            _omath_sub("JCT", "j", False)
+            + _omath_run(" = ", False)
+            + _omath_sub("t", "finish")
+            + _omath_run("(j) − ", True)
+            + _omath_sub("t", "sub")
+            + _omath_run("(j)", True)
+        )
+    elif eq_num == "1.3":
+        inner = (
+            _omath_run("w*(j) = β · (", True)
+            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
+            + _omath_run(")", False)
+        )
+    elif eq_num == "1.4":
+        inner = (
+            _omath_run("w*(j) = α · (", True)
+            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
+            + _omath_run(") · ", False)
+            + _omath_sub("t\u0302", "j")
+        )
+    elif eq_num in ("1.5", "3.2"):
+        suffix = _omath_run(" (giờ)", False) if eq_num == "1.5" else ""
+        inner = (
+            _omath_sub("w", "2")
+            + _omath_run("(j) = 3,0 · ", False)
+            + _omath_run("max", False)
+            + _omath_run("(0; β · ", False)
+            + _omath_sub("GPUs", "j", False)
+            + _omath_run(" − 0,25)", False)
+            + suffix
+        )
+    elif eq_num == "3.1":
+        inner = (
+            _omath_run("w*(j) = α · (", True)
+            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
+            + _omath_run(") · ", False)
+            + _omath_sup(_omath_sub("t\u0302", "j"), "γ")
+        )
+    else:
+        inner = _omath_run(fallback, True)
+    return f'<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath>{inner}</m:oMath></m:oMathPara>'
+
+
+def _add_equation(doc: Document, formula: str, eq_num: str) -> None:
+    tbl = doc.add_table(rows=1, cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    _set_borderless(tbl)
+    c0, c1 = tbl.rows[0].cells
+    c0.width = Cm(14.0)
+    c1.width = Cm(2.0)
+    p0 = c0.paragraphs[0]
+    p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p0.paragraph_format.space_before = Pt(3)
+    p0.paragraph_format.space_after = Pt(3)
+    p0._p.append(parse_xml(_omath_for_eq(eq_num, formula)))
+    p1 = c1.paragraphs[0]
+    p1.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p1.paragraph_format.space_before = Pt(3)
+    p1.paragraph_format.space_after = Pt(3)
+    r1 = p1.add_run(f"({eq_num})")
+    _set_run_font(r1, size_pt=12.0)
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(2)
+
+
+def _add_uet_table(
+    doc: Document,
+    headers: List[str],
+    rows: List[List[str]],
+    caption: str = "",
+    font_pt: float = 10.0,
+    borderless: bool = False,
+    col_widths_cm: Optional[List[float]] = None,
+) -> None:
+    if caption:
+        cp = doc.add_paragraph(style="UET Table Caption")
+        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cp.paragraph_format.space_before = Pt(6)
+        cp.paragraph_format.space_after = Pt(4)
+        cp.paragraph_format.keep_with_next = True
+        r = cp.add_run(caption)
+        _set_run_font(r, size_pt=12.0, italic=True)
+
+    nrows = len(rows) + (1 if headers else 0)
+    ncols = len(headers) if headers else len(rows[0])
+    table = doc.add_table(rows=nrows, cols=ncols)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    if col_widths_cm and len(col_widths_cm) == ncols:
+        table.autofit = False
+        for col_idx, w_cm in enumerate(col_widths_cm):
+            table.columns[col_idx].width = Cm(w_cm)
+    if borderless:
+        _set_borderless(table)
+    else:
+        _set_full_grid_borders(table)
+
+    row_offset = 0
+    if headers:
+        hdr_row = table.rows[0]
+        hdr_trPr = hdr_row._tr.get_or_add_trPr()
+        hdr_trPr.append(OxmlElement("w:tblHeader"))
+        hdr_trPr.append(OxmlElement("w:cantSplit"))
+        hdr_cells = hdr_row.cells
+        for j, h in enumerate(headers):
+            if col_widths_cm and len(col_widths_cm) == ncols:
+                hdr_cells[j].width = Cm(col_widths_cm[j])
+            _set_cell_margins(hdr_cells[j], top=50, bottom=50, left=70, right=70)
+            p = hdr_cells[j].paragraphs[0]
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(1)
+            run = p.add_run(h)
+            _set_run_font(run, size_pt=font_pt, bold=True)
+        row_offset = 1
+
+    for i, r in enumerate(rows):
+        row_obj = table.rows[i + row_offset]
+        row_obj._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        row_cells = row_obj.cells
+        is_group = len(r) > 1 and all(c == "" for c in r[1:])
+        for j, val in enumerate(r):
+            if col_widths_cm and len(col_widths_cm) == ncols:
+                row_cells[j].width = Cm(col_widths_cm[j])
+            _set_cell_margins(row_cells[j], top=45, bottom=45, left=70, right=70)
+            p = row_cells[j].paragraphs[0]
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(1)
+            run = p.add_run(val)
+            _set_run_font(run, size_pt=font_pt, italic=is_group)
+
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(4)
+
+
+def _add_figure(doc: Document, filename: str, caption: str, width_in: float = 5.95, max_height_in: float = 4.9) -> None:
+    img_path = ASSETS_DIR / filename
+    with Image.open(img_path) as im:
+        w_px, h_px = im.size
+    height_in = width_in * (h_px / w_px)
+    if height_in > max_height_in:
+        scale = max_height_in / height_in
+        width_in *= scale
+        height_in = max_height_in
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(5)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(str(img_path), width=Inches(width_in), height=Inches(height_in))
+
+    cap = doc.add_paragraph(style="UET Figure Caption")
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.space_before = Pt(0)
+    cap.paragraph_format.space_after = Pt(6)
+    r = cap.add_run(caption)
+    _set_run_font(r, size_pt=12.0, italic=True)
+
+
+def _add_figure_pair(doc: Document, left_file: str, right_file: str, caption: str, each_width_in: float = 2.95) -> None:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(5)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = True
+    for idx, fname in enumerate((left_file, right_file)):
+        img_path = ASSETS_DIR / fname
+        with Image.open(img_path) as im:
+            w_px, h_px = im.size
+        height_in = each_width_in * (h_px / w_px)
+        p.add_run().add_picture(str(img_path), width=Inches(each_width_in), height=Inches(height_in))
+        if idx == 0:
+            p.add_run("   ")
+    cap = doc.add_paragraph(style="UET Figure Caption")
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.space_before = Pt(0)
+    cap.paragraph_format.space_after = Pt(6)
+    r = cap.add_run(caption)
+    _set_run_font(r, size_pt=12.0, italic=True)
+
+
+def _setup_a4_section(sec, num_fmt: Optional[str] = None, start_at: Optional[int] = 1) -> None:
+    sec.page_width = Cm(21.0)
+    sec.page_height = Cm(29.7)
+    sec.left_margin = Cm(3.0)
+    sec.right_margin = Cm(2.0)
+    sec.top_margin = Cm(2.5)
+    sec.bottom_margin = Cm(2.0)
+    sec.different_first_page_header_footer = False
+    sec.header.is_linked_to_previous = False
+    sec.footer.is_linked_to_previous = False
+    ftr = sec.footer
+    for fp in list(ftr.paragraphs[1:]):
+        fp._element.getparent().remove(fp._element)
+    fp0 = ftr.paragraphs[0]
+    fp0.text = ""
+    fp0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if num_fmt is not None:
+        _add_field(fp0, "PAGE", size_pt=11.0)
+        sectPr = sec._sectPr
+        for old in sectPr.findall(qn("w:pgNumType")):
+            sectPr.remove(old)
+        attrs = f'w:fmt="{num_fmt}"'
+        if start_at is not None:
+            attrs += f' w:start="{start_at}"'
+        sectPr.append(parse_xml(f"<w:pgNumType {nsdecls('w')} {attrs}/>"))
+
+
+def _start_new_section(doc: Document, num_fmt: str, start_at: int = 1) -> None:
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    _setup_a4_section(sec, num_fmt=num_fmt, start_at=start_at)
+
+
+def _add_preamble_heading(doc: Document, title: str, centered: bool = True, size_pt: float = 13.0, page_break: bool = True) -> None:
+    if page_break:
+        doc.add_page_break()
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centered else WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(18)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(title)
+    _set_run_font(r, size_pt=size_pt, bold=True)
+
+
+def _add_chapter(doc: Document, title: str, numbered: bool = True, page_break: bool = True) -> None:
+    if page_break:
+        doc.add_page_break()
+    h = doc.add_heading("", level=1)
+    h.paragraph_format.space_before = Pt(0)
+    h.paragraph_format.space_after = Pt(8)
+    h.paragraph_format.keep_with_next = True
+    r = h.add_run(title)
+    _set_run_font(r, size_pt=16.0, bold=True)
+
+
+def main() -> None:
+    from docx.enum.style import WD_STYLE_TYPE
+
+    doc = Document()
+    doc.settings.element.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
+    for st_name, sz in [
+        ("Normal", 13.0),
+        ("Heading 1", 16.0),
+        ("Heading 2", 14.0),
+        ("Heading 3", 13.0),
+        ("List Bullet", 13.0),
+        ("List Number", 13.0),
+    ]:
+        if st_name in doc.styles:
+            _set_style_font(doc.styles[st_name], FONT_MAIN, sz)
+
+    for cap_style in ("UET Figure Caption", "UET Table Caption"):
+        if cap_style not in doc.styles:
+            st = doc.styles.add_style(cap_style, WD_STYLE_TYPE.PARAGRAPH)
+            _set_style_font(st, FONT_MAIN, 12.0)
+            st.font.italic = True
+
+    # Section 0: Bia va phu bia (khong danh so trang)
+    _setup_a4_section(doc.sections[0], num_fmt=None, start_at=None)
+
+    logo_png = _export_uet_logo()
+    try:
+        _add_cover(doc, logo_png, is_subcover=False)
+        _add_cover(doc, logo_png, is_subcover=True)
+    finally:
+        if logo_png is not None and logo_png.exists():
+            logo_png.unlink()
+
+    # Section 1: Phan dau danh so La Ma thuong (i, ii, iii...)
+    _start_new_section(doc, num_fmt="lowerRoman", start_at=1)
+
+    # LOI CAM ON
+    _add_preamble_heading(doc, "LỜI CẢM ƠN", centered=True, size_pt=13.0, page_break=False)
+    _add_para(
+        doc,
+        "Đầu tiên, nhóm thực hiện xin bày tỏ lòng biết ơn chân thành và sâu sắc tới TS. Dương Lê Minh (Bộ môn Mạng và Truyền thông máy tính, Trường Đại học Công nghệ – Đại học Quốc gia Hà Nội), giảng viên phụ trách học phần Các chuyên đề trong Mạng máy tính và Truyền thông dữ liệu, người đã tận tình định hướng phương pháp tiếp cận theo dự án, rèn luyện tư duy tái lập thực nghiệm chặt chẽ và góp ý thẳng thắn trong suốt quá trình thực hiện báo cáo.",
+    )
+    _add_para(
+        doc,
+        "Nhóm xin gửi lời cảm ơn tới quý thầy, cô trong Khoa Công nghệ Thông tin nói riêng và Trường Đại học Công nghệ – Đại học Quốc gia Hà Nội nói chung đã truyền đạt những kiến thức nền tảng quý báu về hệ thống phân tán, mạng máy tính và khoa học dữ liệu.",
+    )
+    _add_para(
+        doc,
+        "Cuối cùng, nhóm trân trọng cảm ơn nhóm tác giả công trình Starburst (hội nghị USENIX ATC 2024) cùng các nhóm nghiên cứu công bố dữ liệu cụm GPU mở từ hệ thống Helios Venus và Microsoft Philly vì đã chia sẻ mã nguồn mô phỏng skyburst và tập nhật ký vận hành thực tế phục vụ nghiên cứu đối chứng.",
+    )
+
+    # TOM TAT (12pt theo mau trinh bay UET)
+    _add_preamble_heading(doc, "TÓM TẮT", centered=True, size_pt=13.0)
+    _add_para(
+        doc,
+        "Trong các trung tâm tính toán trí tuệ nhân tạo, nhu cầu sử dụng bộ xử lý đồ họa (GPU) biến động mạnh theo từng đợt thử nghiệm. Kiến trúc đám mây lai tận dụng cụm nội bộ cố định và thuê thêm đám mây lúc cao điểm, nhưng đòi hỏi bộ lập lịch cân bằng giữa giảm chi phí thuê ngoài và giữ thời gian hoàn thành công việc (JCT) trung bình tăng trong giới hạn cho phép. Báo cáo tái lập trọn vẹn các thí nghiệm mô phỏng của bộ lập lịch Starburst (USENIX ATC 2024) trên bộ mô phỏng nguyên bản skyburst, đồng thời kiểm chứng và khắc phục hai giả định thực tiễn còn bỏ ngỏ: tác động của dự báo thời lượng chạy ngay lúc nộp đơn và chi phí thu hồi công việc từ đám mây.",
+        size_pt=12.0,
+    )
+    _add_para(
+        doc,
+        "Báo cáo triển khai qua ba giai đoạn có đối chứng. Trước hết, nhóm tái lập đủ mười nhóm đồ thị chính (Hình 7 đến Hình 16) và kiểm chứng bằng phép chồng nét vector lên PDF công bố. Tiếp theo, trên hai nhật ký lớn Helios Venus (65.912 công việc hoàn thành) và Microsoft Philly (83.140 công việc), nhóm xây dựng khung trích xuất đặc trưng nhân quả theo mốc hoàn tất để chống rò rỉ tương lai, giải mã nguyên nhân sụt giảm của hồi quy thông thường và đề xuất hồi quy Tweedie kèm hiệu chỉnh lũy thừa. Cuối cùng, nhóm đánh giá cơ chế lai có cổng lọc chi phí cùng bốn nghiên cứu mở rộng: mô phỏng đo thử một epoch chọn lọc cho nhóm việc nặng nhất, bộ điều khiển trực tuyến tỷ lệ – tích phân (PI), năm phép kiểm toán dữ liệu thô và mô hình máy ảo rời rạc kèm độ trễ khởi động.",
+        size_pt=12.0,
+    )
+    _add_para(
+        doc,
+        "Kết quả cho thấy 10/14 chuỗi đường cong đạt sai số hình học chuẩn hóa không quá 9,10 × 10^-9. Trên Helios 64 nút (s = 0,911) tại +5% JCT, hồi quy bình phương logarit thua cả quy tắc chỉ nhìn số GPU (40,52% so với 48,69%) do nén thời lượng dự báo trung bình của nhóm 10% dài nhất từ 1.549,8 phút còn 134,5 phút. CatBoost-Tweedie phục hồi vùng đuôi lên 521,4 phút (tỷ lệ chi phí trọng số 1,107) đạt 58,53% (62,24% khi hiệu chỉnh lũy thừa, 0 lần thu hồi) và dẫn đầu nhóm dự báo thực tế trên Philly 36 nút (12,76% ở +2% và 20,17% ở +5% JCT). Khi xuất hiện việc không tạm dừng được hoặc phí thu hồi tỷ lệ GPU, Star-Wait mất điểm biên +2% ở 75% (điểm lưới còn 9,84%, rơi về 0% ở 100%), còn cơ chế lai chọn lọc giữ 43,4%–44,8% ở +2% JCT qua vùng 25%–75% (46,40% ở 0%). Mô phỏng đo thử chọn lọc tốp 10% đạt 58,24% / 75,03% ròng theo biên Pareto (43,45% / 52,91% khi đóng băng từ kiểm định). Các giới hạn về dữ liệu lịch sử đã kết thúc và độ trễ của bộ điều khiển trực tuyến khi quá tải nặng (s > 1,4) cũng được phân tích rõ.",
+        size_pt=12.0,
+    )
+    _add_para(
+        doc,
+        "lập lịch đám mây lai, Starburst, dự báo thời lượng bảo toàn đuôi, hồi quy Tweedie, thu hồi công việc.",
+        size_pt=12.0,
+        indent=False,
+        bold_lead="Từ khóa: ",
+    )
+
+    # LOI CAM DOAN
+    _add_preamble_heading(doc, "LỜI CAM ĐOAN", centered=True, size_pt=13.0)
+    _add_para(
+        doc,
+        "Nhóm thực hiện xin cam đoan nội dung trình bày trong báo cáo môn học này là kết quả nghiên cứu, cài đặt và chạy thực nghiệm nghiêm túc của chính nhóm, không sao chép trái phép tài liệu hoặc công trình của người khác ngoài các nguồn đã trích dẫn đầy đủ trong mục Tài liệu tham khảo.",
+    )
+    _add_para(doc, "Cụ thể, nhóm cam kết ba nguyên tắc trung thực học thuật sau:")
+    _add_bullet(doc, "", "Mã nguồn bộ mô phỏng gốc skyburst do nhóm tác giả Starburst công bố được giữ nguyên trạng 100%, không chỉnh sửa bất kỳ dòng logic lập lịch cốt lõi nào.", numbered=True)
+    _add_bullet(doc, "", "Mọi đặc trưng đầu vào của mô hình dự báo đều tuân thủ tính nhân quả tại thời điểm nộp công việc qua hàng đợi ưu tiên theo mốc kết thúc; kiểm toán bổ sung C2 cũng đã kiểm chứng riêng tác động khi loại bỏ hoàn toàn 59 công việc kiểm định Helios và 234 công việc kiểm định Philly kết thúc sau mốc bắt đầu tập kiểm tra.", numbered=True)
+    _add_bullet(doc, "", "Các con số tái tính độc lập (348/348 ô trên năm bảng chính của Khoảng trống 1–2 và 1.428/1.428 giá trị tổng hợp trên 4.273 dòng dữ liệu của chín lượt quét mở rộng ở sai số dưới 10^-9) cùng 16/16 kiểm thử đơn vị đều khớp phạm vi đối chiếu đã công bố; mọi hạn chế và trường hợp vượt trần JCT được báo cáo công khai, minh bạch.", numbered=True)
+
+    sig_p = doc.add_paragraph()
+    sig_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    sig_p.paragraph_format.space_before = Pt(28)
+    r_sig = sig_p.add_run("Hà Nội, ngày ..... tháng ..... năm 2026\nĐại diện nhóm sinh viên\n(Ký và ghi rõ họ tên)\n\n\n[Họ và tên sinh viên / Nhóm thực hiện]")
+    _set_run_font(r_sig, size_pt=12.5, italic=True)
+
+    # MUC LUC, DANH SACH HINH VE, DANH SACH BANG
+    _add_preamble_heading(doc, "Mục lục", centered=False, size_pt=13.0)
+    p_toc = doc.add_paragraph()
+    _add_field(p_toc, 'TOC \\o "1-3" \\h \\z \\u', size_pt=12.0)
+
+    _add_preamble_heading(doc, "Danh sách hình vẽ", centered=False, size_pt=13.0)
+    p_lof = doc.add_paragraph()
+    _add_field(p_lof, 'TOC \\h \\z \\t "UET Figure Caption,1"', size_pt=12.0)
+
+    _add_preamble_heading(doc, "Danh sách bảng", centered=False, size_pt=13.0)
+    p_lot = doc.add_paragraph()
+    _add_field(p_lot, 'TOC \\h \\z \\t "UET Table Caption,1"', size_pt=12.0)
+    p_note = doc.add_paragraph()
+    _set_run_font(p_note.add_run("(Trong Microsoft Word: nhấn Ctrl+A rồi F9 để cập nhật đầy đủ số trang cho Mục lục và các Danh sách.)"), size_pt=10.5, italic=True)
+
+    # BANG KY HIEU VA CHU VIET TAT
+    _add_preamble_heading(doc, "Bảng ký hiệu và chữ viết tắt", centered=False, size_pt=13.0)
+    _add_uet_table(
+        doc,
+        ["Chữ viết tắt", "Tên đầy đủ và ý nghĩa trong báo cáo"],
+        [
+            ["AI / ML", "Artificial Intelligence / Machine Learning (Trí tuệ nhân tạo / Học máy)"],
+            ["ATC", "USENIX Annual Technical Conference (Hội nghị kỹ thuật thường niên USENIX)"],
+            ["CPU / GPU", "Central Processing Unit / Graphics Processing Unit (Bộ xử lý trung tâm / đồ họa)"],
+            ["CV", "Coefficient of Variation (Hệ số biến thiên đo mức dồn dập khi công việc đến)"],
+            ["EDF / FCFS / SJF", "Earliest Deadline First / First-Come First-Served / Shortest Job First (Các quy tắc xếp hàng)"],
+            ["HoL", "Head-of-Line blocking (Hiện tượng tắc đầu hàng trong hàng đợi tuần tự)"],
+            ["JCT", "Job Completion Time (Thời gian hoàn thành công việc từ lúc nộp tới lúc xong)"],
+            ["LLM", "Large Language Model (Mô hình ngôn ngữ lớn)"],
+            ["MAE / MedAE", "Mean Absolute Error / Median Absolute Error (Sai số tuyệt đối trung bình / trung vị)"],
+            ["No-TE", "No Time Estimator (Phương pháp không dùng bộ dự báo thời lượng chạy)"],
+            ["OO", "Out-of-Order scheduling (Lập lịch vượt hàng nhằm lấp khe tài nguyên trống)"],
+            ["PI", "Proportional–Integral controller (Bộ điều khiển phản hồi Tỷ lệ – Tích phân)"],
+            ["PPO / RL", "Proximal Policy Optimization / Reinforcement Learning (Học tăng cường)"],
+            ["ROC-AUC", "Area Under the Receiver Operating Characteristic Curve (Chất lượng phân loại nhị phân)"],
+            ["VM", "Virtual Machine (Máy ảo thuê trên đám mây công cộng)"],
+        ],
+        font_pt=11.0,
+        col_widths_cm=[3.2, 12.8],
+    )
+    _add_para(doc, "Ký hiệu toán học", indent=False, bold_lead="")
+    _add_uet_table(
+        doc,
+        [],
+        [
+            ["c_j", "Đơn giá trọng số theo đơn vị thời gian của công việc j"],
+            ["C_hat_j", "Chi phí đám mây ước tính của công việc j tại thời điểm nộp (r_j · t_hat_j)"],
+            ["P", "Tỷ lệ ngân sách thời gian chờ mục tiêu trong công thức phân bổ gốc của Starburst"],
+            ["p_dur", "Thời lượng mô phỏng đo thử (giờ hoặc phút, không vượt thời lượng thật t_j)"],
+            ["p_nonpreempt", "Tỷ lệ công việc không hỗ trợ tạm dừng và lưu trạng thái"],
+            ["r_j, r_jk", "Tổng đơn giá tài nguyên công việc j (r_j = ∑ W_k · r_jk) và nhu cầu tài nguyên loại k"],
+            ["r_init", "Hệ số rút gọn hạn chờ vòng đầu trong cơ chế lai chọn lọc"],
+            ["s", "Hệ số tải tương đối giữa tổng nhu cầu luồng việc và sức chứa cụm nội bộ"],
+            ["t_j, t_hat_j", "Thời lượng chạy thực tế và thời lượng dự báo của công việc j (tính bằng giờ trong công thức; đổi sang phút khi trình bày bảng chi tiết)"],
+            ["t_sub(j), t_finish(j)", "Thời điểm người dùng nộp và thời điểm hoàn thành thực tế công việc j"],
+            ["T_max", "Ngưỡng thăm dò tối đa trên đám mây của Star-Wait (15 phút = 0,25 giờ)"],
+            ["w*(j), w_1(j), w_2(j)", "Hạn chờ tổng quát, hạn chờ vòng đầu cơ chế lai và hạn chờ vòng hai sau thu hồi (giờ)"],
+            ["W_k", "Trọng số đơn giá cho loại tài nguyên k (W_GPU = 1, W_CPU = 1/53)"],
+            ["α, α_t, β", "Hệ số tỷ lệ chờ tĩnh, hệ số cập nhật trực tuyến của bộ điều khiển PI và hệ số chờ tài nguyên"],
+            ["γ", "Số mũ hiệu chỉnh lũy thừa cho thời lượng dự báo (với t_hat_j tính bằng giờ)"],
+            ["Δ_ovh(j)", "Độ trễ phụ trội thu hồi công việc j (phút); chi phí phụ trội quy đổi theo c_j · Δ_ovh(j)/60"],
+            ["ρ, ρ_cost", "Hệ số tương quan xếp hạng Spearman theo thời lượng và theo chi phí công việc"],
+            ["τ_q", "Ngưỡng phân vị chi phí tốp q% được cố định từ tập kiểm định"],
+        ],
+        font_pt=11.0,
+        borderless=True,
+        col_widths_cm=[3.5, 12.5],
+    )
+
+    # Section 2: Noi dung chinh danh so A Rap bat dau tu 1
+    _start_new_section(doc, num_fmt="decimal", start_at=1)
+
+    # MO DAU
+    _add_chapter(doc, "Mở đầu", numbered=False, page_break=False)
+    for para_txt in [
+        "Trong các phòng thí nghiệm đại học và trung tâm nghiên cứu trí tuệ nhân tạo hiện nay, nhu cầu sử dụng bộ xử lý đồ họa (GPU) để huấn luyện mô hình học sâu biến động rất thất thường theo chu kỳ nộp bài, thời hạn công bố hoặc các đợt thử nghiệm ý tưởng mới. Nếu tổ chức đầu tư cụm máy chủ nội bộ đủ lớn để gánh trọn mọi đỉnh tải, phần lớn GPU sẽ nằm nhàn rỗi vào những ngày bình thường và gây lãng phí ngân sách đầu tư ban đầu. Ngược lại, nếu thuê hoàn toàn trên đám mây công cộng (public cloud), hóa đơn vận hành sẽ tăng rất nhanh do những tác vụ huấn luyện lớn thường kéo dài hàng chục đến hàng trăm giờ liên tục. Mô hình điện toán đám mây lai (hybrid cloud), hay còn gọi là cơ chế tràn tải lên đám mây (cloud bursting), dung hòa hai thái cực trên bằng cách xử lý phần việc nền tảng tại cụm nội bộ sẵn có và chỉ thuê thêm máy trên đám mây công cộng khi hàng đợi bị dồn ứ. Thách thức cốt lõi của kiến trúc này nằm ở bộ lập lịch: phải quyết định công việc nào cần giữ lại chờ cụm nội bộ trống chỗ và công việc nào nên đẩy sớm ra đám mây để hóa đơn thuê ngoài giảm mạnh nhất mà thời gian hoàn thành công việc (JCT) trung bình của người dùng không bị kéo dài quá ngưỡng chấp nhận.",
+        "Công trình Starburst: A Cost-aware Scheduler for Hybrid Cloud công bố tại hội nghị USENIX ATC 2024 đã đề xuất một giải pháp thanh lịch cho bài toán trên thông qua quy tắc chờ tỷ lệ chi phí (Compute-Wait) và cơ chế tự phát hiện công việc dài (Star-Wait) kết hợp thu hồi công việc về lại cụm nội bộ khi có chỗ trống. Dù đạt kết quả rất ấn tượng trên thử nghiệm của nhóm tác giả, khi đưa thuật toán từ bài báo vào vận hành trong một cụm GPU thực tế, báo cáo nhận thấy còn hai giả định quan trọng chưa được kiểm chứng đầy đủ. Thứ nhất, các mô phỏng quy mô lớn trong bài báo hoặc dùng thẳng thời lượng thật của công việc (vốn chưa thể biết trước ở giây phút nộp đơn), hoặc chỉ kiểm tra bằng nhiễu Gaussian đối xứng có kỳ vọng trước cắt biên không lệch khỏi thời lượng thật, trong khi mọi mô hình học máy thực tế trên dữ liệu lệch phải cực đoan đều có xu hướng kéo dự báo của các công việc khổng lồ xuống rất thấp. Thứ hai, cơ chế thu hồi từ đám mây của bài báo mặc định rằng 100% công việc chạy quá 15 phút đều có thể tạm dừng ngang, lưu trạng thái và khởi động lại ngay tại cụm nhà với phụ trội thời gian và chi phí bằng không — một giả định thường bị phá vỡ khi hệ thống chạy các tác vụ đóng gói sẵn hoặc nhiều GPU liên nút.",
+        "Xuất phát từ vấn đề trên, mục tiêu của báo cáo môn học là tái lập trọn vẹn bộ thí nghiệm công bố của Starburst nhằm kiểm chứng nền tảng đánh giá, sau đó mở rộng điều tra định lượng để giải mã và khắc phục hai giả định thực tiễn vừa nêu trên hai bộ nhật ký cụm GPU quy mô lớn là Helios Venus và Microsoft Philly. Đối tượng nghiên cứu của báo cáo là họ chính sách chờ có giới hạn thời gian trong lập lịch đám mây lai (gồm đẩy ngay, chờ hằng số, chờ theo tài nguyên, chờ theo chi phí và thu hồi vòng hai) cùng các cơ chế cải tiến được đề xuất gồm hồi quy bảo toàn đuôi, hiệu chỉnh lũy thừa, cổng lọc chi phí chọn lọc, mô phỏng đo thử một epoch chọn lọc và điều khiển trực tuyến. Phạm vi nghiên cứu bao phủ các tập dữ liệu sạch lẫn tập dữ liệu thô chứa đầy đủ công việc bị lỗi hoặc bị hủy, dưới các kịch bản mô phỏng rời rạc có kiểm chứng đối xứng.",
+        "Để các kết quả đáng tin cậy và có thể kiểm tra lại từng bước, báo cáo sử dụng phương pháp thực nghiệm có đối chứng trên ba nguyên tắc chặt chẽ. Thứ nhất, mọi phép tái lập bài báo gốc chạy trên nguyên bản bộ mô phỏng skyburst không thay đổi bất kỳ dòng logic lập lịch cốt lõi nào, và được đối chiếu tự động bằng cách trích xuất trực tiếp tọa độ đường cong vector nhúng trong tệp PDF công bố để đo khoảng cách hình học chuẩn hóa. Thứ hai, toàn bộ quy trình huấn luyện bộ dự báo và trích xuất đặc trưng tuân thủ tính nhân quả tại thời điểm nộp đơn bằng hàng đợi ưu tiên theo mốc hoàn tất, tách bạch ba tập dữ liệu theo trục thời gian (huấn luyện, kiểm định, kiểm tra) kèm kiểm toán bổ sung C2 lọc chặt các đơn vắt qua mốc cắt. Thứ ba, mọi đánh giá mở rộng đều tách rõ ba thước đo riêng biệt: đường biên đánh đổi Pareto nội suy trên tập kiểm tra, điểm lưới đo thực tế tốt nhất dưới trần ngân sách, và phương án đóng băng tham số hoàn toàn từ tập kiểm định kèm JCT thực đo; các bảng tổng hợp chính và chín lượt quét mở rộng đã qua hai vòng kiểm toán tái tính độc lập và bộ 16 kiểm thử đơn vị tự động.",
+        "Về mặt khoa học, báo cáo chứng minh rằng ngay cả khi giữ nguyên thứ hạng thời lượng hoàn hảo vẫn chưa đủ để bảo toàn hiệu quả lập lịch và hiện tượng co biên độ vùng đuôi là nguyên nhân trực tiếp khiến các mô hình tối ưu sai số logarit thất bại, qua đó giải thích nghịch lý của phép kiểm tra nhiễu đối xứng ở Phụ lục A.6 bài báo gốc. Về mặt thực tiễn, báo cáo cung cấp sổ tay lựa chọn chính sách rõ ràng theo từng điều kiện hạ tầng: khi nào nên dùng cơ chế thu hồi truyền thống, khi nào nên dùng dự báo bảo toàn đuôi không thu hồi, khi nào nên kết hợp cổng lọc lai để chống mất ổn định trước các công việc không tạm dừng được, và khi nào việc đo thử chọn lọc nhóm 10% công việc nặng nhất mang lại hiệu quả ròng cao nhất trong mô phỏng.",
+        "Nội dung còn lại của báo cáo được trình bày trong bốn chương, theo sau bởi phần Kết luận, Phụ lục và Tài liệu tham khảo:",
+    ]:
+        _add_para(doc, para_txt)
+
+    for lead, desc in [
+        ("Chương 1. Cơ sở lý thuyết và bài toán lập lịch đám mây lai. ", "Chương này trình bày bối cảnh tràn tải lên đám mây công cộng bằng các ví dụ trực quan cho người mới tiếp cận, hệ thống phương trình các chính sách chờ của Starburst và phân tích chi tiết hai khoảng trống thực tiễn cần giải quyết."),
+        ("Chương 2. Tái lập và kiểm chứng thực nghiệm bài báo Starburst. ", "Chương này mô tả dữ liệu, quy trình tái lập năm bước tự động và kết quả đối chiếu tọa độ vector trực tiếp trên mười nhóm thí nghiệm từ Hình 7 đến Hình 16 của bài báo gốc, nêu rõ cả phần trùng khớp lẫn các sai khác nhỏ còn tồn tại."),
+        ("Chương 3. Phân tích dữ liệu, phương pháp đề xuất và thiết kế kiểm chứng. ", "Chương này phân tích đặc trưng phân phối đuôi dài trên dữ liệu cụm GPU thật, đúc kết bài học từ năm hướng thử nghiệm AI trước đó, thiết kế khung trích xuất đặc trưng nhân quả chống rò rỉ tương lai, trình bày các cơ chế đề xuất (hồi quy Tweedie, hiệu chỉnh lũy thừa, cổng lọc chi phí chọn lọc) và mô tả kịch bản bốn mô-đun kiểm chứng mở rộng."),
+        ("Chương 4. Kết quả và thảo luận. ", "Chương này lần lượt trình bày kết quả chứng minh hiệu ứng co đuôi, biên Pareto trên Helios Venus, kiểm chứng chéo trên Microsoft Philly, độ bền dưới chi phí thu hồi thực tế, kết quả bốn mô-đun nâng cao và bảng tổng hợp ranh giới kết luận cho từng phép kiểm tra."),
+        ("Kết luận. ", "Phần này tổng kết những đóng góp chính so với mục tiêu đặt ra, chỉ rõ các giới hạn của dữ liệu và phương pháp hiện tại, đồng thời nêu hướng nghiên cứu và triển khai tiếp theo."),
+    ]:
+        _add_para(doc, desc, bold_lead=lead)
+
+    # CHUONG 1
+    _add_chapter(doc, "Chương 1. Cơ sở lý thuyết và bài toán lập lịch đám mây lai")
+    _add_section(doc, "1.1. Mô hình hệ thống đám mây lai và hai mục tiêu đánh đổi")
+    _add_para(
+        doc,
+        "Trong kiến trúc tính toán đám mây lai (hybrid cloud), một tổ chức sở hữu sẵn cụm máy chủ nội bộ (on-premise cluster) gồm M máy chủ vật lý, mỗi máy được trang bị cố định một số lượng GPU và CPU nhất định (chẳng hạn cụm 64 nút máy, mỗi nút gồm 8 GPU và 48 CPU, tương đương tổng cộng 512 GPU dùng riêng). Vì cụm máy chủ này đã được đầu tư từ trước và tiền điện vận hành gần như không đổi theo thời gian, chi phí sử dụng máy nội bộ được xem là chi phí chìm. Do đó, người quản trị luôn muốn giữ máy nội bộ chạy càng kín càng tốt.",
+    )
+    _add_para(
+        doc,
+        "Khi số lượng đơn đặt việc dồn về vượt quá sức chứa trống của cụm nội bộ, hệ thống có thể thuê thêm máy từ các nhà cung cấp đám mây công cộng (public cloud) theo cơ chế tràn tải (cloud bursting) hay điều phối liên đám mây [6]. Nguồn máy trên đám mây gần như vô hạn và cấp phát nhanh, nhưng hóa đơn được tính trực tiếp theo từng đơn vị tài nguyên và từng phút sử dụng thực tế. Mỗi công việc j được người dùng nộp vào hệ thống tại thời điểm t_sub(j) mang theo hai thông tin cơ bản: nhu cầu tài nguyên cứng r_jk (số GPU và CPU cần cấp đồng thời) và thời lượng chạy thực tế t_j (chỉ biết chắc chắn sau khi công việc kết thúc hoàn toàn).",
+    )
+    _add_para(
+        doc,
+        "Để đánh giá chất lượng của một bộ lập lịch đám mây lai, hệ thống theo dõi đồng thời hai thước đo trái chiều nhau. Thước đo thứ nhất là tổng chi phí thuê đám mây công cộng. Theo quy ước trong công trình Starburst [4], đơn giá trọng số theo đơn vị thời gian của công việc j được tính bằng tổng tuyến tính các tài nguyên yêu cầu:",
+    )
+    _add_equation(doc, "c_j = ∑_k W_k · r_jk", "1.1")
+    _add_para(
+        doc,
+        "trong đó W_k là trọng số đơn giá của tài nguyên loại k; trên cụm Helios Venus, giá trị chuẩn là W_GPU = 1 và W_CPU = 1/53. Nếu một công việc chạy trên đám mây trong khoảng thời gian τ, hóa đơn của đoạn chạy đó tỷ lệ thuận với tích c_j · τ. Thước đo thứ hai là thời gian hoàn thành công việc (JCT) trung bình trên toàn bộ luồng công việc, tính từ lúc người dùng nộp đơn đến lúc công việc hoàn tất hoàn toàn:",
+        indent=False,
+    )
+    _add_equation(doc, "JCT_j = t_finish(j) − t_sub(j)", "1.2")
+    _add_para(
+        doc,
+        "Tùy theo kịch bản vận hành, giá trị JCT_j có thể phân rã thành tổng của thời gian chờ vòng đầu tại cụm nội bộ (w_1 hoặc tối đa w*(j)), thời lượng thực thi thực tế t_j, và nếu phát sinh sẽ cộng thêm chờ vòng hai w_2(j), phụ trội lưu trạng thái/khởi động lại Δ_ovh, trễ khởi động máy ảo đám mây hoặc thời lượng đo thử ban đầu p_dur.",
+    )
+    _add_para(
+        doc,
+        "Để bất kỳ bạn đọc nào chưa quen thuộc với hạ tầng cụm GPU cũng có thể hình dung chính xác bài toán, hãy liên tưởng hệ thống như một xưởng in quy mô lớn. Trong phép ví von này, mỗi GPU tương ứng với một máy in chuyên dụng; cụm máy nội bộ là dàn máy in đã mua sẵn đặt tại xưởng; còn đám mây công cộng giống như việc thuê tiệm in bên ngoài và trả tiền đúng theo tích số máy in nhân với số giờ thuê. Nếu hễ thiếu máy là đẩy đơn ra tiệm ngoài ngay lập tức, hóa đơn thuê ngoài sẽ rất cao. Ngược lại, nếu giữ tất cả khách đứng chờ đến khi máy xưởng rảnh mới cho in, thời gian giao hàng trung bình cho cả xưởng sẽ bị kéo giãn nặng nề.",
+    )
+    _add_para(
+        doc,
+        "Ví dụ trục thời gian sáu đơn hàng sau đây minh họa rõ sự khác biệt giữa thời gian chờ, JCT và hiện tượng tắc đầu hàng. Giả sử xưởng chỉ có 8 máy in và tại phút 0 đang chạy hai đơn nền: đơn A_1 chiếm 6 máy đến hết phút 10 và đơn A_2 chiếm 2 máy đến hết phút 6. Đến phút 1, đơn lớn B cần trọn 8 máy và chạy 60 phút được nộp vào nhưng phải tạm kẹt vì cụm đang bận. Kế tiếp vào các phút 2, 3 và 4, ba đơn nhỏ C, D, E lần lượt nộp vào, mỗi đơn chỉ cần 2 máy và chạy 4 phút. Nếu xưởng đẩy ngay đơn B ra tiệm ngoài theo chế độ không chờ (No-Wait), hóa đơn thuê ngoài lập tức phát sinh trọn 8 × 1 = 8 GPU-giờ. Ngược lại, nếu xưởng giữ đơn B lại và xếp hàng nghiêm ngặt theo thứ tự đến trước chạy trước (FIFO), thì ngay tại phút 6 khi đơn A_2 xong và giải phóng 2 máy rảnh — chưa đủ 8 máy cho đơn B nhưng vừa khít cho đơn C — các đơn nhỏ C, D, E vẫn bị chặn đứng sau lưng đơn B tới tận phút 10 (hiện tượng tắc đầu hàng, Head-of-Line blocking, HoL). Với lập lịch vượt hàng (Out-of-Order, OO), bộ điều phối đưa đơn C vào chạy ngay trên khe 2 máy rảnh trong khoảng phút 6–10 mà không làm chậm đơn B dù chỉ một giây, nhờ vậy giảm mạnh JCT trung bình của số đông đơn nhỏ (Hình 1.1).",
+    )
+    _add_figure(
+        doc,
+        "fig1_1_hol_timeline.png",
+        "Hình 1.1: Trục thời gian minh họa hiện tượng tắc đầu hàng (HoL) trên cụm 8 GPU với sáu đơn hàng: (a) No-Wait đẩy ngay đơn B ra đám mây tốn 8 GPU-giờ; (b) hàng đợi FIFO bỏ phí khe 2 GPU trống trong phút 6–10 và chặn các đơn nhỏ; (c) lập lịch vượt hàng (OO) lấp khe trống bằng đơn C mà không làm chậm đơn B.",
+    )
+    _add_uet_table(
+        doc,
+        ["Khái niệm", "Giải thích trực quan trong lập lịch cụm GPU"],
+        [
+            ["Công việc (job)", "Một tác vụ huấn luyện hoặc suy luận AI mang thời điểm nộp, số GPU/CPU yêu cầu và thời lượng chạy thực tế t_j."],
+            ["GPU-giờ", "Đơn vị đo khối lượng tài nguyên tiêu tốn, bằng tích số GPU sử dụng nhân với số giờ chạy."],
+            ["Hệ số tải (s)", "Tỷ số giữa tổng nhu cầu GPU-giờ của luồng công việc với tổng công suất cụm nội bộ trong cùng khoảng thời gian (s < 1: vừa tải; s >= 1: quá tải)."],
+            ["JCT trung bình", "Khoảng thời gian trung bình từ lúc nộp đơn đến khi xong; tăng +2% JCT nghĩa là trung bình người dùng đợi thêm 2%."],
+            ["Biên Pareto chi phí – JCT", "Tập hợp các điểm đánh đổi tốt nhất giữa phần trăm giảm tiền thuê đám mây và phần trăm tăng JCT trung bình."],
+            ["Thu hồi", "Tạm dừng một công việc đang chạy trên đám mây, lưu trạng thái dở dang (checkpoint) rồi chuyển về cụm nội bộ chạy tiếp khi có chỗ."],
+            ["Phụ trội thu hồi", "Thời gian trễ và tiền thuê phát sinh thêm cho thao tác lưu trạng thái, trả máy đám mây và nạp lại khi thu hồi công việc."],
+            ["Kịch bản biết trước thật", "Kịch bản đối chứng lý tưởng giả định hệ thống biết chính xác 100% thời lượng t_j ngay tại thời điểm người dùng nộp đơn."],
+            ["Phân phối đuôi dài", "Đa số công việc kết thúc trong vài phút, nhưng nhóm 10% công việc dài nhất chiếm hơn 96% tổng GPU-giờ của hệ thống."],
+            ["Hiệu ứng co đuôi", "Xu hướng mô hình hồi quy kéo dự đoán của các công việc cực lớn về gần mức trung bình chung, làm mất độ phân biệt chi phí."],
+            ["Tập kiểm định và kiểm tra", "Tập kiểm định dùng để chỉnh tham số và chọn ngưỡng; tập kiểm tra tách biệt hoàn toàn và chỉ dùng để đánh giá một lần cuối."],
+            ["Rò rỉ tương lai", "Sai sót khi vô tình đưa thông tin của các công việc chưa kết thúc tại thời điểm dự đoán vào đặc trưng đầu vào của mô hình."],
+        ],
+        caption="Bảng 1.1: Từ điển tra cứu nhanh mười hai khái niệm cốt lõi dùng trong báo cáo, giải thích theo ngữ cảnh lập lịch cụm GPU.",
+        font_pt=10.5,
+    )
+
+    _add_section(doc, "1.2. Kiến trúc và các chính sách chờ của Starburst")
+    _add_subsection(doc, "1.2.1. Họ chính sách chờ có giới hạn thời gian")
+    _add_para(
+        doc,
+        "Khung lập lịch của Starburst [4] vận hành theo nguyên lý “chờ có hạn rồi mới tràn tải” (wait-then-cloud). Khi công việc j được nộp vào hệ thống mà cụm nội bộ chưa đủ GPU rảnh, thay vì đẩy ngay ra ngoài hay bắt đợi vô hạn, bộ lập lịch cấp cho j một khoảng thời gian chờ tối đa w*(j) tính bằng giờ. Trong khoảng thời gian [t_sub(j); t_sub(j) + w*(j)], công việc nằm trong hàng đợi nội bộ và lập tức vào chạy tại chỗ ngay khi cụm nhà trống đủ tài nguyên. Chỉ khi đồng hồ đếm ngược chạm w*(j) mà cụm vẫn chưa đủ máy, công việc mới hết hạn chờ và được chuyển sang đám mây công cộng để chạy nốt.",
+    )
+    _add_bullet(doc, "Đẩy ngay không chờ (No-Wait): ", "Đặt w*(j) = 0 cho mọi công việc. Phương án này đạt JCT trung bình nhỏ nhất có thể nên được dùng làm mốc tham chiếu độ trễ, nhưng không tiết kiệm được chi phí thuê ngoài cho các đơn rơi vào thời điểm bận.")
+    _add_bullet(doc, "Chờ hằng số (Constant-Wait): ", "Đặt w*(j) = c giống nhau cho mọi công việc bất kể lớn nhỏ. Cách làm này thường giữ các đơn nhỏ rẻ tiền đợi quá lâu trong khi lại đẩy các đơn cực lớn lên đám mây quá sớm.")
+    _add_bullet(doc, "Chờ theo tài nguyên (Resource-Wait, không dùng dự báo thời lượng): ", "Chỉ dựa vào nhu cầu tài nguyên tức thời sẵn có khi nộp đơn với hệ số điều chỉnh chung β >= 0 (lưu ý: trong các bảng đối chiếu cơ sở ở Chương 4, phiên bản chuẩn của Resource-Wait chỉ tính số GPU với W_CPU = 0, đạt 35,95% và 48,69% trên Helios; tác động khi cộng thêm trọng số CPU/53 được tách riêng tại kiểm toán C1 là 40,06% và 49,10%):")
+    _add_equation(doc, "w*(j) = β · (∑_k W_k · r_jk)", "1.3")
+    _add_bullet(doc, "Chờ theo chi phí ước tính (Compute-Wait): ", "Đây là quy tắc trung tâm của Starburst, đặt hạn chờ tỷ lệ thuận với tổng chi phí thuê đám mây dự kiến của công việc đó qua hệ số điều chỉnh α >= 0:")
+    _add_equation(doc, "w*(j) = α · (∑_k W_k · r_jk) · t_hat_j", "1.4")
+    _add_para(
+        doc,
+        "Về bản chất kinh tế học hàng đợi, quy tắc trong phương trình (1.4) giữ cho tỷ số giữa thời gian đợi và số tiền tiết kiệm tiềm năng bằng đúng hằng số α trên mọi công việc. Nhờ vậy, ngân sách thời gian chờ của cả hệ thống được dồn tập trung vào đúng những công việc tạo ra hóa đơn đám mây lớn nhất.",
+    )
+
+    _add_subsection(doc, "1.2.2. Cơ chế tự phát hiện công việc dài Star-Wait")
+    _add_para(
+        doc,
+        "Trong nhiều cụm máy tính dùng chung thực tế, người quản trị không có sẵn ước lượng thời lượng đáng tin cậy ngay lúc công việc được nộp. Để khắc phục điểm yếu của Resource-Wait mà vẫn không cần bộ dự báo trước, nhóm tác giả Starburst đề xuất chính sách Star-Wait. Theo cơ chế này, khi cụm nội bộ thiếu chỗ, mọi công việc được cấp hạn chờ ban đầu bằng 0 để chạy ngay trên đám mây công cộng. Nếu công việc kết thúc trước ngưỡng thăm dò T_max = 15 phút = 0,25 giờ, công việc hoàn tất gọn trên đám mây mà không phải đợi. Ngược lại, nếu vượt quá 15 phút mà vẫn chưa xong, hệ thống nhận diện đây là một công việc dài tốn kém, tiến hành thu hồi (lưu trạng thái và giải phóng máy đám mây) để đưa công việc quay về hàng đợi cụm nội bộ với hạn chờ vòng hai. Trong công bố gốc [4] (Mục 4.3 và Phụ lục A.3), hạn chờ vòng hai có dạng tổng quát β_star · ∑ W_k · r_jk với β_star ≈ 3·β_r; trong bộ mô phỏng kiểm chứng của báo cáo, biến thể chuẩn chỉ tính số GPU và trừ bù 0,25 giờ thăm dò ban đầu:",
+    )
+    _add_equation(doc, "w_2(j) = 3,0 · max(0; β · GPUs_j − 0,25)  (giờ)", "1.5")
+    _add_para(
+        doc,
+        "Nếu hết thời hạn w_2(j) mà cụm nội bộ vẫn chưa đủ chỗ, công việc mới được đẩy lại ra đám mây lần thứ hai để chạy cho tới khi kết thúc. Nhờ sàng lọc được hàng chục nghìn đơn ngắn dưới 15 phút ra khỏi hàng đợi nội bộ, Star-Wait đạt mức tiết kiệm rất cao trên mô phỏng tiêu chuẩn của bài báo. Hình 1.2 tóm tắt toàn bộ kiến trúc lập lịch hai tầng của Starburst cùng vị trí xuất hiện của hai khoảng trống thực tiễn.",
+    )
+    _add_figure(
+        doc,
+        "fig1_2_hybrid_architecture.png",
+        "Hình 1.2: Sơ đồ kiến trúc luồng xử lý đám mây lai của Starburst: nhánh chạy tại cụm nội bộ, hàng đợi vượt hàng với hạn chờ w*(j), nhánh tràn tải đám mây và vòng thu hồi hai bước của Star-Wait, cùng vị trí hai khoảng trống thực tiễn cần giải quyết.",
+    )
+
+    _add_subsection(doc, "1.2.3. Lập lịch vượt hàng, ngân sách chờ mục tiêu và ví dụ tính số")
+    _add_para(
+        doc,
+        "Song hành cùng các công thức xác định w*(j), Starburst áp dụng lập lịch vượt hàng (OO) để tránh tắc đầu hàng. Cần phân biệt hai khái niệm ngân sách trong báo cáo: trong công bố gốc [4], tỷ lệ ngân sách chờ P quy đổi thành quỹ thời gian chờ B = PTN/100 khi chuẩn hóa trên cụm nhiều tải; còn trong đánh giá biên Pareto ở Chương 4, báo cáo cắt trực tiếp đường đánh đổi tại trần phần trăm tăng JCT trung bình thực đo so với No-Wait (ví dụ +2% hoặc +5% JCT) và đối chiếu với phương án đóng băng tham số α, β từ tập kiểm định.",
+    )
+    _add_para(
+        doc,
+        "Một ví dụ tính số đơn giản giúp thấy rõ độ nhạy của công thức (1.4) khi đặt cùng α = 0,5 và xấp xỉ đơn giá bằng số GPU. Xét đơn X là một lần thử mã nhỏ dùng 1 GPU và chạy 3 phút (t_hat_X = 0,05 giờ), có tổng chi phí đám mây chỉ bằng 1 × 0,05 = 0,05 GPU-giờ; công thức (1.4) chỉ cấp hạn chờ w*(X) = 0,5 × 1 × 0,05 = 0,025 giờ, tức 1,5 phút, quá 1,5 phút lập tức đẩy ra ngoài để người dùng không bị kẹt. Trái lại, xét đơn Y là một lần huấn luyện lớn dùng 8 GPU trong 10 giờ (t_hat_Y = 10 giờ), tạo ra hóa đơn lên tới 8 × 10 = 80 GPU-giờ (đắt gấp 1.600 lần đơn X); khi đó hạn chờ được cấp lên tới w*(Y) = 0,5 × 8 × 10 = 40 giờ để ráng chờ cụm nội bộ trống máy. Trên cụm thực nghiệm 32 GPU ở mức tải s = 0,75 trong công bố gốc [4] (chạy thử một epoch để ước lượng thời lượng), Starburst giảm 80% chi phí đám mây với JCT tăng 5,7% (còn Star-Wait giảm 78% với JCT tăng 11,4%); trên mô phỏng tập Helios 48–80 nút (0,6 <= s < 1), mức tiết kiệm đạt 54,3%–91,3% với độ tăng JCT tối đa 5,3%.",
+    )
+
+    _add_section(doc, "1.3. Hai giả định thực tiễn cần kiểm chứng")
+    _add_subsection(doc, "1.3.1. Khoảng trống 1: Giả định nhiễu đối xứng so với dự báo thực tế lúc nộp đơn")
+    _add_para(
+        doc,
+        "Ở cụm thử nghiệm 32 GPU, nhóm tác giả dùng công cụ đo thử một epoch rồi nhân với tổng số epoch người dùng khai báo (sai số khoảng 13%), nhưng cách này chỉ áp dụng được khi hệ thống đọc được vòng lặp huấn luyện và biết tổng số epoch ngay từ đầu. Trong toàn bộ mô phỏng quy mô lớn (Hình 7 đến Hình 16), hệ thống sử dụng thẳng thời lượng thực t_j; chỉ riêng ở Phụ lục A.6 (Hình 19 của bài báo gốc), tác giả kiểm tra độ nhạy bằng cách cộng nhiễu Gaussian có độ lệch chuẩn tương đối e thuộc {25%; 50%; 100%}, tức eps_j ~ N(0, (e · t_j)^2) kèm phép cắt biên không âm t_hat_j = max(0, t_j + eps_j). Điểm bất cập của mô hình nhiễu nhân tạo này là phân phối đối xứng giữ nguyên kỳ vọng bằng t_j trước phép cắt biên tại 0: một công việc 100 giờ khi bị nhiễu vẫn giữ kỳ vọng xấp xỉ thực tế (và khi cắt giá trị âm ở e = 100%, bộ kiểm tra sinh 2.148 dự báo bằng 0 trong 13.183 đơn, đẩy tổng thời lượng dự báo lên gấp 1,099 lần thời lượng thật). Trái lại, ngoài thực tế khi vừa nộp đơn mà chưa can thiệp vào mã nguồn, mọi thuật toán hồi quy học máy thông thường đối diện với dữ liệu đuôi siêu dài đều có xu hướng kéo dự đoán về phía đa số công việc ngắn, gây ra sự sụt giảm có hệ thống chưa từng được phản ánh qua Phụ lục A.6.",
+    )
+    _add_subsection(doc, "1.3.2. Khoảng trống 2: Giả định thu hồi miễn phí và mọi công việc tạm dừng được")
+    _add_para(
+        doc,
+        "Cơ chế Star-Wait giả định mọi công việc chạy quá 15 phút trên đám mây công cộng đều có thể bị dừng ngang tức thì, chỉ trả tiền chính xác tới giây cho đoạn 15 phút đã chạy rồi chuyển về cụm nhà với phụ trội lưu trạng thái và khởi động lại bằng 0 giây. Trong vận hành thực tế, nhiều tác vụ phân tích nhanh, dịch vụ suy luận hoặc phần mềm đóng gói sẵn không hỗ trợ lưu trạng thái tự động khi bị ép dừng. Kể cả khi hỗ trợ lưu trạng thái, việc ghi hàng chục gigabyte trọng số mô hình trên cụm nhiều GPU rồi nạp lại tại cụm nội bộ đều tiêu tốn thời gian chết và tiền thuê phụ trội tăng theo số GPU. Khi xuất hiện tỷ lệ công việc không thể tạm dừng hoặc chi phí thu hồi tỷ lệ thuận với kích thước công việc, vị thế áp đảo của Star-Wait cần được kiểm chứng lại trước các giải pháp dự báo không dùng thu hồi và các cơ chế lai có cổng lọc chi phí.",
+    )
+
+    # CHUONG 2
+    _add_chapter(doc, "Chương 2. Tái lập và kiểm chứng thực nghiệm bài báo Starburst")
+    _add_section(doc, "2.1. Dữ liệu, cấu hình mô phỏng và quy trình tái lập năm bước")
+    _add_para(
+        doc,
+        "Để bảo đảm mọi cải tiến ở các chương sau đứng trên một nền tảng đối chứng chính xác, toàn bộ phần tái lập bài báo gốc được thực hiện trong môi trường tách biệt hoàn toàn khỏi lõi bộ mô phỏng nguyên bản skyburst tại phiên bản công bố công khai kèm bài báo tại hội nghị USENIX ATC 2024, không chỉnh sửa bất kỳ dòng mã lập lịch cốt lõi nào của tác giả. Hai bộ dữ liệu nhật ký vận hành cụm GPU công khai đi kèm nghiên cứu gốc được sử dụng nguyên trạng:",
+    )
+    _add_bullet(doc, "Helios Venus [1]: ", "Bộ dữ liệu cụm GPU nghiên cứu lớn (tập chuẩn tái lập dùng tới 170.384 công việc, trong khi tập trích lọc công việc hoàn thành phục vụ phân tích dự báo ở Chương 3 gồm 65.912 công việc có nhãn đầy đủ).")
+    _add_bullet(doc, "Microsoft Philly [2]: ", "Bộ dữ liệu cụm đào tạo mạng nơ-ron sâu quy mô công nghiệp (dùng 300.000 công việc trong các lượt quét biên Pareto và độ dồn dập, hoặc 83.154 đến 83.140 công việc kết thúc thành công theo cấu hình từng hình vẽ).")
+    _add_para(doc, "Quy trình tái lập tuân theo năm bước nối tiếp chặt chẽ nhằm kiểm soát sai số ngay từ khâu nhập liệu đến khâu đối chiếu hình học:")
+    _add_bullet(doc, "Bước 1 – Chuẩn hóa cấu hình và tài liệu đối chiếu: ", "Toàn bộ hạt giống ngẫu nhiên, số lượng công việc, hệ số tải, kích thước cụm, danh sách chính sách và số lượng công việc làm nóng hàng đợi ban đầu được đối chiếu trực tiếp từ các kịch bản thí nghiệm công bố của Starburst. Bản in PDF chính thức của bài báo Starburst tại kỷ yếu USENIX ATC 2024 được dùng làm chuẩn đối chiếu cố định cho mọi đồ thị.", numbered=True)
+    _add_bullet(doc, "Bước 2 – Điều phối thực nghiệm quy mô lớn tự động theo lô: ", "Hệ thống điều phối tự động lần lượt chạy toàn bộ các lưới tham số cho từng hình, lưu nhật ký và điểm phục hồi (checkpoint) cho mỗi tổ hợp nhằm tránh chạy sót hoặc trùng lặp cấu hình.", numbered=True)
+    _add_bullet(doc, "Bước 3 – Kiểm tra nhất quán nội bộ: ", "Toàn bộ các điểm phục hồi sau chạy được kiểm tra tự động về số lượng cấu hình hoàn tất, tính hữu hạn của các đại lượng đo và sự khớp nhau giữa nhật ký từng công việc với các chỉ số tổng hợp JCT và chi phí đám mây.", numbered=True)
+    _add_bullet(doc, "Bước 4 – Trích xuất nét vector từ PDF và đo khoảng cách hình học chuẩn hóa: ", "Thay vì so sánh bằng mắt thường qua ảnh chụp rời rạc, báo cáo dùng công cụ đọc trực tiếp các chuỗi tọa độ đường cong vector nhúng bên trong tệp PDF bài báo gốc, vẽ chồng kết quả mô phỏng tái lập lên đúng khung trục của từng hình và tính khoảng cách hình học hai chiều lớn nhất đã chuẩn hóa theo biên khung trục (giá trị bằng 0 tương ứng với hai nét trùng khít tuyệt đối).", numbered=True)
+    _add_bullet(doc, "Bước 5 – Phân bậc kết luận minh bạch: ", "Mỗi hình được đánh giá qua bốn bậc từ chạy đủ cấu hình, kiểm tra nội bộ, so xu hướng định tính đến đối chiếu tọa độ vector cụ thể, đồng thời ghi nhận trung thực cả những sai lệch cục bộ còn tồn tại.", numbered=True)
+
+    _add_section(doc, "2.2. Phạm vi bốn nhóm thí nghiệm Hình 7–16 và quy ước chuẩn hóa")
+    _add_para(
+        doc,
+        "Khi kiểm tra mã nguồn công bố của Starburst, báo cáo ghi nhận tên tệp kịch bản ở một vài nơi có chỉ số lệch so với số thứ tự hình trên bản in cuối cùng (ví dụ kịch bản mang tên hình 14 thực chất sinh dữ liệu cho thí nghiệm độ dồn dập khi đến tại Hình 15). Bên cạnh đó, dù nhãn trục tung trên một vài đồ thị gốc ghi ký hiệu tiền tệ, mã vẽ thực tế trong sổ tay phân tích của tác giả chia toàn bộ chuỗi chi phí cho giá trị lớn nhất của tập dữ liệu vẽ đó để chuẩn hóa trục tung về đoạn [0; 1]. Toàn bộ phép tái lập và đối chiếu trong báo cáo tuân thủ đúng công thức chuẩn hóa này. Bảng 2.1 tóm tắt phạm vi bốn nhóm thí nghiệm mô phỏng chính từ Hình 7 đến Hình 16 của bài báo gốc.",
+    )
+    _add_uet_table(
+        doc,
+        ["Nhóm hình", "Nội dung khoa học và quy mô tham số thực nghiệm"],
+        [
+            ["Hình 7 – 8", "Hiệu quả tổng thể theo kích thước cụm (160 cấu hình cho mỗi tập Helios và Philly) và đường biên đánh đổi Pareto chi phí – JCT (80 cấu hình Philly, 73 cấu hình Helios; 300.000 công việc mỗi lượt)."],
+            ["Hình 9 – 11", "Khảo sát vai trò từng chính sách chờ (156 cấu hình), đường biên so sánh các chính sách (88 cấu hình) và tác động cô lập của lập lịch vượt hàng OO (74 cấu hình tổng hợp; 224 cấu hình trên 83.154 công việc Philly)."],
+            ["Hình 12 – 13", "Phân tích độ trễ đuôi phân vị thứ 90 và 99 của thời gian chờ và JCT (96 cấu hình, 170.384 công việc Helios) và ảnh hưởng của ngân sách chờ mục tiêu P% (56 cấu hình Helios; 53 cấu hình Philly)."],
+            ["Hình 14 – 16", "Độ bền trước trễ di chuyển dữ liệu +15 phút (192 cấu hình), độ dồn dập khi đến CV trong {1; 2; 4; 8} (208 cấu hình), các quy tắc xếp hàng (FCFS/SJF/EDF) và thuật toán đóng gói tài nguyên (First-Fit so với Best-Fit)."],
+        ],
+        caption="Bảng 2.1: Phạm vi bốn nhóm thí nghiệm mô phỏng từ Hình 7 đến Hình 16 của bài báo Starburst được tái lập đầy đủ và đối chiếu theo đúng chuẩn hóa của mã nguồn công bố.",
+        font_pt=10.5,
+    )
+
+    _add_section(doc, "2.3. Kết quả đối chiếu tọa độ vector và phân tích sai khác")
+    _add_para(
+        doc,
+        "Bảng 2.2 tổng hợp toàn bộ kết quả kiểm tra cho 14 chuỗi đối chiếu thuộc 10 hình mô phỏng (Hình 7 đến Hình 16). Các con số sai số được báo cáo theo khoảng cách hình học chuẩn hóa cực đại giữa đường cong tái lập và đường vector gốc trích từ tệp PDF công bố.",
+    )
+    _add_uet_table(
+        doc,
+        ["Hình / Thí nghiệm", "Quy mô đã chạy", "K/c cực đại", "Ghi chú đối chiếu"],
+        [
+            ["Hình 7 – Helios", "160 cấu hình (170.384 việc, 32 mức)", "5,20 × 10^-9", "Tại 64 nút: giảm 67,45% chi phí, tăng 1,95% JCT"],
+            ["Hình 7 – Philly", "32 mức nút × 5 chính sách", "4,74 × 10^-9", "Trùng khớp hoàn toàn với bài báo"],
+            ["Hình 8 – Pareto Philly", "80/80 cấu hình (300.000 việc/lượt)", "2,97 × 10^-9", "Kiểm 153 tệp, lệch JCT <= 6,68 × 10^-12 giờ"],
+            ["Hình 8 – Pareto Helios", "73/73 cấu hình (300.000 việc/lượt)", "1,16 × 10^-2", "Lệch vài điểm biên không dùng dự báo"],
+            ["Hình 9 – Chính sách chờ", "156/156 cấu hình (300.000 việc/lượt)", "7,42 × 10^-9", "Trùng khớp xu hướng và tọa độ"],
+            ["Hình 10a – Pareto", "88/88 cấu hình (300.000 việc/lượt)", "2,98 × 10^-3", "Constant-Wait: 18 đỉnh tái lập so với 17 đỉnh PDF"],
+            ["Hình 10b – Pareto OO", "74/74 cấu hình (300.000 việc/lượt)", "8,63 × 10^-2", "Lệch chuẩn hóa ở Star-Wait (tắt OO)"],
+            ["Hình 11 – Cô lập OO", "224/224 cấu hình (83.154 việc Philly)", "7,93 × 10^-9", "Trùng khớp cả có OO và tắt OO"],
+            ["Hình 12 – Đuôi P90/P99", "96/96 cấu hình (170.384 việc Helios)", "0,00–6,73 × 10^-9", "Bốn khung hình trùng tọa độ vector"],
+            ["Hình 13 – Ngân sách Helios", "56/56 cấu hình", "4,88 × 10^-9", "Trùng khớp cả ba đường cong"],
+            ["Hình 13 – Ngân sách Philly", "53/53 cấu hình (300.000 việc/lượt)", "4,30 × 10^-2", "Hai đường chính sát; nhánh phụ lệch vài đỉnh"],
+            ["Hình 14 – Trễ dữ liệu", "192/192 cấu hình (83.154 việc Philly)", "5,64 × 10^-9", "Trùng khớp cả có và không có trễ +15 phút"],
+            ["Hình 15 – Độ dồn dập CV", "208/208 cấu hình (300.000 việc/lượt)", "9,10 × 10^-9", "Tái hiện đủ CV thuộc {1; 2; 4; 8}"],
+            ["Hình 16 – Xếp hàng", "FCFS/SJF/EDF và First/Best-Fit", "4,72–5,93 × 10^-9", "Khẳng định tính ổn định khi bật OO"],
+        ],
+        caption="Bảng 2.2: Kết quả tái lập và đối chiếu tọa độ vector trực tiếp cho Hình 7 đến Hình 16 so với bản in PDF bài báo Starburst. Cột K/c cực đại đo khoảng cách hình học hai chiều lớn nhất đã chuẩn hóa theo kích thước khung trục đồ thị.",
+        font_pt=9.8,
+    )
+    _add_para(
+        doc,
+        "Từ Bảng 2.2, toàn bộ 14 chuỗi đối chiếu tách thành hai nhóm rõ rệt. Nhóm thứ nhất gồm 10 trên 14 chuỗi đạt sai số hình học chuẩn hóa từ 0,00 đến 9,10 × 10^-9, tức mức sai số dấu phẩy động không thể phân biệt bằng mắt thường. Điều này xác nhận rằng logic mô phỏng rời rạc đang chạy tái hiện chính xác từng phép tính trong bản công bố gốc. Nhóm thứ hai gồm 4 chuỗi có sai lệch chuẩn hóa từ 2,98 × 10^-3 đến 8,63 × 10^-2, tập trung ở một số điểm biên của nhánh không dùng bộ dự báo thời lượng, nhánh tắt lập lịch vượt hàng OO hoặc sự chênh lệch đúng một đỉnh khi trích xuất đường gấp khúc từ tệp PDF ở Constant-Wait. Những sai lệch cục bộ này không làm thay đổi thứ tự xếp hạng hay các kết luận định tính của bài báo, nhưng vẫn được ghi nhận nguyên trạng để đảm bảo tính minh bạch.",
+    )
+    _add_para(
+        doc,
+        "Hình 2.1 minh họa trực tiếp phép chồng nét vector cho Hình 7 trên tập Helios (160 cấu hình, 170.384 công việc). Bố cục hai hàng × hai cột giúp quan sát rõ bốn thước đo theo số nút và hệ số tải cụm: tỷ lệ tiết kiệm chi phí chuẩn hóa, phần trăm tiết kiệm, JCT trung bình và độ tận dụng GPU. Đường liền hoặc chấm biểu thị kết quả mô phỏng tái lập, còn đường đứt là nét vector trích trực tiếp từ tệp PDF bài báo gốc.",
+    )
+    _add_figure(doc, "fig2_1_repro_fig7_helios.png", "Hình 2.1: Đối chiếu chồng nét vector trực tiếp cho Hình 7 trên tập Helios Venus (160 cấu hình, 170.384 công việc; khoảng cách chuẩn hóa cực đại 5,20 × 10^-9): (a) tiết kiệm chi phí chuẩn hóa; (b) phần trăm tiết kiệm chi phí; (c) JCT trung bình; (d) mức tận dụng GPU.")
+    _add_para(
+        doc,
+        "Có thể nhận thấy hai lớp đường cong trên Hình 2.1 chồng khít lên nhau trên toàn miền khảo sát. Đường biểu diễn cho thấy ba vùng vận hành rõ rệt: khi tải cụm rất cao (hệ số tải s lớn), cụm nội bộ nhanh chóng đầy nên tỷ lệ tiết kiệm bị giới hạn; khi đi vào vùng tải vừa (chẳng hạn tại cấu hình 64 nút trên Helios, Starburst giảm được 67,45% chi phí đám mây trong khi JCT trung bình chỉ tăng 1,95%); và khi cụm dư công suất lớn, phần lớn các chính sách đều tiệm cận mức tiêu thụ đám mây rất thấp. Tương tự trên tập Microsoft Philly (32 mức nút × 5 chính sách), Hình 2.2 xác nhận bộ mô phỏng tái hiện trọn vẹn xu hướng và từng đỉnh đường cong công bố ở sai số hình học chuẩn hóa 4,74 × 10^-9.",
+    )
+    _add_figure(doc, "fig2_2_repro_fig7_philly.png", "Hình 2.2: Đối chiếu chồng nét vector trực tiếp cho Hình 7 trên tập Microsoft Philly (32 mức nút × 5 chính sách; khoảng cách chuẩn hóa cực đại 4,74 × 10^-9), cho thấy hai lớp đường cong khớp khít trên toàn miền tải cụm.")
+    _add_para(
+        doc,
+        "Tiếp theo, Hình 2.3 kiểm chứng đường cong đánh đổi Pareto cho Hình 8 trên cả hai tập Helios (73/73 cấu hình) và Microsoft Philly (80/80 cấu hình, 300.000 công việc mỗi lượt chạy). Ở đồ thị này, trục ngang đo JCT trung bình tính bằng giờ (càng về bên trái người dùng đợi càng ít), còn trục dọc đo chi phí thuê đám mây chuẩn hóa về đoạn [0; 1] (càng xuống thấp càng tiết kiệm).",
+    )
+    _add_figure(doc, "fig2_3_repro_fig8_pareto.png", "Hình 2.3: Đối chiếu chồng nét trực tiếp cho Hình 8 Pareto Chi phí – JCT trên cả hai bộ dữ liệu: (a) Helios Venus (73/73 cấu hình, lệch vài điểm biên không dùng dự báo 1,16 × 10^-2); (b) Microsoft Philly (80/80 cấu hình, khoảng cách cực đại 2,97 × 10^-9).", width_in=5.95)
+    _add_para(
+        doc,
+        "Đồ thị trên Hình 2.3 mang hình dạng chữ L đặc trưng của thuật toán Starburst trên cả hai cụm: chỉ với mức tăng JCT rất nhỏ ngay gần mép trái, chi phí đám mây chuẩn hóa của Starburst và Starburst No-TE đã giảm xuống gần sát trục hoành, còn Constant-Wait gần như đi ngang ở phía trên vì giữ chờ đồng đều làm tắc các công việc nhỏ. Cần lưu ý rằng chỉ một vài điểm biên trên nhánh không dùng dự báo ở Helios xuất hiện sai khác hình học cục bộ (1,16 × 10^-2) mà vẫn bảo toàn nguyên thứ hạng đánh đổi. Sang nhóm thí nghiệm tách yếu tố thành phần, Hình 2.4 đối chiếu trực tiếp Hình 9 (156 cấu hình quét tải) và Hình 10 (88 cấu hình biên các chính sách cùng 74 cấu hình bật/tắt OO).",
+    )
+    _add_figure(doc, "fig2_4_repro_fig9_10_waiting.png", "Hình 2.4: Đối chiếu chồng nét vector cho Hình 9 (156 cấu hình, phía trên) và Hình 10 (88 cấu hình biên các chính sách bên trái, 74 cấu hình bật/tắt OO bên phải phía dưới), xác nhận Compute-Wait và Star-Wait dẫn đầu rõ rệt trong vùng tải s trong [0,8; 1,2].")
+    _add_para(
+        doc,
+        "Kết quả ở Hình 2.4 chứng minh vai trò quyết định của quy tắc cân bằng thời gian chờ theo tổng chi phí: ở cả Hình 9 lẫn Hình 10(a), Compute-Wait và Star-Wait tách biệt hẳn lên phía trên Resource-Wait, Runtime-Wait và Constant-Wait trong vùng tải vừa đến bão hòa; còn Hình 10(b) cho thấy khi tắt lập lịch vượt hàng OO, đường đánh đổi bị đẩy lùi mạnh lên góc trên bên phải do hiện tượng tắc đầu hàng kéo dài thời gian đợi trung bình. Tác động cô lập của OO trên tập thực tế Philly và phân vị trễ đuôi P90/P99 trên Helios được kiểm chứng tiếp trong Hình 2.5.",
+    )
+    _add_figure(doc, "fig2_5_repro_fig11_12_oo_tail.png", "Hình 2.5: Đối chiếu chồng nét vector cho Hình 11 (cô lập tác động OO trên 224 cấu hình Philly, phía trên) và Hình 12 (phân vị độ trễ JCT P90 và P99 trên 96 cấu hình Helios, phía dưới), đạt khoảng cách chuẩn hóa ở mức 0,00–7,93 × 10^-9.")
+    _add_para(
+        doc,
+        "Trên Hình 2.5, bốn chuỗi P90/P99 và các cặp bật/tắt OO trùng khít ở mức dấu phẩy động (0,00–7,93 × 10^-9), khẳng định OO giúp triệt tiêu độ trễ đuôi cho phần lớn công việc nhỏ mà không tăng chi phí thuê ngoài. Ngược lại, nếu thiếu OO, thời gian hoàn thành phân vị P99 bị kéo giãn gấp nhiều lần mỗi khi cụm gặp một công việc kích thước lớn đứng đầu hàng. Tiếp theo, Hình 2.6 đối chiếu tác động của tỷ lệ ngân sách thời gian chờ P% (Hình 13) trên cả hai tập dữ liệu.",
+    )
+    _add_figure(doc, "fig2_6_repro_fig13_budget.png", "Hình 2.6: Đối chiếu chồng nét vector cho Hình 13 (ảnh hưởng của ngân sách thời gian chờ P%): (a) Helios (56/56 cấu hình, sai số 4,88 × 10^-9); (b) Philly (53/53 cấu hình, hai đường chính trùng sát, nhánh No-TE lệch nhẹ tại vài đỉnh).", width_in=5.95)
+    _add_para(
+        doc,
+        "Nhóm thí nghiệm độ bền hệ thống cuối cùng được kiểm chứng qua Hình 2.7 và Hình 2.8: ở Hình 2.6, việc nới rộng ngân sách chờ P% giúp tăng dần tiết kiệm trước khi chạm ngưỡng bão hòa dung lượng nội bộ; tiếp đó Hình 2.7 đặt song song Hình 14 (ảnh hưởng trễ di chuyển dữ liệu +15 phút khi đẩy lên đám mây) và Hình 15 (độ dồn dập khi công việc đến theo hệ số biến thiên CV thuộc {1; 2; 4; 8}).",
+    )
+    _add_figure(doc, "fig2_7_repro_fig14_15_gravity_burst.png", "Hình 2.7: Đối chiếu chồng nét vector cho Hình 14 (192 cấu hình trễ di chuyển dữ liệu +15 phút, phía trên) và Hình 15 (208 cấu hình độ dồn dập CV trong {1; 2; 4; 8}, phía dưới), cho thấy sai số hình học chuẩn hóa chỉ từ 5,64 × 10^-9 đến 9,10 × 10^-9.")
+    _add_para(
+        doc,
+        "Hình 2.7 khẳng định rằng khi có trễ truyền dữ liệu (+15 phút) hoặc luồng việc đến dồn dập (CV = 8), việc giữ công việc ở lại cụm nội bộ mang lại mức tiết kiệm vượt trội do tránh trả phí truyền tải và chênh lệch cao điểm. Đặc biệt trên Hình 15, cả bốn đường cong biến thiên CV về chi phí chuẩn hóa và JCT trung bình đều trùng khít tới 9,10 × 10^-9. Hình 2.8 khép lại phần đối chứng bằng thí nghiệm thay đổi quy tắc xếp hàng (FCFS, SJF, EDF) và chiến lược đóng gói tài nguyên (First-Fit so với Best-Fit).",
+    )
+    _add_figure(doc, "fig2_8_repro_fig16_sched_binpack.png", "Hình 2.8: Đối chiếu chồng nét vector cho Hình 16: (a) các quy tắc xếp hàng FCFS, SJF, EDF dưới lập lịch vượt hàng OO; (b) các chiến lược đóng gói First-Fit và Best-Fit, khẳng định tính bất biến của Starburst (4,72–5,93 × 10^-9).", width_in=5.95)
+    _add_para(
+        doc,
+        "Tổng hợp toàn bộ tám bộ đồ thị từ Hình 2.1 đến Hình 2.8 cho thấy Compute-Wait và Star-Wait duy trì ưu thế ổn định qua mọi quy tắc xếp hàng và đóng gói khi bật OO, xác nhận nền tảng mô phỏng hoàn toàn đủ tin cậy để triển khai các thí nghiệm điều tra ở Chương 3 và Chương 4.",
+    )
+
+    # CHUONG 3
+    _add_chapter(doc, "Chương 3. Phân tích dữ liệu, phương pháp đề xuất và thiết kế kiểm chứng")
+    _add_section(doc, "3.1. Đặc trưng phân phối đuôi dài và bài học từ năm hướng thử nghiệm trước")
+    _add_subsection(doc, "3.1.1. Phân tích thống kê dữ liệu công việc GPU thực tế")
+    _add_para(
+        doc,
+        "Để hiểu vì sao việc dự báo thời lượng chạy ngay tại giây phút nộp đơn lại làm khó nhiều bộ lập lịch thông minh, báo cáo phân tích toàn bộ 246.708 bản ghi trong nhật ký vận hành của cụm Helios Venus [1] và trích lọc 65.912 công việc GPU đã kết thúc thành công (có thời lượng dương). Phân tích định lượng bộc lộ ba tính chất thống kê cực đoan của dòng công việc trí tuệ nhân tạo:",
+    )
+    _add_bullet(doc, "Số lượng GPU yêu cầu hầu như không mang thông tin về thời lượng: ", "Tương quan xếp hạng Spearman giữa số GPU yêu cầu và thời lượng chạy thực tế chỉ đạt 0,0483 (tương quan tuyến tính Pearson là 0,0761). Ngay cả khi xét riêng 34.090 công việc dùng cấu hình phần cứng y hệt nhau (1 GPU, 1 CPU, 1 nút máy), nhóm 10% ngắn nhất kết thúc dưới 38 giây, một nửa số công việc xong dưới 4 phút 27 giây, nhưng nhóm 10% dài nhất lại kéo dài trên 3 giờ 23 phút.", numbered=True)
+    _add_bullet(doc, "Chi phí tập trung cực đoan theo quy luật Pareto: ", "Trên toàn tập Helios Venus, chỉ 1% công việc lớn và dài nhất đã chiếm tới 61,3% tổng GPU-giờ toàn hệ thống; tốp 5% chiếm 88,8%; và nhóm 10% đắt nhất chiếm tới 96,4% tổng GPU-giờ (tương ứng 97,60% chi phí mô hình hóa có trọng số GPU + CPU/53 trên tập kiểm tra). Nói cách khác, gần như toàn bộ hóa đơn đám mây do một thiểu số dưới 10% công việc quyết định.", numbered=True)
+    _add_bullet(doc, "Phân loại nhị phân dễ hơn nhiều so với giữ đúng độ lớn vùng đuôi: ", "Khi quy về bài toán phân loại “công việc có chạy lâu hơn 15 phút hay không” trên 19.774 công việc, một quy tắc thống kê lịch sử người dùng đơn giản đã đạt diện tích dưới đường cong thu nhận (ROC-AUC) là 0,786, gần sát mô hình rừng ngẫu nhiên đầy đủ đặc trưng (0,793). Tuy nhiên, để công thức chờ theo chi phí (1.4) hoạt động đúng, bộ dự báo không thể chỉ trả lời đúng hay sai ngưỡng 15 phút mà phải giữ được tỷ lệ độ lớn tương đối t_hat_j trên nhóm đuôi dài 10% khổng lồ.", numbered=True)
+
+    _add_subsection(doc, "3.1.2. Bài học kiến trúc từ năm hướng thử nghiệm trước đó")
+    _add_para(
+        doc,
+        "Trước khi đi đến giải pháp cuối cùng, nhóm đã kiểm chứng đối chứng năm hướng tiếp cận học tăng cường và tối ưu hóa phổ biến trong các nghiên cứu gần đây (số liệu định lượng chi tiết của cả năm thí nghiệm được trình bày đầy đủ tại Phụ lục B, Bảng B.1). Năm hướng gồm: (i) dùng mạng học tăng cường chọn trực tiếp mức chờ rời rạc trong tập {0; 1; 5; 10; 15} phút; (ii) dùng học tăng cường chọn quy tắc đặt máy trên cụm nội bộ; (iii) bắt chước có điều kiện hành vi lập lịch; (iv) ghép và tái sử dụng máy ảo trên đám mây công cộng; và (v) dùng mô hình ngôn ngữ lớn chọn ngân sách chờ.",
+    )
+    _add_para(
+        doc,
+        "Không một hướng nào trong năm hướng trên vượt qua được quy tắc giải tích tinh gọn của Starburst, qua đó rút ra hai bài học kiến trúc quan trọng. Thứ nhất, tín hiệu thưởng cuối phiên bị trễ (delayed credit assignment) khiến các thuật toán học tăng cường hay mô hình ngôn ngữ lớn rất khó cân bằng ngân sách chờ dài hạn: tác nhân học tăng cường đẩy thời gian chờ lãng phí lên 45,0 so với 17,35 job-phút mà không rút ngắn được tổng thời gian hoàn thành, còn mô hình bắt chước tự đẩy sớm ở 83,35% bước quyết định khiến hóa đơn đám mây vọt tăng +135,7%. Thứ hai, mức tiết kiệm 9,1%–12,2% ghi nhận ở thí nghiệm tái sử dụng máy ảo thực chất đến từ việc chọn đúng cỡ máy ảo thay cho gói cố định 8 GPU, còn phần ghép nối và tái sử dụng lại máy ảo chỉ đóng góp chưa tới 0,01%. Hai phát hiện thực nghiệm này định hướng trực tiếp cho thiết kế của báo cáo: thay thế mạng học tăng cường nặng nề bằng bộ điều khiển phản hồi tuyến tính gọn nhẹ (Mục 3.3.4) và tách bạch tác động của kích cỡ máy ảo rời rạc kèm độ trễ khởi động.",
+    )
+
+    _add_section(doc, "3.2. Phân chia dữ liệu theo thời gian và trích xuất đặc trưng nhân quả")
+    _add_para(
+        doc,
+        "Một sai sót thường gặp trong các bài toán dự báo lịch sử cụm máy tính là vô tình sử dụng thông tin tương lai khi thống kê hành vi người dùng, dẫn tới độ chính xác ảo. Để triệt tiêu hoàn toàn nguy cơ này, toàn bộ 65.912 công việc của tập Helios Venus được chia ngặt theo thứ tự thời gian nộp đơn: 39.547 công việc huấn luyện (từ ngày 26/03/2020 đến 29/07/2020), 13.182 công việc kiểm định (từ 29/07/2020 đến 03/09/2020) và 13.183 công việc kiểm tra cuối cùng (từ 03/09/2020 đến 27/09/2020; sau giai đoạn làm nóng đối xứng 1.000 công việc ở hai đầu, bộ mô phỏng chính chấm 11.184 công việc gồm điểm biên còn động cơ mở rộng Mô-đun A chấm 11.183 công việc khi loại đủ 1.000 đơn ở mỗi đầu). Toàn bộ tập kiểm tra được niêm phong cho đến khi mọi tham số mô hình và ngưỡng lọc đã được chốt xong trên tập kiểm định.",
+    )
+    _add_para(
+        doc,
+        "Quy trình dự báo tách biệt hai tầng: tầng một chỉ dùng đúng những thông tin đã có sẵn ngay tại giây phút nộp đơn (mã người dùng, hàng đợi ảo, số GPU và CPU yêu cầu, giờ trong ngày, thứ trong tuần và lịch sử quá khứ); tầng hai đưa giá trị dự báo t_hat_j vào chính sách lập lịch. Để mô phỏng trực quan cơ chế chống rò rỉ tương lai, hãy xét thời điểm 10h00 khi một người dùng nộp đơn mới J. Giả sử người này trước đó có ba phiếu: phiếu thứ nhất nộp lúc 08h00 và chạy xong lúc 09h30 (< 10h00); phiếu thứ hai nộp lúc 08h30 và chạy xong lúc 09h55 (< 10h00); phiếu thứ ba nộp lúc 09h40 nhưng tận 11h20 mới hoàn tất (>= 10h00). Tại thời điểm 10h00, phiếu thứ ba vẫn đang chạy dở trên cụm nên kết quả cuối cùng của nó chưa tồn tại. Do đó, hệ thống chỉ được phép đưa phiếu 1 và phiếu 2 vào thống kê lịch sử cho đơn J, tuyệt đối loại trừ phiếu 3.",
+    )
+    _add_para(
+        doc,
+        "Về cài đặt, thuật toán sử dụng cấu trúc hàng đợi ưu tiên (min-heap, độ phức tạp O(N log N)) sắp xếp toàn bộ công việc theo mốc thời gian kết thúc. Trước khi tính đặc trưng cho đơn J, hệ thống chỉ rút ra những công việc có thời điểm hoàn tất nhỏ hơn ngặt thời điểm nộp của J để cập nhật thống kê trượt cho từng nhóm theo người dùng, hàng đợi ảo, cặp người dùng và số GPU, cặp hàng đợi và số GPU, cũng như mức toàn cục. Ở ranh giới chia tập, những công việc nộp trước mốc cắt nhưng kết thúc sau mốc cắt (64 công việc tại ranh huấn luyện/kiểm định và 59 công việc tại ranh kiểm định/kiểm tra trên Helios) bị loại khỏi tập thống kê lịch sử nhân quả của min-heap; ngoài ra, kiểm toán bổ sung C2 cũng kiểm tra riêng tác động khi loại hẳn các công việc vắt qua mốc cắt kiểm định/kiểm tra (59 đơn Helios và 234 đơn Philly) ra khỏi khâu chốt ngưỡng cổng lọc τ_q.",
+    )
+
+    _add_section(doc, "3.3. Dự báo bảo toàn đuôi và các cơ chế lập lịch đề xuất")
+    _add_subsection(doc, "3.3.1. Lựa chọn hàm mục tiêu trên dữ liệu lệch phải cực đoan")
+    _add_para(
+        doc,
+        "Trên tập Helios Venus, thời lượng chạy trung vị chỉ là 4,42 phút trong khi thời lượng trung bình của nhóm 10% công việc dài nhất lên tới 1.549,8 phút (gấp khoảng 350 lần trung vị). Trước độ chênh lệch quy mô lớn như vậy, hàm mục tiêu huấn luyện quyết định trực tiếp việc bộ dự báo có giữ được các công việc khổng lồ hay không:",
+    )
+    _add_bullet(doc, "Trung vị lịch sử phân cấp (không dùng học máy): ", "Lấy trung vị theo cấp ưu tiên từ cặp người dùng và số GPU, đến người dùng, hàng đợi và toàn cục. Nếu một người dùng chạy chín công việc 5 phút và một công việc 1.000 phút, trung vị vẫn là 5 phút nên bỏ sót toàn bộ công việc đắt nhất.")
+    _add_bullet(doc, "Trung bình lịch sử làm trơn Bayes (không dùng học máy): ", "Dùng trung bình số học có trọng số làm trơn phân cấp mu_hat = (n·y_bar + m·mu_cha)/(n + m) (chọn m = 20 trên tập kiểm định Helios), giữ được dấu vết của các đơn dài trong quá khứ.")
+    _add_bullet(doc, "Hồi quy CatBoost tối ưu sai số bình phương trên không gian logarit: ", "Việc tối ưu bình phương sai số trên log(1 + t) khiến giá trị hoàn nguyên hướng tới exp(E[log(1 + t) | x]) − 1 (bản chất gần trung bình nhân) thay vì trung bình số học có điều kiện E[t | x]. Kết quả là mô hình xếp hạng thứ tự tương đối rất tốt nhưng nén trung bình nhóm 10% dài nhất từ 1.549,8 phút xuống chỉ còn 134,5 phút.")
+    _add_bullet(doc, "Hồi quy CatBoost kèm hiệu chỉnh phương sai và hồi quy phân vị 80%: ", "Biến thể hiệu chỉnh log-chuẩn t_hat_j = exp(mu(x_j) + 0,5·min(sigma^2(x_j), 4)) − 1 khắc phục một phần sự co nén nhưng phương sai sigma^2 bị bão hòa ở vùng đuôi rất dài; còn hồi quy phân vị 80% chưa theo kịp độ dốc ở vùng 95%–99%.")
+    _add_bullet(doc, "Hồi quy CatBoost-Tweedie [3, 5]: ", "Mô hình phân tán lũy thừa Tweedie với tham số phương sai 1 < p < 2 (p = 1,5 trên Helios và p = 1,7 trên Philly) huấn luyện trực tiếp trên thang thời gian thực. Nhờ hàm mất mát tương thích với dữ liệu không âm có đuôi nặng, mô hình hướng tới trung bình có điều kiện E[t | x] mà không bị phép biến đổi logarit kéo tụt mạnh vùng đuôi (dù trên mô hình đã khớp thực tế, trung bình thời lượng nhóm 10% dài nhất vẫn còn thấp hơn giá trị thật: 521,4 so với 1.549,8 phút).")
+
+    _add_subsection(doc, "3.3.2. Hiệu chỉnh lũy thừa cho hạn chờ")
+    _add_para(
+        doc,
+        "Ngay cả khi sử dụng hàm mục tiêu Tweedie, dự báo ở vùng đuôi cực đại vẫn có thể thấp hơn nhẹ so với giá trị thật khi đặc trưng đầu vào còn hạn chế. Để bù độ dốc cho nhóm công việc đắt nhất mà không làm chậm nhóm công việc ngắn, báo cáo đề xuất mở rộng công thức chờ (1.4) bằng một số mũ lũy thừa γ được quét chọn hoàn toàn trên tập kiểm định trong tập {1,0; 1,3; 1,6; 2,0} (chọn γ = 1,6 cho CatBoost-Tweedie):",
+    )
+    _add_equation(doc, "w*(j) = α · (∑_k W_k · r_jk) · (t_hat_j)^γ", "3.1")
+    _add_para(
+        doc,
+        "trong đó t_hat_j được cố định đơn vị là giờ (vì khi γ ≠ 1, việc đổi đơn vị từ giờ sang phút sẽ làm thay đổi tỷ lệ quy đổi của hệ số α).",
+        indent=False,
+    )
+
+    _add_subsection(doc, "3.3.3. Cơ chế lai chọn lọc qua cổng chi phí")
+    _add_para(
+        doc,
+        "Ý tưởng kết hợp dự báo thời lượng với Star-Wait ở mức đơn giản nhất là cho những công việc có t_hat_j > 0,25 giờ chờ trước tại cụm nhà, còn lại đẩy thẳng lên đám mây. Tuy nhiên, ngưỡng lọc thô này giữ chờ ban đầu tới 69,4% số công việc ở CatBoost-Tweedie và 79,9% ở trung bình lịch sử, làm hàng vạn công việc nhỏ 1 GPU phải xếp hàng chờ oan. Để khắc phục, báo cáo thiết kế cổng lọc chi phí kép: công việc chỉ được cấp hạn chờ ban đầu w_1(j) = r_init · α · r_j · t_hat_j khi thỏa đồng thời cả điều kiện t_hat_j > 0,25 giờ và chi phí ước tính C_hat_j = r_j · t_hat_j >= τ_q, với τ_q là ngưỡng phân vị tốp q% được cố định trên tập kiểm định (q thuộc {10; 20; 30} và r_init thuộc {0,1; 0,25; 0,5}). Tất cả công việc dưới ngưỡng cổng được chuyển thẳng sang luồng Star-Wait và chỉ chịu thu hồi về cụm nội bộ với hạn chờ vòng hai nếu chạy quá 15 phút:",
+    )
+    _add_equation(doc, "w_2(j) = 3,0 · max(0; β · GPUs_j − 0,25)", "3.2")
+    _add_para(
+        doc,
+        "Theo quy ước hạch toán trong mô phỏng mở rộng, nếu công việc quay về sau 15 phút và hoàn tất tại cụm nội bộ, hệ thống ghi nhận hóa đơn 15 phút trên đám mây cộng phụ trội thu hồi; nếu hết hạn w_2(j) mà vẫn thiếu máy nội bộ buộc đẩy lại ra đám mây, cấu hình gốc tính toàn bộ thời lượng trên đám mây cộng phụ trội, và phép kiểm toán độc lập sẽ đo cả độ nhạy khi cộng dồn thêm đoạn 15 phút thăm dò ban đầu. Hình 3.1 hệ thống hóa toàn bộ quy trình bốn bước tích hợp (từ trích xuất đặc trưng nhân quả, dự báo bảo toàn đuôi, cổng lọc chi phí VIP tới lập lịch lai chọn lọc) cùng phạm vi kết nối sang bốn mô-đun kiểm chứng A–D.",
+    )
+    _add_figure(
+        doc,
+        "fig3_1_method_pipeline.png",
+        "Hình 3.1: Kiến trúc tích hợp bốn bước đề xuất (đặc trưng nhân quả bằng min-heap, hồi quy bảo toàn đuôi CatBoost-Tweedie và hiệu chỉnh lũy thừa, cổng lọc chi phí VIP cố định từ tập kiểm định, lập lịch lai chọn lọc) kết nối với bốn mô-đun mở rộng A–D.",
+    )
+
+    _add_subsection(doc, "3.3.4. Thiết kế kiểm thử chịu tải thu hồi và bốn mô-đun mở rộng")
+    _add_para(
+        doc,
+        "Để đánh giá công bằng độ bền của các giải pháp trong môi trường thực tế khắc nghiệt (Khoảng trống 2), bộ thí nghiệm mở rộng thử thách các bộ lập lịch trên đồng thời hai trục: tỷ lệ công việc không hỗ trợ tạm dừng p_nonpreempt thuộc {0%; 25%; 50%; 75%; 100%} (trong đó các công việc không lưu được trạng thái khi vượt quá 15 phút sẽ buộc phải chạy trọn trên đám mây, nhưng vẫn được giữ chờ ban đầu nếu đi qua cổng chi phí) và ba cấp phụ trội thời gian thu hồi (tính bằng phút) tỷ lệ với số GPU Delta_ovh(j) = gốc + phụ_trội × GPUs_j, gồm mức lý tưởng (0 phút), mức vừa (2 phút + 1 phút/GPU = 10 phút cho đơn 8 GPU) và mức nặng (5 phút + 2 phút/GPU = 21 phút cho đơn 8 GPU), tương ứng chi phí phụ trội quy đổi c_j · Delta_ovh(j)/60, chạy quét qua các cụm 48, 64 và 80 nút.",
+    )
+    _add_para(
+        doc,
+        "Bên cạnh đó, bốn mô-đun mở rộng chuyên sâu (Modules A–D) được thiết kế trên một bộ mô phỏng thống nhất (cân bằng hàng đợi khởi động đối xứng ở hai đầu và hạch toán đầy đủ đoạn đám mây 15 phút đầu khi tràn lại lần hai, với mốc JCT trung bình của No-Wait trên Helios 64 nút là 2,818081 giờ; riêng thí nghiệm đối chiếu trọng số CPU trên động cơ gốc giữ mốc 2,818768 giờ):",
+    )
+    _add_bullet(doc, "Mô-đun A (Mô phỏng đo thử một epoch chọn lọc cho nhóm công việc nặng nhất): ", "Chỉ kích hoạt phép đo thử nhân quả thời lượng p_dur = min(thời_lượng_đo_tối_đa, t_j) ngoài hàng đợi chính cho nhóm công việc vượt ngưỡng chi phí tốp q% của CatBoost-Tweedie chốt từ tập kiểm định (lọc chặt chỉ giữ các công việc kết thúc trước mốc cắt kiểm tra). Sau độ trễ mô phỏng p_dur, tín hiệu ước lượng được phát hành nhân tạo từ thời lượng thật t_j + N(0, (e · t_j)^2) (cắt biên dương; lấy e = 13% làm độ lệch chuẩn tương đối, tương ứng sai số tuyệt đối tương đối kỳ vọng khoảng 10,37% trước cắt biên), đồng thời trừ thẳng 100% tiền điện toán của phép đo vào mức tiết kiệm ròng.")
+    _add_bullet(doc, "Mô-đun B (Bộ điều khiển thích nghi trực tuyến PI bám ngân sách JCT): ", "Cập nhật liên tục hệ số chờ α_t theo cửa sổ trượt gồm 150 công việc đã hoàn tất nhân quả tính tới thời điểm hiện tại nhằm bám sát mục tiêu tăng JCT +2% hoặc +5%.")
+    _add_bullet(doc, "Mô-đun C (Năm phép kiểm toán chặt chẽ C1–C5): ", "Lần lượt kiểm định việc đưa trọng số CPU vào quy tắc chờ theo tài nguyên (C1), loại bỏ các công việc kiểm định tràn sang khoảng thời gian kiểm tra (C2), bật hạch toán đủ đoạn 15 phút đầu khi tràn lại lần hai (C3), lặp năm hạt giống ngẫu nhiên cho kịch bản công việc không tạm dừng được cùng phụ trội tỷ lệ GPU trên Philly (C4) và chạy đánh giá trên dữ liệu thô giữ nguyên toàn bộ các đơn bị lỗi hoặc bị hủy (C5).")
+    _add_bullet(doc, "Mô-đun D (Thuê máy ảo rời rạc và thời gian khởi động đám mây): ", "Mô hình hóa việc làm tròn số GPU thuê ngoài theo các bậc máy ảo thương mại (1, 2, 4, 8 GPU và bội số của 8) kèm thời gian khởi động máy ảo (2 phút hoặc 5 phút) và phụ trội thu hồi thực tế.")
+    _add_para(
+        doc,
+        "Xuyên suốt Chương 4, để tránh mọi ngộ nhận khi đọc số liệu đánh đổi, mọi kết quả đều phân biệt rõ ba thước đo: (i) đường biên Pareto nội suy trên tập kiểm tra; (ii) điểm lưới đo thực tế tốt nhất nằm dưới trần JCT; và (iii) triển khai đóng băng tham số hoàn toàn từ tập kiểm định kèm phần trăm tăng JCT thực đo trên tập kiểm tra.",
+    )
+
+    # CHUONG 4
+    _add_chapter(doc, "Chương 4. Kết quả và thảo luận")
+    _add_section(doc, "4.1. Phạm vi thí nghiệm và quy ước đối chiếu")
+    _add_para(
+        doc,
+        "Chương này trình bày đầy đủ kết quả thực nghiệm giải mã Khoảng trống 1, Khoảng trống 2 và bốn mô-đun mở rộng trên hai bộ dữ liệu Helios Venus và Microsoft Philly. Trên tập sạch Helios Venus (65.912 công việc hoàn thành), tập kiểm tra gồm 13.183 công việc (chấm điểm 11.184 công việc sau 1.000 công việc làm nóng đối xứng ở hai đầu), vận hành trên cụm chuẩn 64 nút (512 GPU, hệ số tải kiểm tra s = 0,911). Trên tập sạch Microsoft Philly (83.140 công việc kết thúc thành công, tách 49.884 huấn luyện / 16.628 kiểm định / 16.628 kiểm tra), cụm 36 nút (288 GPU) tạo hệ số tải tương đương là s = 0,9125. Tập dữ liệu thô chứa cả công việc lỗi hoặc bị hủy ở Mục C5 gồm 125.303 công việc trên Helios (111 nút, tải kiểm tra s = 1,078) và 111.639 công việc trên Philly (88 nút, tải kiểm tra s = 0,818).",
+    )
+    _add_para(
+        doc,
+        "Toàn bộ kết quả mới phân biệt ba cách đọc nhất quán: đường biên Pareto nội suy trên tập kiểm tra (cho biết hiệu quả tại đúng trần +2% hoặc +5% JCT), điểm lưới đo thực tế tốt nhất nằm dưới trần (tránh sai khác do nội suy giữa hai điểm lưới thô), và triển khai đóng băng hoàn toàn hệ số α hoặc β từ tập kiểm định kèm JCT thực đo trên tập kiểm tra. Với mỗi mô hình, báo cáo xét đồng thời mức tiết kiệm đạt được, cơ chế tạo ra sự chênh lệch đó và phạm vi mà kết quả hiện tại chưa đủ để kết luận.",
+    )
+
+    _add_section(doc, "4.2. Giải mã hiệu ứng co biên độ đuôi và hiệu chỉnh lũy thừa")
+    _add_para(
+        doc,
+        "Bảng 4.1 đối chiếu chất lượng dự báo thời lượng và mức tiết kiệm chi phí đám mây đạt được tại ngưỡng +5% JCT trên Helios tập kiểm tra (64 nút). Nhằm chứng minh nguyên nhân gốc rễ, bảng được chia thành ba nhóm: nhóm mô phỏng nhiễu tham chiếu trên thời lượng thật, nhóm thí nghiệm co có kiểm soát (biết đúng thứ tự xếp hạng 100%), và nhóm các mô hình dự báo thực tế tại thời điểm nộp đơn.",
+    )
+    _add_uet_table(
+        doc,
+        ["Bộ dự báo", "MAE (phút)", "MedAE (phút)", "ρ_cost", "Tốp 10%", "Tỷ lệ t", "D10 TB (phút)", "+5% JCT"],
+        [
+            ["Kịch bản biết trước thật", "0,00", "0,00", "1,000", "97,6%", "1,000", "1.549,8", "82,06%"],
+            ["Nhiễu Gaussian e=50%", "68,35", "1,36", "0,904", "94,9%", "1,003", "1.557,7", "73,60%"],
+            ["Nhiễu Gaussian e=100%", "121,41", "2,53", "0,637", "80,8%", "1,099", "1.709,7", "48,93%"],
+            ["Nhiễu nhân không chệch σ=1", "—", "—", "0,885", "96,7%", "0,910", "—", "77,54%"],
+            ["Phép co căn bậc hai (t^0,5)", "—", "—", "0,961", "96,6%", "1,378", "—", "73,78%"],
+            ["Phép co lũy thừa (t^0,3)", "—", "—", "0,912", "90,9%", "1,747", "—", "64,94%"],
+            ["Phép co tuyến tính (0,25)", "—", "—", "0,842", "88,7%", "1,136", "—", "64,37%"],
+            ["Trung vị lịch sử (không AI)", "153,63", "5,28", "0,661", "46,6%", "0,299", "286,3", "25,62%"],
+            ["Trung bình lịch sử (không AI)", "211,87", "79,09", "0,637", "62,2%", "0,811", "380,5", "49,65%"],
+            ["CatBoost-Log", "153,70", "3,60", "0,777", "77,5%", "0,152", "134,5", "40,52%"],
+            ["CatBoost-Q80", "162,53", "10,01", "0,759", "73,4%", "0,698", "629,7", "44,71%"],
+            ["CatBoost cộng phương sai log", "—", "—", "0,767", "79,4%", "0,646", "—", "45,22%"],
+            ["CatBoost-Tweedie (p=1,5)", "184,87", "20,10", "0,725", "74,1%", "0,773", "521,4", "58,53%"],
+            ["CatBoost-Tweedie lũy thừa (γ=1,6)", "—", "—", "0,723", "73,6%", "0,932", "—", "62,24%"],
+        ],
+        caption="Bảng 4.1: Chất lượng dự báo, khả năng bảo toàn vùng đuôi và mức tiết kiệm chi phí đám mây tại ngưỡng +5% JCT trên tập kiểm tra Helios (64 nút, s = 0,911). Chỉ số Tốp 10% là tỷ lệ chi phí mô hình hóa thật nằm trong nhóm 10% công việc được dự báo đắt nhất (mức lý tưởng là 97,60%); cột Tỷ lệ t là tỷ lệ tổng thời lượng dự báo trên tổng thời lượng thật ∑t_hat_j / ∑t_j; cột D10 TB là thời lượng dự báo trung bình của nhóm 10% công việc dài nhất.",
+        font_pt=9.0,
+        col_widths_cm=[3.8, 1.7, 1.8, 1.5, 1.6, 1.7, 2.0, 1.9],
+    )
+    _add_para(
+        doc,
+        "Ba quy luật quan trọng rút ra trực tiếp từ Bảng 4.1. Thứ nhất, các thước đo sai số và xếp hạng truyền thống của học máy không phản ánh đúng hiệu quả lập lịch: mô hình CatBoost-Log đạt sai số trung vị thấp nhất (3,60 phút) và tương quan xếp hạng theo chi phí cao nhất trong các mô hình thực tế (ρ_cost = 0,777, gom được 77,5% tổng chi phí vào nhóm tốp 10%), nhưng khi chạy lập lịch chỉ đạt 40,52% tiết kiệm — tức thua cả quy tắc chờ theo tài nguyên Resource-Wait vốn không dùng dự báo thời lượng (48,69%). Thứ hai, đại lượng thực sự quyết định nằm ở biên độ vùng đuôi (phản ánh qua cột Tỷ lệ t, trung bình nhóm 10% dài nhất D10 TB và đặc biệt là tỷ lệ tổng chi phí có trọng số ∑c_j·t_hat_j / ∑c_j·t_j): do tối ưu bình phương sai số trên không gian logarit, CatBoost-Log nén D10 TB từ 1.549,8 phút xuống chỉ còn 134,5 phút (Tỷ lệ t = 0,152; tỷ lệ tổng chi phí trọng số chỉ đạt 0,122, kém xa mức 0,215 của trung vị lịch sử hay 0,679 của trung bình lịch sử và 0,624 của CatBoost-Q80). Ngược lại, CatBoost-Tweedie phục hồi D10 TB lên 521,4 phút (Tỷ lệ t = 0,773; tỷ lệ tổng chi phí trọng số tính lại đạt 1,107, tức cao hơn 10,7% về tổng chi phí dự báo có trọng số nhờ giữ giá trị lớn cho các đơn nhiều GPU dài) để đạt 58,53%, và bản hiệu chỉnh lũy thừa (γ = 1,6) đạt 62,24%. Thứ ba, nhóm thí nghiệm đối chứng ở phần giữa bảng khẳng định mối liên hệ nhân quả: ba biến thể phép co (t^0,5, t^0,3 và 0,25) giữ tương quan xếp hạng thời lượng hoàn hảo (ρ = 1,000, trong khi ρ_cost giảm lần lượt về 0,961, 0,912 và 0,842) nhưng vẫn sụt giảm mạnh từ 82,06% xuống 64,37%–73,78%.",
+    )
+    _add_para(
+        doc,
+        "Một ví dụ số đơn giản giải thích trọn vẹn cơ chế “tương quan xếp hạng theo thời lượng bằng 1,000 vẫn chưa đủ”. Xét đơn A chạy 1 giờ và đơn B chạy 100 giờ (đơn B tốn tiền gấp 100 lần đơn A). Nếu bộ dự báo thực hiện phép lấy căn bậc hai t_hat tỷ lệ theo sqrt(t), thì thứ tự lớn bé hoàn toàn không đổi (ρ = 1,000), nhưng tỷ lệ thời gian giữ chờ giữa đơn B và đơn A bị ép từ 100:1 xuống còn 10:1. Vì hệ thống không còn giữ đơn 100 giờ đủ lâu, phần lớn các đơn cực lớn bị đẩy sớm ra đám mây công cộng. Trái lại, mô hình nhiễu nhân lớn nhưng không chệch kỳ vọng (σ = 1, tương quan xếp hạng chỉ 0,847 theo thời lượng) vẫn giữ được 77,54% mức tiết kiệm, tức đạt 94,5% hiệu quả của kịch bản biết trước thật.",
+    )
+    _add_para(
+        doc,
+        "Hình 4.1 trực quan hóa sự khác biệt này. Trong ô bên trái, trục hoành biểu diễn thời lượng thật trung bình của mười nhóm phân vị tăng dần (tính bằng phút trên thang logarit, nên khoảng cách ngang giữa D1–D10 không đều nhau) và trục dọc biểu diễn thời lượng dự báo trung bình của từng nhóm (đường chéo y = x là dự báo lý tưởng không chệch). Ô bên phải đối chiếu trực tiếp mức tiết kiệm chi phí đám mây đạt được ở hai ngưỡng ngân sách +2% và +5% JCT.",
+    )
+    _add_figure(doc, "fig3_real_vs_a6_diagnostics.png", "Hình 4.1: Hiệu chuẩn theo mười nhóm phân vị thời lượng thật (phía trên) và mức tiết kiệm chi phí đám mây tương ứng ở ngưỡng +2% và +5% JCT (phía dưới) trên tập kiểm tra Helios (64 nút).", width_in=5.6)
+    _add_para(
+        doc,
+        "Có thể đọc rõ từ Hình 4.1: ở đồ thị phía trên, hai mô hình nhiễu nhân tạo Gaussian của Phụ lục A.6 bám tương đối sát đường chéo từ D1 đến D9 (ở D10 của e = 100%, trung bình dự báo đạt 1.709,7 so với 1.549,8 phút thực tế, cao hơn khoảng +10,3% do cắt giá trị âm), còn CatBoost-Log và trung vị lịch sử gãy gập mạnh từ nhóm phân vị thứ tám và tụt sâu dưới đường chéo ở nhóm thứ mười. Nhờ giữ kỳ vọng có điều kiện tốt hơn ở nhóm nặng nhất, CatBoost-Tweedie tạo bước nhảy gần +18 điểm phần trăm trên biểu đồ cột phía dưới tại ngưỡng +5% JCT. Đáng chú ý, theo tiêu chí chọn mô hình trên tập kiểm định (trung bình hai mốc +3% và +5%), CatBoost-Q80 (40,18%; riêng tại +5% là 41,48%) từng nhỉnh hơn nhẹ so với CatBoost-Tweedie (39,22%; riêng tại +5% là 40,63%), nhưng khi sang tập kiểm tra thì phân vị 80% chững lại ở 44,71% còn Tweedie đạt 58,53% nhờ bám sát hơn ở vùng phân vị 95%–99%.",
+    )
+    _add_para(
+        doc,
+        "Hình 4.2 tiếp tục minh họa thí nghiệm kiểm chứng cơ chế co đuôi (ô (a)) và hiệu quả của hiệu chỉnh lũy thừa (ô (b)). Ở cả hai ô, trục ngang biểu diễn mức tăng JCT trung bình chấp nhận được (càng về bên trái người dùng đợi càng ít) và trục dọc là phần trăm chi phí đám mây tiết kiệm được so với No-Wait.",
+    )
+    _add_figure(doc, "fig5_gap1_mechanism_and_power.png", "Hình 4.2: Chứng minh cơ chế Khoảng trống 1 trên Helios (64 nút): (a) các phép co giữ nguyên thứ hạng thời lượng vẫn tụt xuống dưới đường nhiễu nhân không chệch; (b) hiệu chỉnh lũy thừa (γ = 1,6) nâng hiệu quả CatBoost-Tweedie tại +1% và +5% JCT.", width_in=5.6)
+    _add_para(
+        doc,
+        "Trên Hình 4.2(a), đường nhiễu nhân không chệch (σ = 1) nằm sát ngay dưới đường biết trước thật, còn toàn bộ các đường phép co dù bảo toàn tuyệt đối thứ tự thời lượng đều rớt xuống thấp hơn rõ rệt — chứng tỏ thứ hạng thời lượng hoàn hảo vẫn chưa đủ để bảo toàn hiệu quả lập lịch. Ở Hình 4.2(b), phép hiệu chỉnh lũy thừa với số mũ γ = 1,6 chốt từ tập kiểm định đưa mức tiết kiệm tại ngưỡng chặt +1% JCT lên 35,99% (+7,6 điểm phần trăm) và tại +5% JCT lên 62,24% (+3,7 điểm phần trăm, khôi phục 75,8% mức biết trước thật với 0 lần thu hồi; riêng tại ngưỡng +2% JCT giảm nhẹ còn 42,32% so với 44,06%). Hệ số mũ lũy thừa này phụ thuộc vào độ lệch của phân phối thời lượng trên từng cụm nên cần được chọn lại trên tập kiểm định khi chuyển sang hạ tầng mới.",
+    )
+
+    _add_section(doc, "4.3. Biên Pareto, quét tải cụm và độ nhạy chi phí thu hồi trên Helios")
+    _add_para(
+        doc,
+        "Bảng 4.2 đối chiếu toàn bộ 14 chính sách lập lịch trên 11.184 công việc chấm điểm của tập kiểm tra Helios (64 nút) qua sáu mốc ngân sách từ +1% đến +10% JCT (hai mốc +8% và +10% được gộp chung ở cột cuối). Để đọc nhanh biên đánh đổi, với mỗi cột mốc JCT, giá trị lớn hơn cho thấy chính sách tiết kiệm được nhiều chi phí đám mây hơn ở cùng độ trễ trung bình chấp nhận được.",
+    )
+    _add_uet_table(
+        doc,
+        ["Chính sách", "Thu hồi", "+1% JCT", "+2% JCT", "+3% JCT", "+5% JCT", "+8% / +10%"],
+        [
+            ["Compute-Wait thật (100%)", "Không", "53,51%", "58,65%", "68,64%", "82,06%", "91,52% / 93,73%"],
+            ["Gaussian e=50% (App. A.6)", "Không", "39,29%", "51,82%", "60,56%", "73,60%", "80,69% / 82,99%"],
+            ["Gaussian e=100% (App. A.6)", "Không", "26,73%", "39,85%", "40,33%", "48,93%", "48,93% / 48,93%"],
+            ["Star-Wait gốc (No-TE)", "Có", "27,77%", "44,12%", "52,07%", "66,26%", "76,22% / 82,83%"],
+            ["Lai Star-Wait + Tweedie", "Có (ít)", "39,12%", "44,95%", "46,74%", "63,93%", "78,07% / 83,39%"],
+            ["Lai Star-Wait + Q80", "Có (ít)", "14,97%", "35,70%", "41,16%", "59,65%", "67,06% / 72,11%"],
+            ["Lai Star-Wait + TB lịch sử", "Có (ít)", "18,58%", "32,41%", "40,29%", "45,45%", "54,08% / 59,25%"],
+            ["CatBoost-Tweedie", "Không", "28,38%", "44,06%", "50,62%", "58,53%", "69,97% / 78,76%"],
+            ["CatBoost-Q80", "Không", "15,37%", "31,91%", "36,94%", "44,71%", "57,09% / 64,25%"],
+            ["CatBoost-Log", "Không", "20,84%", "25,80%", "33,00%", "40,52%", "56,46% / 61,79%"],
+            ["Trung bình lịch sử (không AI)", "Không", "22,33%", "25,50%", "38,58%", "49,65%", "53,94% / 61,04%"],
+            ["Trung vị lịch sử (không AI)", "Không", "10,94%", "14,52%", "20,72%", "25,62%", "36,24% / 44,02%"],
+            ["Resource-Wait (No-TE)", "Không", "23,99%", "35,95%", "46,18%", "48,69%", "59,00% / 64,01%"],
+            ["Constant-Wait", "Không", "3,29%", "3,29%", "5,79%", "10,95%", "13,24% / 14,97%"],
+        ],
+        caption="Bảng 4.2: Phần trăm tiết kiệm chi phí đám mây trên đường biên Pareto từ +1% đến +10% JCT tại Helios tập kiểm tra (64 nút). Nhóm trên là đường tham chiếu giả định; nhóm giữa dùng thu hồi; nhóm dưới không dùng thu hồi.",
+        font_pt=9.5,
+        col_widths_cm=[4.2, 1.6, 1.8, 1.8, 1.8, 1.8, 3.0],
+    )
+    _add_para(
+        doc,
+        "Bốn nhận định nổi bật được rút ra từ Bảng 4.2. Thứ nhất, các quy tắc đơn giản không nhìn thời lượng công việc đều bị giới hạn rất thấp: Constant-Wait chỉ giảm 3,29% ở +1%/+2% JCT và 10,95% ở +5% JCT, còn Resource-Wait (cấu hình chuẩn chỉ tính GPU) dừng ở 35,95% và 48,69%. Thứ hai, trong nhóm hoàn toàn không thu hồi công việc, CatBoost-Tweedie dẫn đầu toàn bộ dải ngân sách từ +1% đến +10% (28,38% tới 78,76%), vượt CatBoost-Log tới +18,26 điểm phần trăm tại +2% JCT (44,06% so với 25,80%) và +18,01 điểm phần trăm tại +5% JCT (58,53% so với 40,52%), thậm chí gần như ngang ngửa Star-Wait ngay tại +2% JCT (44,06% so với 44,12%). Thứ ba, cơ chế lai kết hợp Tweedie vượt Star-Wait gốc ở cả vùng ngân sách chặt +1%/+2% JCT (39,12% và 44,95% so với 27,77% và 44,12%) lẫn vùng mở rộng +8%/+10% (78,07% / 83,39%); tại +5% Pareto nội suy, phương pháp lai kém nhẹ 2,33 điểm phần trăm (63,93% so với 66,26%), còn khi xét đúng các điểm lưới thực đo nằm dưới trần +5%, hai chính sách tiết kiệm tương đương nhau (62,12% ở +4,714% JCT với 423 lần thu hồi so với 62,09% ở +3,938% JCT với 530 lần thu hồi, giảm 20,2%; điểm 579 lần thu hồi của Star-Wait nằm tại mức +5,096% vượt nhẹ trần). Thứ tư, giữa mức tốt nhất hiện tại (58,53%–66,26%) và kịch bản biết trước thật (82,06%) vẫn còn khoảng trống 16–23 điểm phần trăm thuộc về những công việc lớn ít xuất hiện tiền sử tương tự, mở đường trực tiếp cho thí nghiệm mô phỏng đo thử chọn lọc ở Mục 4.6.",
+    )
+    _add_para(
+        doc,
+        "Hình 4.3 biểu diễn trực quan toàn bộ các đường biên trên. Khi đọc đồ thị này, hãy đặt một đường thẳng đứng tại hoành độ mục tiêu (chẳng hạn x = +5% JCT): trên mỗi 100 đơn vị chi phí đám mây của No-Wait, Resource-Wait cắt ở 48,69% (tức còn tốn 51,31 đơn vị) còn CatBoost-Tweedie cắt ở 58,53% (còn tốn 41,47 đơn vị), tiết kiệm thêm 9,84 đơn vị chi phí ở cùng độ trễ trung bình.",
+    )
+    _add_figure(doc, "fig1_pareto_64nodes.png", "Hình 4.3: Đường biên đánh đổi Pareto giữa phần trăm tăng JCT trung bình (trục ngang) và phần trăm giảm chi phí đám mây (trục dọc) trên tập kiểm tra Helios (64 nút, 11.184 công việc chấm điểm).")
+    _add_para(
+        doc,
+        "Trên Hình 4.3, các đường cong tách thành ba tầng rõ rệt: tầng cao nhất là các mốc tham chiếu lý tưởng; tầng giữa gồm Star-Wait, cơ chế lai và CatBoost-Tweedie bám sát nhau từ +2% JCT trở đi; và tầng dưới cùng gồm CatBoost-Log, trung vị lịch sử và Constant-Wait. Tuy vậy, biên Pareto này chưa phản ánh trường hợp thay đổi tải cụm và chi phí thu hồi khác không; hai yếu tố này được kiểm tra tiếp ở Hình 4.4 và Hình 4.5.",
+    )
+    _add_para(
+        doc,
+        "Để kiểm tra khả năng giữ vững hiệu quả khi quy mô cụm thay đổi, toàn bộ siêu tham số đóng băng tại mức 64 nút được giữ nguyên và quét qua chín kích thước cụm (32, 40, 48, 56, 64, 72, 80, 96 và 112 nút) như trên Hình 4.4. Ba ô của hình lần lượt cho biết phần trăm tiết kiệm chi phí đám mây, độ tăng JCT thực đo và tỷ lệ sử dụng GPU của cụm nội bộ theo số nút cụm (tại 112 nút với s = 0,520, chi phí đám mây của No-Wait bằng 0 nên tỷ lệ tiết kiệm tương đối không xác định và được bỏ trống trên đồ thị).",
+    )
+    _add_figure(doc, "fig2_load_sweep.png", "Hình 4.4: Quét theo chín kích thước cụm từ 32 đến 112 nút trên Helios tập kiểm tra với tham số đóng băng từ 64 nút: (a) phần trăm tiết kiệm chi phí; (b) độ tăng JCT thực đo; (c) mức độ tận dụng GPU cụm nội bộ.")
+    _add_para(
+        doc,
+        "Hình 4.4 cho thấy sự phân chia ba vùng tải rất rõ ràng. Ở vùng quá tải 32–48 nút (tại 48 nút có s = 1,214), việc đẩy lên đám mây rồi thu hồi liên tục làm Star-Wait phải thu hồi tới 1.024 lần và tụt xuống dưới CatBoost-Tweedie (26,0% so với 30,9%); ở vùng tải vừa 64–80 nút (như tại 72 nút với s = 0,810), cơ chế lai với Tweedie tận dụng khe trống cụm nhà để đạt 71,8% so với 64,3%; còn tại 112 nút (s = 0,520), cụm nội bộ dư tải tới mức ngay cả No-Wait cũng không cần đẩy công việc lên đám mây. Hình 4.5 xét thêm tác động của phụ trội cố định từ 0 đến 15 phút cho mỗi lần thu hồi tại +2% JCT (ô (a)) và +5% JCT (ô (b)).",
+    )
+    _add_figure(doc, "fig4_preemption_sensitivity.png", "Hình 4.5: Độ nhạy khi cộng thêm phụ trội thời gian và chi phí cố định từ 0 đến 15 phút cho mỗi lần thu hồi tại ngưỡng +2% JCT (a) và +5% JCT (b) trên Helios (64 nút).", width_in=5.5)
+    _add_para(
+        doc,
+        "Trên Hình 4.5, đường biểu diễn của CatBoost-Tweedie hoàn toàn nằm ngang (44,06% ở +2% JCT) vì không thực hiện thu hồi, trong khi Star-Wait có xu hướng giảm chung từ 44,12% xuống 41,06% ở mốc 5 phút, nhích nhẹ lên 42,66% ở mốc 10 phút rồi rơi xuống 39,15% khi phụ trội đạt 15 phút, còn cơ chế lai giữ mức 44,95%, 43,37%, 44,63% và 41,94%. Ngay khi chi phí mỗi lần thu hồi đạt mức 5 phút trở lên tại ngưỡng chặt +2% JCT, phương pháp không thu hồi đã vượt lên trên Star-Wait tới +4,9 điểm phần trăm ở mốc 15 phút.",
+    )
+
+    _add_section(doc, "4.4. Kiểm chứng chéo trên cụm Microsoft Philly")
+    _add_para(
+        doc,
+        "Để kiểm tra xem các kết quả trên có phụ thuộc vào đặc thù riêng của cụm Helios hay không, toàn bộ quy trình được chạy độc lập trên bộ dữ liệu thứ hai là Microsoft Philly [2] gồm 83.140 công việc hoàn thành (36 nút, mức tải s = 0,9125; theo quy ước phát lại của bộ mô phỏng, cấu hình GPU được lấy theo lần chạy thành công cuối cùng và đặt số CPU bằng 0, trong khi kiểm tra ngẫu nhiên 100 công việc xác nhận 100% đặc trưng lịch sử không rò rỉ tương lai). Bảng 4.3 trình bày chi tiết mức tiết kiệm chi phí ở các ngưỡng JCT cùng tỷ lệ bảo toàn so với quy tắc Compute-Wait biết trước thời lượng thật.",
+    )
+    _add_uet_table(
+        doc,
+        ["Chính sách", "+1% JCT", "+2% JCT", "+5% JCT", "+10% JCT", "% so với thật (+2%/+5%)"],
+        [
+            ["Compute-Wait thật", "11,76%", "15,81%", "27,65%", "33,70%", "100,0% / 100,0%"],
+            ["Gaussian e=100% (App. A.6)", "13,84%", "17,93%", "24,38%", "31,82%", "113,4% / 88,2%"],
+            ["Gaussian e=50% (App. A.6)", "9,74%", "15,17%", "23,65%", "33,35%", "95,9% / 85,5%"],
+            ["CatBoost-Tweedie (p=1,7)", "8,65%", "12,76%", "20,17%", "25,38%", "80,7% / 72,9%"],
+            ["Trung vị lịch sử (không AI)", "9,01%", "12,49%", "19,26%", "25,96%", "79,0% / 69,6%"],
+            ["CatBoost-Log", "8,73%", "12,05%", "18,98%", "22,26%", "76,2% / 68,6%"],
+            ["Trung bình lịch sử (m=3)", "9,17%", "11,62%", "18,26%", "25,30%", "73,5% / 66,0%"],
+            ["CatBoost-Q80", "7,42%", "10,86%", "17,71%", "24,11%", "68,7% / 64,0%"],
+            ["Lai chọn lọc + TB lịch sử", "4,01%", "8,72%", "17,57%", "23,35%", "55,1% / 63,6%"],
+            ["CatBoost-Log lũy thừa (γ=2,0)", "7,62%", "11,50%", "17,52%", "24,31%", "72,7% / 63,4%"],
+            ["Lai chọn lọc + Tweedie", "3,60%", "7,68%", "17,45%", "24,75%", "48,6% / 63,1%"],
+            ["Star-Wait gốc (No-TE)", "3,70%", "6,16%", "14,86%", "19,43%", "39,0% / 53,7%"],
+            ["Resource-Wait (No-TE)", "5,09%", "6,82%", "11,81%", "18,20%", "43,2% / 42,7%"],
+        ],
+        caption="Bảng 4.3: Kết quả kiểm chứng chéo trên tập kiểm tra Microsoft Philly (36 nút, s = 0,9125). Cột cuối biểu thị tỷ lệ phần trăm hiệu quả giữ được so với quy tắc Compute-Wait dùng thời lượng thật tại hai ngưỡng +2% và +5% JCT.",
+        font_pt=9.5,
+    )
+    _add_para(
+        doc,
+        "Số liệu từ Bảng 4.3 xác nhận ba điểm quan trọng. Thứ nhất, CatBoost-Tweedie (p = 1,7) tiếp tục dẫn đầu mọi phương pháp dự báo thực tế ở +2% và +5% JCT (12,76% và 20,17%), bảo toàn được 80,7% và 72,9% mức của Compute-Wait thật (rất khớp với tỷ lệ 75,1% và 71,3% trên Helios) và vượt qua cả Star-Wait (+5,31 điểm phần trăm tại +5% JCT) lẫn Resource-Wait (+8,36 điểm phần trăm) ngay cả khi chưa tính phụ trội thu hồi. Thứ hai, việc nhiễu Gaussian e = 100% đạt tới 113,4% mức tham chiếu tuyến tính tại +2% JCT nhắc nhở rằng Compute-Wait thật chỉ là một quy tắc tỷ lệ tuyến tính chứ không phải giới hạn tối ưu toàn cục. Thứ ba, do trung vị thời lượng thật của Philly là 9,50 phút (gấp đôi mức 4,42 phút của Helios; trung bình nhóm 10% dài nhất đạt 2.081,6 phút) nên trung vị lịch sử đỡ bị co hơn (19,26%), còn CatBoost-Log vẫn co về 148,5 phút so với 733,7 phút của Tweedie; đồng thời tỷ lệ công việc nhiều GPU lớn trên Philly làm Star-Wait tốn chi phí đáng kể ngay trong 15 phút thăm dò ban đầu trên đám mây.",
+    )
+    _add_para(
+        doc,
+        "Hình 4.6 tóm tắt đường biên Pareto trên Microsoft Philly ở ô (a) và đối chiếu tỷ lệ bảo toàn hiệu quả tại +5% JCT giữa hai cụm ở ô (b).",
+    )
+    _add_figure(doc, "fig6_philly_cross_trace.png", "Hình 4.6: Kiểm chứng chéo trên Microsoft Philly (36 nút, s = 0,9125): (a) đường biên đánh đổi chi phí – JCT; (b) tỷ lệ giữ mức hiệu quả của Compute-Wait thật tại +5% JCT giữa cụm Helios và Philly.")
+    _add_para(
+        doc,
+        "Nhìn vào Hình 4.6(b), cột hiệu quả của CatBoost-Tweedie duy trì ổn định trên ngưỡng 71% qua cả hai cụm độc lập dù cấu trúc công việc hoàn toàn khác nhau, trong khi Star-Wait dao động mạnh từ 80,7% trên Helios (khi phụ trội bằng 0) rơi xuống chỉ còn 53,7% trên Philly.",
+    )
+
+    _add_section(doc, "4.5. Cơ chế lai chọn lọc và độ bền dưới thu hồi thực tế")
+
+    _add_para(
+        doc,
+        "Khi đưa tỷ lệ công việc không hỗ trợ tạm dừng tăng dần từ 0% lên 100% ở ngưỡng +2% JCT, Star-Wait rơi từ 44,12% (ở 0%) xuống 35,21% (ở 25%) và 23,71% (ở 50% ở đợt chạy cơ sở 1 hạt giống; đạt 15,28 ± 13,28% trên 3/5 hạt giống nội suy được ở đợt C4); tới mốc 75%, Star-Wait không còn điểm nội suy Pareto tại đúng +2% JCT (0/5 hạt giống; điểm lưới dưới trần trung bình còn 9,84%) và chỉ rơi về đúng 0,00% tại mốc 100% (lượt chạy đơn định). Ngược lại, cơ chế lai chọn lọc với Tweedie vẫn giữ ổn định mức tiết kiệm 43,4%–44,8% qua năm hạt giống ở vùng 25%–75% (đạt 46,40% ở 0%, 45,31 ± 1,78% qua 3 hạt giống đợt cơ sở và 43,42 ± 4,89% đủ 5/5 hạt giống đợt C4 tại mốc 50%, cùng 45,88% và 65,22% tại mốc 100%), còn thuần CatBoost-Tweedie bất biến hoàn toàn ở 44,06% và 58,53%.",
+    )
+    _add_para(
+        doc,
+        "Với kịch bản phụ trội thu hồi tăng tỷ lệ theo số GPU ở mức nặng (5 phút cộng 2 phút cho mỗi GPU), một công việc 8 GPU chạy tới phút thứ 15 trên đám mây rồi bị thu hồi sẽ phát sinh tổng cộng 15 + (5 + 2 × 8) = 36 phút tiền thuê đám mây trong khi mới xử lý được 15 phút công việc thật. Hình 4.7 tổng hợp trọn vẹn tác động của cổng lọc chi phí ở ô (a), vách đá sụp đổ theo tỷ lệ công việc không tạm dừng được ở ô (b) và sự suy giảm theo kích thước cụm dưới phụ trội tỷ lệ GPU ở ô (c).",
+    )
+    _add_figure(doc, "fig7_gap2_realistic_preemption.png", "Hình 4.7: Giải quyết Khoảng trống 2 trên Helios Venus: (a) cổng lọc chi phí tốp 10%; (b) độ bền qua tỷ lệ công việc không tạm dừng được 0%–100% (Star-Wait mất điểm nội suy biên Pareto +2% từ mốc 75%; điểm lưới thực đo dưới trần còn 9,84% ở 75% và về 0% ở 100%); (c) suy giảm hiệu quả khi phụ trội tăng theo số GPU qua 48, 64 và 80 nút.")
+    _add_para(
+        doc,
+        "Ba khung hình của Hình 4.7 minh họa rõ ba kết luận thực tế. Ở ô (c), tại cụm quá tải 48 nút với phụ trội nặng, Star-Wait tụt xuống 0,00% ở +2% JCT và 4,53% ở +5% JCT, trong khi CatBoost-Tweedie không dùng thu hồi vẫn giữ vững 13,44% và 20,83% (gấp 4,6 lần tại +5%); tại 64 nút, CatBoost-Tweedie giữ 42,58% và 57,04% so với 25,29% và 43,31% (+17,29 và +13,73 điểm phần trăm); và tại 80 nút ở +2% JCT, cơ chế lai chọn lọc đạt 91,62% so với 81,79%.",
+    )
+
+    _add_section(doc, "4.6. Kết quả bốn nghiên cứu mở rộng")
+    _add_subsection(doc, "4.6.1. Mô phỏng đo thử một epoch chọn lọc cho nhóm công việc nặng nhất (Mô-đun A)")
+    _add_para(
+        doc,
+        "Ý tưởng của Mô-đun A giống như cơ chế khám sàng lọc có chọn lọc tại phòng khám: chỉ những đơn hàng có dấu hiệu nằm trong nhóm tốn kém nhất theo dự báo ban đầu mới được mô phỏng đo thử một bước chạy ngắn ngoài hàng đợi (tín hiệu nhiễu phát hành từ t_j + N(0, (e · t_j)^2) dưới giả định nền tảng đọc được tiến độ chạy thử) trước khi xếp lịch, đồng thời khấu trừ thẳng 100% chi phí phép đo vào mức tiết kiệm ròng cuối cùng. Bảng 4.4 tổng hợp kết quả trên hai cụm Helios (64 nút) và Philly (36 nút).",
+    )
+    _add_uet_table(
+        doc,
+        ["Cấu hình cổng đo thử", "Tỷ lệ đo", "Phí đo", "Ròng +2%", "Đóng băng +2%", "Ròng +5%", "Đóng băng +5%"],
+        [
+            ["Helios Venus (64 nút, tải s = 0,911):", "", "", "", "", "", ""],
+            ["Không đo thử", "0,00%", "0,00%", "44,06%", "27,79% (+0,97%)", "58,53%", "43,62% (+1,87%)"],
+            ["Cổng VIP 10% (1m, e=13%)", "9,75%", "1,38%", "58,24%", "43,45% (+0,59%)", "75,03%", "52,91% (+1,10%)"],
+            ["Cổng VIP 10% (2m, e=13%)", "9,75%", "2,13%", "58,30%", "41,93% (+0,60%)", "74,41%", "49,04% (+1,09%)"],
+            ["Đo 100% gốc (2m, e=13%)", "100,00%", "4,48%", "57,33%", "44,78% (+0,66%)", "78,63%", "52,98% (+1,39%)"],
+            ["Cổng VIP 10% (5m, e=13%)", "9,75%", "3,63%", "53,29%", "40,61% (+0,61%)", "72,10%", "48,15% (+1,26%)"],
+            ["Cổng VIP 20% (5m, e=13%)", "16,98%", "4,95%", "55,84%", "44,13% (+0,63%)", "71,93%", "51,07% (+1,31%)"],
+            ["Đo 100% gốc (5m, e=13%)", "100,00%", "8,29%", "54,03%", "43,38% (+0,62%)", "77,40%", "48,44% (+1,37%)"],
+            ["Microsoft Philly (36 nút, tải s = 0,9125):", "", "", "", "", "", ""],
+            ["Không đo thử", "0,00%", "0,00%", "13,62%", "15,26% (+2,35%)", "20,03%", "20,94% (+5,27%)"],
+            ["Cổng VIP 10% (1m / 2m)", "14,96%", "0,18–0,36%", "17,24% / 16,15%", "15,16% (+1,45%) /\n13,44% (+1,44%)", "26,06% / 26,92%", "25,27% (+4,35%) /\n26,10% (+4,28%)"],
+            ["Đo 100% gốc (1m / 2m)", "100,00%", "0,42–0,75%", "15,62% / 16,07%", "13,04% (+1,48%) /\n14,37% (+1,46%)", "26,16% / 25,52%", "25,34% (+4,48%) /\n25,07% (+4,55%)"],
+        ],
+        caption="Bảng 4.4: Mô-đun A: Tiết kiệm chi phí đám mây ròng (đã trừ 100% chi phí đo thử, đánh giá dưới giả định có tín hiệu đo) giữa không đo thử, đo thử chọn lọc qua cổng VIP theo ngưỡng tập kiểm định và đo toàn bộ 100% công việc trên Helios (64 nút) và Philly (36 nút).",
+        font_pt=8.8,
+        col_widths_cm=[3.4, 1.5, 1.6, 2.0, 2.75, 2.0, 2.75],
+    )
+    _add_para(
+        doc,
+        "Số liệu ở Bảng 4.4 phân tách rõ ba thước đo: trên Helios với cổng VIP 10% (1 phút, e = 13%), bằng việc đo thử 9,75% công việc (phí đo 1,38%), tiết kiệm ròng theo biên Pareto nội suy nhảy vọt từ 44,06% lên 58,24% tại +2% JCT và từ 58,53% lên 75,03% tại +5% JCT (ổn định 74,36%–75,03% qua ba hạt giống; giữ 75,44% khi e = 25%); theo điểm lưới thực đo dưới trần đạt 52,91% (tại +1,10% JCT) và 74,12% (tại +4,67% JCT); còn khi đóng băng tham số từ kiểm định đạt 43,45% (ở +0,59% JCT) và 52,91% (ở +1,10% JCT). Đáng chú ý, tại ngưỡng Pareto +2% JCT, khi chi phí đo tăng lên 2 phút hoặc 5 phút, phương án đo 100% đốt oan 4,48%–8,29% chi phí cho 90% công việc nhỏ, khiến cổng lọc VIP tốp 10% (58,30% ở 2 phút) và tốp 20% (55,84% ở 5 phút) vượt qua đo 100% (57,33% và 54,03%); trái lại, tại ngưỡng Pareto +5% JCT, đo 100% đạt cao hơn ở 2 phút và 5 phút (78,63% và 77,40% so với 74,41% và 71,93%), còn ở bước đo 1 phút thì VIP tốp 20% (78,06% tại +5% và 61,24% tại +2%) đạt ngang hoặc nhỉnh hơn nhẹ đo 100% (77,97%). Đường chuẩn 0m (không phí đo, 77,58% tại VIP 20%) nằm thấp hơn đường 1 phút một chút (0,48 điểm phần trăm) chỉ do sai số lấy mẫu ngẫu nhiên khi nội suy biên. Trên Philly, cổng lọc VIP tốp 10% đạt 26,92% so với 25,52% ở mức đo 2 phút (+5% Pareto). Hình 4.8 biểu diễn sự biến thiên tiết kiệm ròng theo các phân vị danh nghĩa của cổng lọc VIP.",
+    )
+    _add_figure(doc, "fig8_micro_profiling.png", "Hình 4.8: Mô-đun A: Tiết kiệm chi phí ròng (đã trừ 100% chi phí đo thử) theo phân vị danh nghĩa của cổng lọc VIP (0%, 5%, 10%, 20%, tương ứng tỷ lệ đo thật 9,75% trên Helios và 14,96% trên Philly ở mốc 10%) tới đo 100% trên Helios (a) và Philly (b). Trên Helios (a), đường 0m (không phí đo) đạt 77,58% tại VIP 20% (lệch nhẹ 0,48 điểm % dưới đường 1m 78,06% do nhiễu lấy mẫu ngẫu nhiên).", width_in=5.6)
+    _add_para(
+        doc,
+        "Trên Hình 4.8, cả hai cụm đều thể hiện rõ quy luật bão hòa nhanh: độ dốc tăng mạnh nhất nằm ngay trong đoạn từ 0% tới phân vị danh nghĩa 10% của cổng VIP, sau đó đường cong đi ngang hoặc quay đầu giảm xuống khi tiến tới đo toàn bộ 100% ở ngưỡng +2% với mức phí đo 2 phút và 5 phút. Tuy nhiên, kết quả này mô phỏng tín hiệu đo nhân tạo dưới giả định hệ thống đọc được bước chạy thử đại diện cho tốc độ toàn phần.",
+    )
+
+    _add_subsection(doc, "4.6.2. Bộ điều khiển trực tuyến PI bám ngân sách JCT (Mô-đun B)")
+    _add_para(
+        doc,
+        "Nguyên lý của bộ điều khiển tỷ lệ – tích phân (PI) tương tự người trông bể nước chỉnh van dựa trên thời gian chảy đầy của nhóm 150 xô nước vừa hứng xong. Khi đóng băng tham số tĩnh từ 64 nút đưa sang cụm nhẹ tải 80 nút (s = 0,729), phương án tĩnh chỉ dùng hết 0,52% trong ngân sách +5% JCT nên bỏ lỡ tiềm năng tiết kiệm. Bộ điều khiển trực tuyến (k_p = 2,0, k_i = 0,25, cửa sổ 150 công việc) hiệu chỉnh trên tập kiểm định {48; 64; 80} nút tự động mở rộng hệ số α_t bám sát ngưỡng +4,90% JCT, nâng tiết kiệm ở 80 nút lên 84,51% (+13,79 điểm phần trăm so với 70,72%, bản lai đạt 89,19%) và triệt tiêu 100% hóa đơn tại 96 nút (Bảng 4.5).",
+    )
+    _add_uet_table(
+        doc,
+        ["Kịch bản tải Helios", "Tĩnh (Tw.)", "PI Tweedie", "PI Lai", "Nhận xét bám trần (+5%)"],
+        [
+            ["64 nút (s=0,911, vừa)", "43,62% (+1,87)", "31,90% (+2,49)", "48,85% (+4,57)", "Bản lai bám sát trần"],
+            ["80 nút (s=0,729, nhẹ)", "70,72% (+0,52)", "84,51% (+4,90)", "89,19% (+2,30)", "Tăng thêm +13,79 điểm %"],
+            ["96 nút (s=0,607, dư)", "91,01% (+0,09)", "100,0% (+0,19)", "99,69% (+0,12)", "Triệt tiêu 100% hóa đơn"],
+            ["48 nút (s=1,214, căng)", "25,19% (+5,96)", "20,31% (+5,93)", "23,88% (+8,32)", "PI Tw. +0,93 đ%; Lai +3,32 đ%"],
+            ["Tải thay đổi theo giờ (64n)", "28,00% (+3,62)", "20,59% (+2,12)", "26,60% (+9,67)", "Tĩnh tốt hơn PI tại 64n"],
+            ["32–40 nút (quá tải nặng)", "11,2–14,4%", "1,2–11,7% (+18,7/+14,4)", "8,2–8,0% (+17,0/+11,4)", "JCT tăng +11,4–18,7% (vượt trần)"],
+        ],
+        caption="Bảng 4.5: Mô-đun B: Đối chiếu bộ điều khiển trực tuyến PI (mục tiêu +5% JCT) với phương án đóng băng tham số tĩnh từ cụm 64 nút trên Helios Venus. Kịch bản tải thay đổi theo thời gian kiểm tra khả năng điều chỉnh của bộ điều khiển trên cùng luồng dự báo cố định.",
+        font_pt=9.0,
+        col_widths_cm=[3.8, 2.7, 3.1, 3.1, 3.3],
+    )
+    _add_para(
+        doc,
+        "Tuy nhiên, Bảng 4.5 và Hình 4.9 cũng ghi nhận hai giới hạn rõ rệt. Thứ nhất, ở vùng quá tải nặng 32–40 nút (s = 1,46–1,82) hoặc chuỗi tắc kéo dài trên Philly (nơi bản lai vượt trần từ +4,02 đến +43,31 điểm phần trăm), bộ điều khiển phản hồi muộn dẫn đến vượt ngưỡng JCT (với mục tiêu +5%, độ tăng JCT thực đo của PI Tweedie vọt lên +18,71%/+14,41%, tức vượt trần +13,71/+9,41 điểm phần trăm; còn PI Lai lên +16,98%/+11,45%, tức vượt trần +11,98/+6,45 điểm phần trăm). Nguyên nhân do bộ điều khiển chỉ quan sát cửa sổ 150 công việc đã hoàn tất, trong khi hàng trăm công việc đang xếp hàng vẫn giữ nguyên hạn chờ cũ. Thứ hai, ngay cả ở kịch bản tải thay đổi theo giờ tại 64 nút, phương án tĩnh (28,00% tại +3,62% JCT) vẫn đạt hiệu quả tốt hơn PI Tweedie (20,59% ở +2,12% JCT) và giữ đúng trần hơn PI Lai (26,60% nhưng JCT vọt lên +9,67%). Do đó, nên ưu tiên PI cho vùng tải nhẹ (80–96 nút) và bổ sung cảm biến độ dài hàng đợi tức thời trước khi bật ở cụm quá tải hoặc biến động nhanh.",
+    )
+    _add_figure(doc, "fig9_adaptive_controller.png", "Hình 4.9: Mô-đun B: Khả năng bám ngân sách +5% JCT qua các kích thước cụm (a), phần trăm tiết kiệm tại cụm 64–96 nút (b) và quỹ đạo tự điều chỉnh hệ số chờ α_t theo thời gian trên thang logarit (c).")
+    _add_para(
+        doc,
+        "Hình 4.9 minh họa trực quan hai chế độ hoạt động trên: panel (a) vạch rõ ranh giới vùng tải vừa đến nhẹ (bám sát mục tiêu +5% ở 64, 80, 96 nút, chỉ nhích nhẹ +5,30% ở PI Tweedie và +5,79% ở PI Lai tại 72 nút) so với vùng quá tải 32–48 nút vọt hẳn lên trên đường đứt mục tiêu; panel (c) cho thấy tham số α_t tự hạ xuống 10^-4 khi cụm tắc nghẽn và mở rộng lên dải 10^0–10^1 khi cụm thưa tải.",
+    )
+
+    _add_subsection(doc, "4.6.3. Năm phép kiểm toán chặt chẽ và dữ liệu thô gồm đơn lỗi, hủy (Mô-đun C)")
+    _add_para(doc, "Năm phép kiểm toán C1–C5 kiểm tra những điểm có thể gây thiên lệch trong đánh giá:")
+    _add_bullet(doc, "C1 (Bổ sung trọng số CPU vào Resource-Wait trên động cơ gốc): ", "Nâng Resource-Wait từ 35,95% lên 40,06% ở +2% JCT và 48,69% lên 49,10% ở +5%, nhưng vẫn kém CatBoost-Tweedie (58,53%) tới +9,43 điểm phần trăm theo biên Pareto (+7,83 theo điểm lưới thực đo).", numbered=True)
+    _add_bullet(doc, "C2 (Lọc chặt công việc kiểm định hoàn tất trước mốc kiểm tra): ", "Loại bỏ 59/13.182 công việc Helios và 234/16.628 công việc Philly kết thúc từ mốc kiểm tra trở đi làm dịch nhẹ ngưỡng chi phí tốp 10% (τ_90 từ 57,345 → 56,816 trên Helios; 7,885 → 7,771 trên Philly) và trên phép đo kiểm tra Helios chỉ làm thay đổi kết quả dưới 0,02 điểm phần trăm (46,40% → 46,38% ở +2% và 62,01% → 62,02% ở +5%).", numbered=True)
+    _add_bullet(doc, "C3 (Hạch toán đầy đủ đoạn 15 phút đầu khi tràn lại lần hai): ", "Làm giảm nhẹ biên Pareto từ 0,220 đến 1,085 điểm phần trăm (Star-Wait từ 44,12% xuống 43,62%, cơ chế lai Tweedie từ 47,22% xuống 46,40%), không đổi thứ hạng ưu thế ở các mức phụ trội thực tế.", numbered=True)
+    _add_bullet(doc, "C4 (Lặp năm hạt giống cho công việc không tạm dừng được và phụ trội trên Philly): ", "Qua năm hạt giống ở +2% JCT trên Helios, Star-Wait tụt xuống trung bình 15,28 ± 13,28% ở mốc 50% (3/5 hạt giống có Pareto hợp lệ; tại 75%, 0/5 hạt giống nội suy được trên Pareto dù điểm lưới dưới trần đạt trung bình 9,84%; về 0% ở mốc 100%), trong khi cơ chế lai Tweedie duy trì 43,4%–44,8% đủ 5/5 hạt giống trong dải 25%–75% (43,42 ± 4,89% tại 50%; đạt 46,40% ở 0% và 45,88% ở 100%). Trên Philly với phụ trội nặng 5 phút + 2 phút/GPU, Star-Wait rơi còn 0,00% / 8,05% so với 13,62% / 20,03% của CatBoost-Tweedie.", numbered=True)
+    _add_bullet(doc, "C5 (Đánh giá trên tập dữ liệu thô gồm cả đơn lỗi hoặc bị hủy): ", "Bảng 4.6 và Hình 4.10 trình bày kết quả trên 125.303 công việc thô của Helios (44,11% tập kiểm tra không hoàn tất chuẩn) và 111.639 công việc thô của Philly (32,47% lỗi hoặc bị hủy).", numbered=True)
+    _add_uet_table(
+        doc,
+        ["Chính sách (Dữ liệu thô C5)", "Pareto +2%", "Đóng băng +2% (JCT)", "Pareto +5%", "Đóng băng +5% (JCT)"],
+        [
+            ["Helios Thô (125.303 việc, 111 nút, 44,11% không hoàn thành, s = 1,078):", "", "", "", ""],
+            ["Compute-Wait thật", "60,96%", "58,50% (+1,56%)", "71,15%", "72,17% (+5,69%)"],
+            ["Star-Wait gốc (0m phụ trội)", "33,14%", "21,96% (+0,61%)", "47,44%", "42,94% (+3,22%)"],
+            ["Lai chọn lọc + Tweedie", "29,82%", "28,01% (+1,43%)", "39,27%", "48,30% (+7,86%*)"],
+            ["CatBoost-Tweedie (0 thu hồi)", "16,96%", "17,46% (+2,16%)", "22,97%", "25,83% (+6,47%)"],
+            ["Resource-Wait (No-TE)", "18,34%", "19,59% (+2,81%)", "22,81%", "36,67% (+14,42%)"],
+            ["Microsoft Philly Thô (111.639 việc, 88 nút, 32,47% lỗi/hủy, s = 0,818):", "", "", "", ""],
+            ["Compute-Wait thật", "25,69%", "23,57% (+1,25%)", "32,90%", "31,25% (+3,97%)"],
+            ["CatBoost-Tweedie (0 thu hồi)", "14,14%", "11,02% (+1,09%)", "20,07%", "19,51% (+3,56%)"],
+            ["Star-Wait gốc (0m phụ trội)", "10,88%", "9,81% (+1,65%)", "17,93%", "16,94% (+4,01%)"],
+            ["Lai chọn lọc + TB lịch sử", "11,26%", "12,13% (+2,15%*)", "16,43%", "12,13% (+2,15%)"],
+            ["Resource-Wait (No-TE)", "9,96%", "3,04% (+0,10%)", "14,85%", "3,04% (+0,10%)"],
+        ],
+        caption="Bảng 4.6: Mô-đun C5: Kết quả đối chiếu trên hai tập dữ liệu thô giữ nguyên các công việc lỗi, hủy và bị ngắt trên Helios (111 nút) và Philly (88 nút), phân tách biên Pareto nội suy với phương án đóng băng từ tập kiểm định.",
+        font_pt=9.2,
+        col_widths_cm=[4.8, 2.1, 3.5, 2.1, 3.5],
+    )
+    _add_para(
+        doc,
+        "Bảng 4.6 và Hình 4.10 cho thấy bức tranh phân hóa rất rõ theo đặc trưng lỗi của hai cụm. Trên Helios Thô (nơi gần 44% công việc kiểm tra dừng bất thường và thường kết thúc sớm), Star-Wait ở mức phụ trội 0 phút lọc nhanh nhóm lỗi ngắn trên đám mây để dẫn đầu biên Pareto (33,14% và 47,44%), còn cơ chế lai với Tweedie lại đạt kết quả cao nhất ở triển khai đóng băng +2% (28,01% với +1,43% JCT). Trái lại, trên Philly Thô (32,47% đơn lỗi hoặc bị hủy), CatBoost-Tweedie dẫn đầu toàn diện cả trên Pareto (14,14% và 20,07%) lẫn mọi phương án tuân thủ trần ở chế độ đóng băng tham số (11,02% ở +1,09% JCT và 19,51% ở +3,56% JCT).",
+    )
+    _add_figure(doc, "fig10_rigor_and_raw_trace.png", "Hình 4.10: Mô-đun C: Độ ổn định qua năm hạt giống ngẫu nhiên theo tỷ lệ công việc không tạm dừng được (a), ảnh hưởng phụ trội tỷ lệ GPU trên Philly 36 nút (b) và kết quả trên hai tập dữ liệu thô gồm đơn lỗi và hủy (c).")
+
+    _add_subsection(doc, "4.6.4. Gói máy ảo rời rạc và thời gian khởi động đám mây (Mô-đun D)")
+    _add_para(
+        doc,
+        "Ngoài đời thực, các nhà cung cấp đám mây thường chỉ bán máy ảo theo bậc chẵn (1, 2, 4 hoặc 8 GPU) kèm vài phút khởi động có tính phí mỗi lần mở máy, giống như thuê xe chẵn chỗ và mất thời gian chuẩn bị mỗi lượt nhận xe. Khi cộng thêm hai yếu tố này trên Helios (64 nút), hóa đơn gốc của No-Wait chỉ tăng nhẹ 0,003%–1,54%, nhưng tác động lên chính sách thu hồi lại rất mạnh như trình bày ở Bảng 4.7 và Hình 4.11.",
+    )
+    _add_uet_table(
+        doc,
+        ["Chế độ hạ tầng đám mây", "Chính sách", "Pareto +2%", "Pareto +5%", "Đóng băng (+2%/+5%)"],
+        [
+            ["Liên tục, khởi động 0 phút", "CatBoost-Tweedie", "44,06%", "58,53%", "27,79% / 43,62%"],
+            ["Liên tục, khởi động 0 phút", "Star-Wait (0 phút phụ trội)", "43,62%", "66,03%", "21,94% / 41,87%"],
+            ["Gói VM + khởi động 5 phút", "CatBoost-Tweedie", "43,81%", "57,73%", "27,94% / 43,54%"],
+            ["Gói VM + khởi động 5 phút", "Star-Wait (0 phút phụ trội)", "39,19%", "63,97%", "22,51% / 37,60%"],
+            ["VM + 2p khởi động + 2p+1p/GPU", "CatBoost-Tweedie", "43,96%", "58,12%*", "27,85% (+0,97) / 43,59% (+1,89)"],
+            ["VM + 2p khởi động + 2p+1p/GPU", "Lai chọn lọc Tweedie", "37,72%", "55,28%", "10,92% / 10,92%"],
+            ["VM + 2p khởi động + 2p+1p/GPU", "Star-Wait", "34,17%", "55,67%*", "23,63% / 31,94%"],
+        ],
+        caption="Bảng 4.7: Mô-đun D: Tác động của bậc máy ảo rời rạc (1/2/4/8 GPU), thời gian khởi động (2–5 phút) và phụ trội thu hồi trên Helios (64 nút). Dấu hoa thị chỉ sự đảo thứ tự giữa hai thước đo tại +5%: trên biên Pareto nội suy CatBoost-Tweedie đạt 58,12% so với 55,67% của Star-Wait, nhưng trên điểm lưới thực đo dưới trần Star-Wait nhỉnh hơn 0,14 điểm phần trăm (55,67% ở +4,34% so với 55,53% ở +3,54%).",
+        font_pt=9.2,
+        col_widths_cm=[4.2, 3.2, 2.0, 2.0, 4.6],
+    )
+    _add_figure(doc, "fig11_cloud_vm_realism.png", "Hình 4.11: Mô-đun D: Đối chiếu tác động khi lần lượt thêm bậc máy ảo rời rạc (1/2/4/8 GPU), thời gian khởi động 2–5 phút và phụ trội thu hồi trên Helios (64 nút) tại ngân sách +2% JCT (a) và +5% JCT (b).")
+    _add_para(
+        doc,
+        "Bảng 4.7 bóc tách cơ chế “thuế kép” đánh vào các thuật toán thu hồi công việc: chỉ riêng độ trễ khởi động 5 phút trên gói VM rời rạc đã làm Star-Wait giảm 4,43 điểm phần trăm tại +2% JCT (43,62% còn 39,19%) vì mỗi công việc tràn lại lần hai phải trả phí khởi động hai lần. Khi kết hợp đồng thời bậc máy ảo rời rạc, khởi động 2 phút (2p) và phụ trội 2 phút + 1 phút/GPU (2p+1p/GPU), Star-Wait rơi tổng cộng 9,45 điểm phần trăm xuống 34,17%, còn CatBoost-Tweedie vẫn đứng vững ở 43,96% (+9,79 điểm phần trăm ở +2% JCT) và luôn nằm gọn dưới trần ở chế độ đóng băng tham số (27,85% ở +0,97% JCT và 43,59% ở +1,89% JCT). Hình 4.11 trực quan hóa độ dốc suy giảm này ở hai ngưỡng ngân sách +2% và +5% JCT.",
+    )
+
+    _add_section(doc, "4.7. Thảo luận và giới hạn diễn giải")
+    _add_subsection(doc, "4.7.1. Tổng hợp kết quả và phạm vi chứng minh")
+    _add_para(
+        doc,
+        "Bảng 4.8 đối chiếu toàn bộ các chính sách gốc và giải pháp cải tiến trên cùng những kịch bản tiêu biểu từ +2% đến +5% JCT (mặc định theo biên Pareto nội suy; riêng hai cột cuối của dòng mô phỏng đo thử VIP 10% giữ nguyên từ cấu hình 0 thu hồi vì chưa chạy quét tổ hợp riêng), còn Bảng 4.9 tóm tắt thẳng thắn từng nhóm phép kiểm tra kèm ranh giới kết luận mà dữ liệu hiện tại cho phép và chưa cho phép rút ra.",
+    )
+    _add_uet_table(
+        doc,
+        ["Phương pháp", "Dự báo", "Thu hồi", "Helios (+2/+5)", "Philly (+2/+5)", "Phụ trội nặng", "50% không dừng"],
+        [
+            ["No-Wait gốc [4]", "Không", "Không", "0,0% / 0,0%", "0,0% / 0,0%", "0,0% / 0,0%", "0,0%"],
+            ["Constant-Wait gốc", "Không", "Không", "3,3% / 10,9%", "—", "—", "—"],
+            ["Resource-Wait (GPU)", "Không", "Không", "36,0% / 48,7%", "6,8% / 11,8%", "36,0% / 48,7%", "36,0%"],
+            ["Compute-Wait thật", "Biết thật", "Không", "58,6% / 82,1%", "15,8% / 27,7%", "58,6% / 82,1%", "58,6%"],
+            ["Gaussian 50% (A.6)", "Giả lập", "Không", "51,8% / 73,6%", "15,2% / 23,6%", "51,8% / 73,6%", "51,8%"],
+            ["Star-Wait gốc (No-TE)", "Không", "Bắt buộc", "44,1% / 66,3%", "6,2% / 14,9%", "25,3% / 43,3%", "23,7% (C4 15,3%; mất biên 75%)"],
+            ["Trung bình lịch sử", "Nộp đơn", "Không", "25,5% / 49,7%", "11,6% / 18,3%", "25,5% / 49,7%", "25,5%"],
+            ["CatBoost-Tweedie", "Nộp đơn", "Không", "44,1% / 58,5%", "12,8% / 20,2%", "42,6% / 57,0%", "44,1%"],
+            ["Tweedie lũy thừa (γ=1,6)", "Nộp đơn", "Không", "42,3% / 62,2%", "—", "—", "—"],
+            ["Lai chọn lọc + TB LS", "Nộp đơn", "Tùy chọn", "44,3% / 56,8%", "8,7% / 17,6%", "28,2% / 55,2%", "37,4 ± 7,3%"],
+            ["Lai chọn lọc + Tweedie", "Nộp đơn", "Tùy chọn", "47,2% / 62,4%", "7,7% / 17,5%", "29,2% / 45,7%", "45,3 ± 1,8% (C4 43,4 ± 4,9%)"],
+            ["Mô phỏng VIP 10% (1m)", "Tín hiệu đo", "Không", "58,2% / 75,0%", "17,2% / 26,1%", "58,2% / 75,0%*", "58,2% / 75,0%*"],
+        ],
+        caption="Bảng 4.8: Đối chiếu đa tiêu chí (biên Pareto nội suy) giữa các chính sách của bài báo Starburst gốc và các phương án cải tiến đề xuất trên Helios (64 nút) và Philly (36 nút). Ở cột 50% không dừng, các số chính của lai thuộc đợt cơ sở (1–3 hạt giống); đợt kiểm toán C4 (5 hạt giống) cho 15,3 ± 13,3% ở Star-Wait (3/5 hạt giống hợp lệ) và 43,4 ± 4,9% ở bản lai Tweedie (5/5 hạt giống). Dấu * đánh dấu giá trị ngoại suy từ kịch bản 0 thu hồi; mức đóng băng kiểm định của VIP 10% (1m) trên Helios là 43,5% / 52,9%.",
+        font_pt=8.5,
+        col_widths_cm=[3.2, 1.7, 1.6, 2.3, 2.3, 2.2, 2.7],
+    )
+    _add_para(
+        doc,
+        "Cả Bảng 4.8 lẫn Bảng 4.9 đều cho thấy không có một thuật toán duy nhất thống trị tuyệt đối mọi bối cảnh: mỗi phương pháp phát huy thế mạnh rõ rệt trong những điều kiện hạ tầng tương ứng và cần tránh các vùng ngoài phạm vi kiểm chứng.",
+    )
+    _add_uet_table(
+        doc,
+        ["Phép kiểm tra", "Kết quả chính", "Hỗ trợ kết luận", "Chưa hỗ trợ"],
+        [
+            ["Tái lập Hình 7–16", "10/14 chuỗi lệch <= 9,10 × 10^-9; 4 chuỗi biên lệch 2,98 × 10^-3 – 8,63 × 10^-2", "Đầu ra mô phỏng khớp sát xu hướng và phần lớn đường cong PDF gốc", "Khẳng định trùng từng điểm ở các điểm biên không dùng dự báo"],
+            ["Phân tích co đuôi (Khoảng trống 1)", "CatBoost-Log tụt còn 40,52%; các phép co giữ ρ_rt = 1,000 vẫn tụt xuống 64,37–73,78%", "Thứ hạng thời lượng hoàn hảo là chưa đủ; co biên độ đuôi gây sụt hiệu quả", "Chuyển trực tiếp số mũ γ sang cụm mới mà không chọn lại"],
+            ["Kiểm chứng chéo Philly", "CatBoost-Tweedie đạt 12,76% / 20,17%, giữ 80,7% / 72,9% mức biết trước thật", "Quy trình bảo toàn đuôi khái quát hóa tốt khi huấn luyện lại tại cụm mới", "Chuyển nguyên mô hình không cần dữ liệu huấn luyện địa phương"],
+            ["Cổng lọc lai", "Đưa bản lai Tweedie lên 47,23% (+2%); giữ 43,4 ± 4,9% (5 seed C4) tại 50% không dừng", "Cổng lọc tốp 10% chống mất ổn định trước việc không tạm dừng được", "Giữ nguyên ưu thế nếu chọn sai phân vị cổng trên dữ liệu mới"],
+            ["Mô phỏng đo thử VIP 10% (Mô-đun A)", "Đo 9,75% việc giúp đạt 58,24% / 75,03% Pareto (43,45% / 52,91% đóng băng); ở +2% (2m–5m) vượt đo 100%", "Sàng lọc tốp 10% giảm lãng phí cho 90% đơn nhỏ nếu có tín hiệu đo", "Vượt đo 100% ở +5% Pareto hay hiệu quả bộ đo epoch ngoài mô phỏng"],
+            ["Điều khiển PI (Mô-đun B)", "Tăng +13,79 điểm % ở 80 nút; ở 32–40 nút JCT tăng +11,4–18,7% (vượt trần +6,4–13,7 đ%)", "Bù tốt khoảng trống ngân sách ở cụm tải nhẹ (80–96 nút)", "Vận hành an toàn ở cụm quá tải (s > 1,2) hay tải biến đổi ở 64n (tĩnh tốt hơn)"],
+            ["Dữ liệu thô & gói VM (C5, D)", "Dẫn đầu trên Philly thô (11,02% / 19,51%); hơn +9,79 điểm % ở +2% VM đầy đủ (đảo +5% trên lưới)", "Thu hồi chịu tác động đồng thời từ khởi động VM, bậc VM và phụ trội GPU", "Mô hình hóa biến động giá spot hoặc nhiễu mạng thực tế"],
+        ],
+        caption="Bảng 4.9: Tổng hợp toàn bộ các phép kiểm tra từ Chương 2 đến Chương 4. Cột cuối nêu rõ những kết luận mà kết quả hiện tại chưa đủ cơ sở để khẳng định.",
+        font_pt=8.8,
+        col_widths_cm=[2.8, 4.5, 4.4, 4.3],
+    )
+
+    _add_subsection(doc, "4.7.2. Hướng dẫn lựa chọn thuật toán theo điều kiện vận hành")
+    _add_para(
+        doc,
+        "Từ bảng tổng hợp định lượng, có thể rút ra sổ tay lựa chọn nhanh cho năm tình huống hạ tầng thực tế: (1) nếu nền tảng đọc được tiến độ chạy thử 1–2 phút đầu, kết quả mô phỏng cho thấy bật đo thử chọn lọc tốp 10% trên nền CatBoost-Tweedie đạt tiết kiệm ròng cao ở ngưỡng VIP 10% (58,24%–75,03% trên Helios theo Pareto và 43,45%–52,91% đóng băng; 16,15%–17,24% ở +2% và 26,06%–26,92% ở +5% trên Philly) với 0 lần thu hồi (mở rộng lên VIP 20% ở 1 phút đạt tới 78,06% tại +5% trên Helios nếu chấp nhận đo nhiều hơn); (2) nếu cụm vận hành ổn định ở vùng tải nhẹ (80–96 nút, s <= 0,73), nên ghép thêm bộ điều khiển PI trực tuyến để tận dụng ngân sách còn dư (cần tránh bật khi cụm quá tải nặng hoặc tải biến động nhanh tại 64 nút nếu chưa có cảm biến hàng đợi); (3) nếu thu hồi gần như miễn phí và ngân sách chờ rộng (+5%), dùng Star-Wait gốc hoặc bản lai không AI để giảm bớt số lần thu hồi; (4) nếu ngân sách chờ chặt (+2%) hoặc tải hỗn hợp chứa các công việc không lưu được trạng thái, dùng cơ chế lai chọn lọc với Tweedie; và (5) nếu công việc không tạm dừng được, máy ảo mất thời gian khởi động đắt hoặc phân bố giống Microsoft Philly, dùng thuần CatBoost-Tweedie (cùng hiệu chỉnh lũy thừa sau khi chọn tham số trên tập kiểm định) để giữ hiệu quả ổn định với 0 lần thu hồi.",
+    )
+
+    _add_subsection(doc, "4.7.3. Kiểm toán độc lập hai vòng, giới hạn và hướng kiểm chứng tiếp theo")
+    _add_para(
+        doc,
+        "Toàn bộ kết quả định lượng trình bày trong các bảng chính và chín lượt quét mở rộng đã trải qua quy trình kiểm toán tái tính độc lập hai vòng và bộ 16 kiểm thử đơn vị tự động. Ở vòng kiểm toán thứ nhất, kiểm tra tái tính khớp tuyệt đối 348/348 ô số liệu trên năm bảng chính của hai khoảng trống nghiên cứu và xác nhận lõi bộ mô phỏng gốc skyburst được giữ nguyên trạng 100%. Ở vòng kiểm toán thứ hai, kiểm tra rà soát 4.273 dòng dữ liệu từ chín lượt quét mở rộng (0 khóa trùng lặp), tái tính khớp 1.428/1.428 giá trị tổng hợp ở ngưỡng sai số 10^-9, phát hiện và vá triệt để lỗi cộng đúp thời lượng đo thử cho các công việc hoàn tất ngay trong bước đo ở phiên bản đầu của Mô-đun A, chạy lại toàn bộ 1.092 cấu hình của Mô-đun A và kiểm qua toàn bộ 16/16 kiểm thử đơn vị.",
+    )
+    _add_para(
+        doc,
+        "Bên cạnh đó, ba hướng kiểm chứng tiếp theo là bước tự nhiên để mở rộng kết quả mô phỏng sang vận hành thực tế: tích hợp tín hiệu hàng đợi tức thời vào bộ điều khiển trực tuyến cho vùng quá tải s > 1,2, chạy thử nghiệm thực trên bộ lập lịch cụm Kubernetes hoặc Ray để đo trễ lưu trạng thái thực tế qua mạng trung tâm dữ liệu, và bổ sung cơ chế cập nhật định kỳ cho bộ dự báo theo chu kỳ thay đổi của nhóm công việc người dùng.",
+    )
+
+    # KET LUAN
+    _add_chapter(doc, "Kết luận", numbered=False)
+    for kpara in [
+        "Báo cáo đã hoàn thành lộ trình nghiên cứu từ tái lập có đối chứng bài báo Starburst (USENIX ATC 2024) đến phân tích nguyên nhân gốc rễ và đề xuất giải pháp vận hành thực tế trên hai cụm GPU quy mô lớn. So với các mục tiêu ban đầu đặt ra ở phần Mở đầu, công việc đã đạt được bốn kết quả chính sau đây.",
+        "Thứ nhất, quy trình tái lập giữ nguyên logic cốt lõi của bộ mô phỏng skyburst đã chạy đủ toàn bộ các lưới quét từ Hình 7 đến Hình 16 của bài báo gốc. Khi đối chiếu trực tiếp tọa độ nét vector trích xuất từ tệp PDF công bố, 10 trên 14 chuỗi đường cong đạt sai số hình học chuẩn hóa từ 0,00 đến không quá 9,10 × 10^-9, còn 4 chuỗi có sai lệch từ 2,98 × 10^-3 đến 8,63 × 10^-2 tại các điểm biên nhưng giữ nguyên bức tranh xu hướng, khẳng định độ tin cậy của môi trường thí nghiệm.",
+        "Thứ hai, báo cáo đã giải mã được nghịch lý tại sao một bộ dự báo học máy đạt độ chính xác xếp hạng rất cao nhưng lại thất bại khi đưa vào bộ lập lịch. Trên 65.912 công việc GPU của Helios Venus, chỉ 10% công việc đắt nhất (xếp theo chi phí tài nguyên) đã quyết định tới 97,60% tổng chi phí mô hình hóa có trọng số trên tập kiểm tra (trong khi 10% công việc dài nhất chiếm 96,4% tổng GPU-giờ toàn tập). Hàm mục tiêu tối ưu sai số bình phương trên thang logarit nén trung bình thời lượng dự báo của nhóm 10% dài nhất xuống 11,5 lần, khiến tỷ lệ giữ chờ bị thu hẹp và mức tiết kiệm tụt xuống 40,52% (thấp hơn cả quy tắc không dự báo thời lượng là 48,69%). Việc chuyển sang hồi quy Tweedie hướng tới kỳ vọng có điều kiện E[t | x] kèm hiệu chỉnh lũy thừa đã khôi phục vùng đuôi để đạt trung bình thời lượng nhóm 10% dài nhất 521,4 phút và tỷ lệ tổng chi phí trọng số 1,107, qua đó nâng tiết kiệm lên 58,53%–62,24% trên Helios và dẫn đầu nhóm dự báo thực tế trên Microsoft Philly ở 12,76% và 20,17% (tại ngưỡng +2% và +5% JCT) mà không cần tạm dừng công việc nào.",
+        "Thứ ba, khi phá bỏ giả định thu hồi miễn phí và 100% công việc lưu được trạng thái, cơ chế thu hồi truyền thống Star-Wait mất khả năng bám điểm biên Pareto +2% JCT ở mốc 75% công việc không tạm dừng được (0/5 hạt giống nội suy được; điểm lưới dưới trần còn trung bình 9,84%, rồi rơi về 0% ở mốc 100%) hoặc suy sụp khi phí thu hồi tăng theo số GPU trên cụm quá tải (0,00% ở +2% JCT trên Helios 48 nút với mức phí nặng). Cổng lọc chi phí tốp 10% cố định từ tập kiểm định giúp giải phóng hàng vạn công việc nhỏ ra khỏi hàng đợi ban đầu, giữ mức tiết kiệm ổn định quanh 43,4%–44,8% ở +2% JCT qua năm hạt giống ở các mốc trung gian 25%–75% (đạt 46,40% ở 0% và 45,88% ở 100% đơn định), đồng thời giúp kịch bản mô phỏng có tín hiệu đo thử một epoch chọn lọc cho 9,75% công việc nặng nhất đạt mức tiết kiệm ròng 58,24% và 75,03% theo biên Pareto (43,45% và 52,91% khi đóng băng từ tập kiểm định) sau khi khấu trừ 100% chi phí đo thử.",
+        "Thứ tư, nhóm đã thực hiện kiểm toán mở rộng qua mô hình điều khiển trực tuyến bám ngân sách JCT, tập dữ liệu thô gồm cả đơn lỗi hoặc bị hủy (125.303 công việc trên Helios và 111.639 công việc trên Philly) và mô hình thuê máy ảo rời rạc kèm độ trễ khởi động hai chiều. Kết quả chỉ rõ hai bài học quan trọng: chỉ riêng độ trễ khởi động máy ảo 5 phút đã làm Star-Wait giảm 4,43 điểm phần trăm tại +2% JCT (43,62% còn 39,19%), và khi kết hợp đồng thời bậc máy ảo rời rạc, khởi động 2 phút cùng phụ trội tỷ lệ GPU (2 phút + 1 phút/GPU), tổng mức suy giảm lên tới 9,45 điểm phần trăm (tụt còn 34,17% so với 43,96% của dự báo bảo toàn đuôi), còn bộ điều khiển trực tuyến thuần phản hồi theo cửa sổ hoàn tất đạt mức tăng thêm tới +13,79 điểm phần trăm ở cụm tải nhẹ 80 nút nhưng vẫn vượt trần ở chế độ quá tải nặng.",
+        "Bên cạnh những kết quả trên, báo cáo vẫn còn ba hạn chế cần được ghi nhận trung thực. Trước hết, toàn bộ đánh giá — bao gồm cả kịch bản mô phỏng tín hiệu đo thử một epoch ở Mô-đun A — được thực hiện trên bộ mô phỏng sự kiện rời rạc dựa trên nhật ký lịch sử đã ghi nhận sẵn thời lượng, chưa phản ánh biến động nhiễu hệ thống mạng thực tế tại thời điểm thực thi trực tiếp. Thứ hai, các tập dữ liệu chính sử dụng các công việc kết thúc thành công và phân tích trên tập dữ liệu thô vẫn chưa tách riêng tác động nhân quả của trạng thái lỗi ở mức độ mã nguồn huấn luyện. Thứ ba, bộ điều khiển PI trực tuyến hiện mới quan sát cửa sổ công việc đã hoàn tất nên phản ứng còn chậm khi cụm rơi vào trạng thái quá tải đột ngột.",
+        "Từ các hạn chế đó, hướng phát triển tiếp theo của đề tài gồm ba bước cụ thể: (i) bổ sung tín hiệu độ dài hàng đợi tức thời và ước lượng công việc đang chạy dở vào vòng điều khiển trực tuyến nhằm triệt tiêu hiện tượng vượt trần khi cụm quá tải nặng; (ii) tích hợp mô hình dự báo thời lượng và cổng lọc chi phí vào bộ lập lịch cụm thực nghiệm dựa trên Kubernetes hoặc Ray để đo trễ lưu trạng thái thực trên mạng nội bộ và đám mây công cộng; và (iii) kiểm chứng độ ổn định của bộ dự báo khi phân bố tải thay đổi liên tục theo chu kỳ nhiều tháng.",
+    ]:
+        _add_para(doc, kpara)
+
+    # PHU LUC (dat truoc Tai lieu tham khao theo UET)
+    _add_chapter(doc, "Phụ lục A. Thông tin tái lập, kiểm thử tự động và thời lượng mô phỏng", numbered=False)
+    _add_para(
+        doc,
+        "Phụ lục này tổng hợp thông số định danh của bộ mô phỏng nguyên bản skyburst, bản in PDF đối chiếu của bài báo gốc, thời lượng thực thi cho mười nhóm hình mô phỏng tái lập, phạm vi mười sáu kiểm thử đơn vị tự động và kết quả kiểm toán số liệu độc lập hai vòng trong Bảng A.1.",
+    )
+    _add_uet_table(
+        doc,
+        ["Hạng mục", "Thông tin xác thực"],
+        [
+            ["Phiên bản simulator gốc (skyburst)", "Phiên bản công bố công khai kèm bài báo Starburst (USENIX ATC 2024), giữ nguyên trạng 100% logic lập lịch cốt lõi"],
+            ["Tài liệu PDF đối chiếu", "Bản in chính thức kỷ yếu USENIX ATC 2024 của bài báo Starburst (dùng để trích xuất trực tiếp tọa độ đường cong vector)"],
+            ["Thời lượng chạy tái lập Hình 7–16", "Hình 7 (Helios khoảng 3h06m, Philly 1h36m); Hình 8 (Philly 12h56m, Helios 4h28m); Hình 9 (6h40m); Hình 10 (2h47m + 6h13m); Hình 11–14 (1h18m–2h56m mỗi nhóm); Hình 15 (13h20m); Hình 16 (2h24m + 2h05m)"],
+            ["Bộ kiểm thử đơn vị tự động (16/16 đạt)", "Nhóm 1: chống rò rỉ dữ liệu tương lai và đối chiếu tương đương từng bit với simulator gốc (7/7); Nhóm 2: cổng chi phí và phụ trội thu hồi thực tế (3/3); Nhóm 3: bốn mô-đun mở rộng gồm trọng số CPU, hạch toán tràn lại lần hai, gói máy ảo và khởi động, đo thử nhân quả không cộng đúp JCT, bộ điều khiển trực tuyến và đóng băng tham số kiểm định (6/6)"],
+            ["Quy trình kiểm toán số liệu độc lập", "Tái tính tự động hai vòng: 348/348 ô ở vòng thứ nhất; 1.428/1.428 giá trị tổng hợp trên 4.273 dòng kết quả ở vòng thứ hai với sai số dưới 10^-9"],
+            ["Phạm vi mô-đun thực nghiệm mở rộng", "Tái lập Hình 7–16; dự báo bảo toàn đuôi và hiệu chỉnh lũy thừa; kiểm chứng chéo Microsoft Philly; lai chọn lọc và chịu tải thu hồi; bốn mô-đun nâng cao A–D"],
+        ],
+        caption="Bảng A.1: Thông số kỹ thuật, kiểm thử tự động và thời lượng chạy tái lập mười nhóm thí nghiệm mô phỏng.",
+        font_pt=10.2,
+        col_widths_cm=[4.5, 11.5],
+    )
+
+    _add_chapter(doc, "Phụ lục B. Tổng hợp định lượng năm hướng thử nghiệm trước đó", numbered=False)
+    _add_para(
+        doc,
+        "Bảng B.1 tóm tắt cơ chế thực nghiệm, kết quả định lượng và bài học cốt lõi từ năm hướng tiếp cận trí tuệ nhân tạo và tối ưu đám mây được khảo sát đối chứng trước khi chốt nhánh hồi quy bảo toàn đuôi và cơ chế lai có cổng chi phí trình bày ở Chương 3.",
+    )
+    _add_uet_table(
+        doc,
+        ["Hướng thử nghiệm", "Cơ chế thực nghiệm", "Kết quả định lượng và bài học cốt lõi"],
+        [
+            ["Học tăng cường chọn mức chờ", "Mạng RL (trạng thái 16–240 chiều) tự chọn mức chờ {0; 1; 5; 10; 15} phút", "Giảm tổng thời gian chờ (50,0 so với 459,6) nhưng tăng chờ lãng phí (45,0 so với 17,35 công việc-phút) và không rút ngắn thời gian hoàn tất lô (152,24 giờ); tín hiệu thưởng trễ theo cả phiên khiến RL khó vượt quy tắc giải tích đơn giản."],
+            ["Học tăng cường đặt máy", "PPO chọn quy tắc đặt GPU trên 100.000 công việc", "Mô hình hội tụ về quy tắc đặt đầu tiên; bản chạy lâu (158,70 phút, chi phí 178.450 đơn vị chi phí mô phỏng) vẫn kém quy tắc chọn khe khít nhất (158,46 phút, 178.418 đơn vị); trung vị 27 ca chỉ giảm 0,03% chi phí."],
+            ["Học bắt chước hành vi", "Bắt chước có điều kiện đặt hệ số α theo trạng thái", "Chính sách tự chọn α = 0 tới 83,35% số quyết định, đẩy hóa đơn đám mây vọt tăng +135,7% so với Compute-Wait (49.192,3 so với 20.873,7 đơn vị chi phí mô phỏng)."],
+            ["Tái sử dụng máy ảo đám mây", "Ghép nhiều công việc và giữ lại máy ảo thuê trên đám mây", "Mức tiết kiệm 9,1%–12,2% chủ yếu đến từ việc chọn đúng kích cỡ máy ảo thay cho gói cố định 8 GPU; phần ghép và tái sử dụng máy ảo chỉ đóng góp dưới 0,01%."],
+            ["Gọi LLM chọn ngân sách chờ", "Dùng mô hình ngôn ngữ lớn chọn mức chờ trên 240 công việc", "Giảm nhẹ số việc lên đám mây (101 so với 117), nhưng chi phí đám mây (2.776,77 so với 2.771,87 đơn vị chi phí mô phỏng), JCT trung bình (59,04 so với 58,70 phút) và chờ ngoài đám mây (91,0 so với 4,43 phút) đều kém hơn quy tắc nhìn độ dài hàng đợi."],
+        ],
+        caption="Bảng B.1: Kết quả định lượng và bài học hệ thống từ năm hướng khảo sát trước khi đề xuất phương pháp chính.",
+        font_pt=9.5,
+        col_widths_cm=[3.2, 4.0, 8.8],
+    )
+
+    # TAI LIEU THAM KHAO
+    _add_chapter(doc, "Tài liệu tham khảo", numbered=False)
+    _add_para(doc, "Tiếng Anh", indent=False, bold_lead="")
+    for ref in [
+        "[1] Q. Hu, P. Sun, S. Yan, Y. Wen and T. Zhang, “Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters”, Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC'21), 2021.",
+        "[2] M. Jeon, S. Venkataraman, A. Phanishayee, J. Qian, W. Xiao and F. Yang, “Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads”, Proceedings of the 2019 USENIX Annual Technical Conference (USENIX ATC'19), 2019, pp. 947–960.",
+        "[3] B. Jørgensen, “Exponential Dispersion Models”, Journal of the Royal Statistical Society: Series B (Methodological), Vol. 49, No. 2, 1987, pp. 127–145 (with discussion, pp. 145–162).",
+        "[4] M. Luo, S. Zhuang, S. Vengadesan, R. Bhardwaj, J. Chang, E. Friedman, S. Shenker and I. Stoica, “Starburst: A Cost-aware Scheduler for Hybrid Cloud”, Proceedings of the 2024 USENIX Annual Technical Conference (USENIX ATC'24), 2024, pp. 37–57.",
+        "[5] L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush and A. Gulin, “CatBoost: Unbiased Boosting with Categorical Features”, Advances in Neural Information Processing Systems (NeurIPS), Vol. 31, 2018.",
+        "[6] Z. Yang, Z. Wu, M. Luo, W.-L. Chiang, R. Bhardwaj, W. Kwon, S. Zhuang, F. S. Luan, G. Mittal, S. Shenker and I. Stoica, “SkyPilot: An Intercloud Broker for Sky Computing”, Proceedings of the 20th USENIX Symposium on Networked Systems Design and Implementation (NSDI'23), 2023.",
+    ]:
+        _add_para(doc, ref, indent=False)
+
+    DELIV_DIR.mkdir(parents=True, exist_ok=True)
+    doc.save(DOCX_PATH)
+    print(f"Saved UET Word course report -> {DOCX_PATH}")
+
+
+if __name__ == "__main__":
+    main()

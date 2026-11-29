@@ -1,0 +1,14 @@
+{
+  "helios_val_total": 13182,
+  "helios_val_excluded_after_cut_test": 59,
+  "helios_tau90_all_val": 57.34465450176842,
+  "helios_tau90_strict_val": 56.81574008469677,
+  "helios_test_sel_tw_all_2pct": 46.397214009760454,
+  "helios_test_sel_tw_strict_2pct": 46.37937171442057,
+  "helios_test_sel_tw_all_5pct": 62.005574857936516,
+  "helios_test_sel_tw_strict_5pct": 62.01589988360632,
+  "philly_val_total": 16628,
+  "philly_val_excluded_after_cut_test": 234,
+  "philly_tau90_all_val": 7.885326043860533,
+  "philly_tau90_strict_val": 7.771478107443648
+}

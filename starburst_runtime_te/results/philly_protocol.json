@@ -1,0 +1,39 @@
+{
+  "n_total_valid": 83140,
+  "n_train": 49884,
+  "n_val": 16628,
+  "n_test": 16628,
+  "cut_val": "2017-10-26 10:10:38",
+  "cut_test": "2017-11-16 07:44:56",
+  "cluster_nodes": 36,
+  "gpus_per_node": 8,
+  "test_span_hr": 864.29,
+  "test_load_s": 0.9125,
+  "best_hist_mean_m": 3,
+  "best_log_cfg": {
+    "depth": 6,
+    "l2": 10.0,
+    "iter": 267
+  },
+  "best_tweedie_cfg": {
+    "variance_power": 1.7,
+    "depth": 6,
+    "iter": 96
+  },
+  "best_gamma_log": 2.0,
+  "best_selective_cfg": {
+    "hist_mean": {
+      "top_q_pct": 10,
+      "init_ratio": 0.25,
+      "tau": 20.470267795924602,
+      "val_mean_2_5": 12.057842096308605
+    },
+    "catboost_tweedie": {
+      "top_q_pct": 10,
+      "init_ratio": 0.5,
+      "tau": 8.25126867185139,
+      "val_mean_2_5": 12.913434330472889
+    }
+  },
+  "elapsed_sec": 2590.85
+}

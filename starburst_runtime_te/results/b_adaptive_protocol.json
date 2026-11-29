@@ -1,0 +1,34 @@
+{
+  "elapsed_sec": 383.6507932000022,
+  "best_kp": 2.0,
+  "best_ki": 0.25,
+  "best_win": 150,
+  "helios_val_static_factors": {
+    "static_tweedie": {
+      "2.0": 0.01285842333055114,
+      "5.0": 0.02571684666110228
+    },
+    "static_star": {
+      "2.0": 0.04,
+      "5.0": 0.12
+    },
+    "static_sel_tw": {
+      "2.0": 0.02,
+      "5.0": 0.02
+    }
+  },
+  "philly_val_static_factors": {
+    "static_tweedie": {
+      "2.0": 0.02,
+      "5.0": 0.04
+    },
+    "static_star": {
+      "2.0": 0.08,
+      "5.0": 0.2
+    },
+    "static_sel_tw": {
+      "2.0": 0.02,
+      "5.0": 0.04
+    }
+  }
+}

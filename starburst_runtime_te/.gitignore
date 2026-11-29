@@ -1,0 +1,32 @@
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Heavy local caches & raw/per-job CSV intermediates (>= 2 MB)
+results/*.pkl
+results/*_raw*.csv
+results/*predictions*.csv
+
+# Generated intermediate plots & temporary page previews
+figures/
+deliverables/pdf_preview/
+deliverables/assets/
+deliverables/Bao_cao_Starburst_Tai_lap_va_Cai_tien.tex
+deliverables/*.rar
+deliverables/*.zip
+~$*
+
+# LaTeX build artifacts
+deliverables/report_uet/*.aux
+deliverables/report_uet/*.log
+deliverables/report_uet/*.out
+deliverables/report_uet/*.toc
+deliverables/report_uet/*.lof
+deliverables/report_uet/*.lot
+deliverables/report_uet/*.fls
+deliverables/report_uet/*.fdb_latexmk
+deliverables/report_uet/*.synctex.gz
+deliverables/report_uet/*.bbl
+deliverables/report_uet/*.blg

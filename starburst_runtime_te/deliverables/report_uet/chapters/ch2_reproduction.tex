@@ -1,0 +1,134 @@
+\chapter{Tái lập và kiểm chứng thực nghiệm bài báo Starburst}
+\label{chap:repro}
+
+\section{Dữ liệu, cấu hình mô phỏng và quy trình tái lập năm bước}
+\label{sec:repro-setup}
+
+Để bảo đảm mọi cải tiến ở các chương sau đứng trên một nền tảng đối chứng chính xác, toàn bộ phần tái lập bài báo gốc được thực hiện trong môi trường tách biệt hoàn toàn khỏi lõi bộ mô phỏng nguyên bản \texttt{skyburst} tại phiên bản công bố công khai kèm bài báo tại hội nghị USENIX ATC 2024, không chỉnh sửa bất kỳ dòng mã lập lịch cốt lõi nào của tác giả. Hai bộ dữ liệu nhật ký vận hành cụm GPU công khai đi kèm nghiên cứu gốc được sử dụng nguyên trạng:
+\begin{itemize}
+	\item \textbf{Helios Venus}~\cite{hu2021helios}: Bộ dữ liệu cụm GPU nghiên cứu lớn (tập chuẩn tái lập dùng tới $170\,384$ công việc, trong khi tập trích lọc công việc hoàn thành phục vụ phân tích dự báo ở Chương~3 gồm $65\,912$ công việc có nhãn đầy đủ).
+	\item \textbf{Microsoft Philly}~\cite{jeon2019philly}: Bộ dữ liệu cụm đào tạo mạng nơ-ron sâu quy mô công nghiệp (dùng $300\,000$ công việc trong các lượt quét biên Pareto và độ dồn dập, hoặc $83\,154$ đến $83\,140$ công việc kết thúc thành công theo cấu hình từng hình vẽ).
+\end{itemize}
+
+Quy trình tái lập tuân theo năm bước nối tiếp chặt chẽ nhằm kiểm soát sai số ngay từ khâu nhập liệu đến khâu đối chiếu hình học:
+\begin{enumerate}
+	\item \textbf{Bước 1 -- Chuẩn hóa cấu hình và tài liệu đối chiếu:} Toàn bộ hạt giống ngẫu nhiên, số lượng công việc, hệ số tải, kích thước cụm, danh sách chính sách và số lượng công việc làm nóng hàng đợi ban đầu được đối chiếu trực tiếp từ các kịch bản thí nghiệm công bố của Starburst. Bản in PDF chính thức của bài báo Starburst tại kỷ yếu USENIX ATC 2024 được dùng làm chuẩn đối chiếu cố định cho mọi đồ thị.
+	\item \textbf{Bước 2 -- Điều phối thực nghiệm quy mô lớn tự động theo lô:} Hệ thống điều phối tự động lần lượt chạy toàn bộ các lưới tham số cho từng hình, lưu nhật ký và điểm phục hồi (\textit{checkpoint}) cho mỗi tổ hợp nhằm tránh chạy sót hoặc trùng lặp cấu hình.
+	\item \textbf{Bước 3 -- Kiểm tra nhất quán nội bộ:} Toàn bộ các điểm phục hồi sau chạy được kiểm tra tự động về số lượng cấu hình hoàn tất, tính hữu hạn của các đại lượng đo và sự khớp nhau giữa nhật ký từng công việc với các chỉ số tổng hợp JCT và chi phí đám mây.
+	\item \textbf{Bước 4 -- Trích xuất nét vector từ PDF và đo khoảng cách hình học chuẩn hóa:} Thay vì so sánh bằng mắt thường qua ảnh chụp rời rạc, báo cáo dùng công cụ đọc trực tiếp các chuỗi tọa độ đường cong vector nhúng bên trong tệp PDF bài báo gốc, vẽ chồng kết quả mô phỏng tái lập lên đúng khung trục của từng hình và tính khoảng cách hình học hai chiều lớn nhất đã chuẩn hóa theo biên khung trục (giá trị bằng $0$ tương ứng với hai nét trùng khít tuyệt đối).
+	\item \textbf{Bước 5 -- Phân bậc kết luận minh bạch:} Mỗi hình được đánh giá qua bốn bậc từ chạy đủ cấu hình, kiểm tra nội bộ, so xu hướng định tính đến đối chiếu tọa độ vector cụ thể, đồng thời ghi nhận trung thực cả những sai lệch cục bộ còn tồn tại.
+\end{enumerate}
+
+\section{Phạm vi bốn nhóm thí nghiệm Hình 7--16 và quy ước chuẩn hóa}
+\label{sec:repro-scope}
+
+Khi kiểm tra mã nguồn công bố của Starburst, báo cáo ghi nhận tên tệp kịch bản ở một vài nơi có chỉ số lệch so với số thứ tự hình trên bản in cuối cùng (ví dụ kịch bản mang tên hình~14 thực chất sinh dữ liệu cho thí nghiệm độ dồn dập khi đến tại Hình~15). Bên cạnh đó, dù nhãn trục tung trên một vài đồ thị gốc ghi ký hiệu tiền tệ, mã vẽ thực tế trong sổ tay phân tích của tác giả chia toàn bộ chuỗi chi phí cho giá trị lớn nhất của tập dữ liệu vẽ đó để chuẩn hóa trục tung về đoạn $[0;\,1]$. Toàn bộ phép tái lập và đối chiếu trong báo cáo tuân thủ đúng công thức chuẩn hóa này. Bảng~\ref{tab:repro-scope} tóm tắt phạm vi bốn nhóm thí nghiệm mô phỏng chính từ Hình~7 đến Hình~16 của bài báo gốc.
+
+\begin{table}[!htbp]{Phạm vi bốn nhóm thí nghiệm mô phỏng từ Hình~7 đến Hình~16 của bài báo Starburst được tái lập đầy đủ và đối chiếu theo đúng chuẩn hóa của mã nguồn công bố.}[Phạm vi các nhóm thí nghiệm tái lập (Hình 7--16)]
+	\centering\label{tab:repro-scope}
+	{\small\setlength\tabcolsep{4pt}\renewcommand\arraystretch{1.2}
+	\begin{tabular}{|p{2.4cm}|p{\dimexpr\textwidth-2.4cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+		\hline
+		\textbf{Nhóm hình} & \textbf{Nội dung khoa học và quy mô tham số thực nghiệm} \\ \hline
+		Hình 7 -- 8 & Hiệu quả tổng thể theo kích thước cụm ($160$ cấu hình cho mỗi tập Helios và Philly) và đường biên đánh đổi Pareto chi phí -- JCT ($80$ cấu hình Philly, $73$ cấu hình Helios; $300\,000$ công việc mỗi lượt). \\ \hline
+		Hình 9 -- 11 & Khảo sát vai trò từng chính sách chờ ($156$ cấu hình), đường biên so sánh các chính sách ($88$ cấu hình) và tác động cô lập của lập lịch vượt hàng OO ($74$ cấu hình tổng hợp; $224$ cấu hình trên $83\,154$ công việc Philly). \\ \hline
+		Hình 12 -- 13 & Phân tích độ trễ đuôi phân vị thứ $90$ và $99$ của thời gian chờ và JCT ($96$ cấu hình, $170\,384$ công việc Helios) và ảnh hưởng của ngân sách chờ mục tiêu $P\%$ ($56$ cấu hình Helios; $53$ cấu hình Philly). \\ \hline
+		Hình 14 -- 16 & Độ bền trước trễ di chuyển dữ liệu $+15$~phút ($192$ cấu hình), độ dồn dập khi đến $\mathrm{CV}\in\{1;\,2;\,4;\,8\}$ ($208$ cấu hình), các quy tắc xếp hàng (FCFS/SJF/EDF) và thuật toán đóng gói tài nguyên (First-Fit so với Best-Fit). \\ \hline
+	\end{tabular}}
+\end{table}
+
+\section{Kết quả đối chiếu tọa độ vector và phân tích sai khác}
+\label{sec:repro-results}
+
+Bảng~\ref{tab:overlay} tổng hợp toàn bộ kết quả kiểm tra cho $14$ chuỗi đối chiếu thuộc $10$ hình mô phỏng (Hình~7 đến Hình~16). Các con số sai số được báo cáo theo khoảng cách hình học chuẩn hóa cực đại giữa đường cong tái lập và đường vector gốc trích từ tệp PDF công bố.
+
+\begin{table}[!htbp]{Kết quả tái lập và đối chiếu tọa độ vector trực tiếp cho Hình~7 đến Hình~16 so với bản in PDF bài báo Starburst. Cột ``K/c cực đại'' đo khoảng cách hình học hai chiều lớn nhất đã chuẩn hóa theo kích thước khung trục đồ thị.}[Kết quả đối chiếu tọa độ vector Hình 7--16]
+	\centering\label{tab:overlay}
+	{\footnotesize\setlength\tabcolsep{2.5pt}\renewcommand\arraystretch{1.2}
+	\begin{tabular}{|p{3.0cm}|p{3.8cm}|r|p{4.6cm}|}
+		\hline
+		\textbf{Hình / Thí nghiệm} & \textbf{Quy mô đã chạy} & \textbf{K/c cực đại} & \textbf{Ghi chú đối chiếu} \\ \hline
+		Hình 7 -- Helios & $160$ cấu hình ($170\,384$ việc, $32$ mức) & $5{,}20\times 10^{-9}$ & Tại $64$ nút: giảm $67{,}45\%$ chi phí, tăng $1{,}95\%$ JCT \\ \hline
+		Hình 7 -- Philly & $32$ mức nút $\times$ $5$ chính sách & $4{,}74\times 10^{-9}$ & Trùng khớp hoàn toàn với bài báo \\ \hline
+		Hình 8 -- Pareto Philly & $80/80$ cấu hình ($300\,000$ việc/lượt) & $2{,}97\times 10^{-9}$ & Kiểm $153$ tệp, lệch JCT $\le 6{,}68\times 10^{-12}$~giờ \\ \hline
+		Hình 8 -- Pareto Helios & $73/73$ cấu hình ($300\,000$ việc/lượt) & $1{,}16\times 10^{-2}$ & Lệch vài điểm biên không dùng dự báo \\ \hline
+		Hình 9 -- Chính sách chờ & $156/156$ cấu hình ($300\,000$ việc/lượt) & $7{,}42\times 10^{-9}$ & Trùng khớp xu hướng và tọa độ \\ \hline
+		Hình 10a -- Pareto & $88/88$ cấu hình ($300\,000$ việc/lượt) & $2{,}98\times 10^{-3}$ & Constant-Wait: $18$ đỉnh tái lập so với $17$ đỉnh PDF \\ \hline
+		Hình 10b -- Pareto OO & $74/74$ cấu hình ($300\,000$ việc/lượt) & $8{,}63\times 10^{-2}$ & Lệch chuẩn hóa ở Star-Wait (tắt OO) \\ \hline
+		Hình 11 -- Cô lập OO & $224/224$ cấu hình ($83\,154$ việc Philly) & $7{,}93\times 10^{-9}$ & Trùng khớp cả có OO và tắt OO \\ \hline
+		Hình 12 -- Đuôi P90/P99 & $96/96$ cấu hình ($170\,384$ việc Helios) & $0{,}00$--$6{,}73\times 10^{-9}$ & Bốn khung hình trùng tọa độ vector \\ \hline
+		Hình 13 -- Ngân sách Helios & $56/56$ cấu hình & $4{,}88\times 10^{-9}$ & Trùng khớp cả ba đường cong \\ \hline
+		Hình 13 -- Ngân sách Philly & $53/53$ cấu hình ($300\,000$ việc/lượt) & $4{,}30\times 10^{-2}$ & Hai đường chính sát; nhánh phụ lệch vài đỉnh \\ \hline
+		Hình 14 -- Trễ dữ liệu & $192/192$ cấu hình ($83\,154$ việc Philly) & $5{,}64\times 10^{-9}$ & Trùng khớp cả có và không có trễ $+15$~phút \\ \hline
+		Hình 15 -- Độ dồn dập CV & $208/208$ cấu hình ($300\,000$ việc/lượt) & $9{,}10\times 10^{-9}$ & Tái hiện đủ $\mathrm{CV}\in\{1;\,2;\,4;\,8\}$ \\ \hline
+		Hình 16 -- Xếp hàng & FCFS/SJF/EDF và First/Best-Fit & $4{,}72$--$5{,}93\times 10^{-9}$ & Khẳng định tính ổn định khi bật OO \\ \hline
+	\end{tabular}}
+\end{table}
+
+Từ Bảng~\ref{tab:overlay}, toàn bộ $14$ chuỗi đối chiếu tách thành hai nhóm rõ rệt. Nhóm thứ nhất gồm $10$ trên $14$ chuỗi đạt sai số hình học chuẩn hóa từ $0{,}00$ đến $9{,}10\times 10^{-9}$, tức mức sai số dấu phẩy động không thể phân biệt bằng mắt thường. Điều này xác nhận rằng đầu ra của bộ mô phỏng khớp ở mức dấu phẩy động trên phần lớn các chuỗi đường cong công bố. Nhóm thứ hai gồm $4$ chuỗi có sai lệch chuẩn hóa từ $2{,}98\times 10^{-3}$ đến $8{,}63\times 10^{-2}$, tập trung ở một số điểm biên của nhánh không dùng bộ dự báo thời lượng, nhánh tắt lập lịch vượt hàng OO hoặc sự chênh lệch đúng một đỉnh khi trích xuất đường gấp khúc từ tệp PDF ở \texttt{Constant-Wait}. Những sai lệch cục bộ này không làm thay đổi thứ tự xếp hạng hay các kết luận định tính của bài báo, nhưng vẫn được ghi nhận nguyên trạng để đảm bảo tính minh bạch.
+
+Hình~\ref{fig:ov7h} minh họa trực tiếp phép chồng nét vector cho Hình~7 trên tập Helios ($160$ cấu hình, $170\,384$ công việc). Bố cục hai hàng $\times$ hai cột giúp quan sát rõ bốn thước đo theo số nút và hệ số tải cụm: tỷ lệ tiết kiệm chi phí chuẩn hóa, phần trăm tiết kiệm, JCT trung bình và độ tận dụng GPU. Đường liền hoặc chấm biểu thị kết quả mô phỏng tái lập, còn đường đứt là nét vector trích trực tiếp từ tệp PDF bài báo gốc.
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector trực tiếp cho Hình~7 trên tập Helios Venus ($160$ cấu hình, $170\,384$ công việc; khoảng cách chuẩn hóa cực đại $5{,}20\times 10^{-9}$): (a)~tiết kiệm chi phí chuẩn hóa; (b)~phần trăm tiết kiệm chi phí; (c)~JCT trung bình; (d)~mức tận dụng GPU.}[Đối chiếu chồng nét vector Hình 7 -- Helios Venus]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_1_repro_fig7_helios.png}
+	\label{fig:ov7h}
+\end{inlinefigure}
+
+Có thể nhận thấy hai lớp đường cong trên Hình~\ref{fig:ov7h} chồng khít lên nhau trên toàn miền khảo sát. Đường biểu diễn cho thấy ba vùng vận hành rõ rệt: khi tải cụm rất cao (hệ số tải $s$ lớn), cụm nội bộ nhanh chóng đầy nên tỷ lệ tiết kiệm bị giới hạn; khi đi vào vùng tải vừa (chẳng hạn tại cấu hình $64$ nút trên Helios, Starburst giảm được $67{,}45\%$ chi phí đám mây trong khi JCT trung bình chỉ tăng $1{,}95\%$); và khi cụm dư công suất lớn, phần lớn các chính sách đều tiệm cận mức tiêu thụ đám mây rất thấp. Tương tự trên tập Microsoft Philly ($32$ mức nút $\times$ $5$ chính sách), Hình~\ref{fig:ov7p} xác nhận bộ mô phỏng tái hiện trọn vẹn xu hướng và từng đỉnh đường cong công bố ở sai số hình học chuẩn hóa $4{,}74\times 10^{-9}$.
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector trực tiếp cho Hình~7 trên tập Microsoft Philly ($32$ mức nút $\times$ $5$ chính sách; khoảng cách chuẩn hóa cực đại $4{,}74\times 10^{-9}$), cho thấy hai lớp đường cong khớp khít trên toàn miền tải cụm.}[Đối chiếu chồng nét vector Hình 7 -- Microsoft Philly]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_2_repro_fig7_philly.png}
+	\label{fig:ov7p}
+\end{inlinefigure}
+
+Tiếp theo, Hình~\ref{fig:ov8} kiểm chứng đường cong đánh đổi Pareto cho Hình~8 trên cả hai tập Helios ($73/73$ cấu hình) và Microsoft Philly ($80/80$ cấu hình, $300\,000$ công việc mỗi lượt chạy). Ở đồ thị này, trục ngang đo JCT trung bình tính bằng giờ (càng về bên trái người dùng đợi càng ít), còn trục dọc đo chi phí thuê đám mây chuẩn hóa về đoạn $[0;\,1]$ (càng xuống thấp càng tiết kiệm).
+
+\begin{inlinefigure}{Đối chiếu chồng nét trực tiếp cho Hình~8 Pareto Chi phí -- JCT trên cả hai bộ dữ liệu: (a)~Helios Venus ($73/73$ cấu hình, lệch vài điểm biên không dùng dự báo $1{,}16\times 10^{-2}$); (b)~Microsoft Philly ($80/80$ cấu hình, khoảng cách cực đại $2{,}97\times 10^{-9}$).}[Đối chiếu chồng nét vector Hình 8 -- Biên Pareto Helios và Philly]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_3_repro_fig8_pareto.png}
+	\label{fig:ov8}
+\end{inlinefigure}
+
+Đồ thị trên Hình~\ref{fig:ov8} mang hình dạng chữ L đặc trưng của thuật toán Starburst trên cả hai cụm: chỉ với mức tăng JCT rất nhỏ ngay gần mép trái, chi phí đám mây chuẩn hóa của \texttt{Starburst} và \texttt{Starburst No-TE} đã giảm xuống gần sát trục hoành, còn \texttt{Constant-Wait} gần như đi ngang ở phía trên vì giữ chờ đồng đều làm tắc các công việc nhỏ. Cần lưu ý rằng chỉ một vài điểm biên trên nhánh không dùng dự báo ở Helios xuất hiện sai khác hình học cục bộ ($1{,}16\times 10^{-2}$) mà vẫn bảo toàn nguyên thứ hạng đánh đổi. Sang nhóm thí nghiệm tách yếu tố thành phần, Hình~\ref{fig:ov910} đối chiếu trực tiếp Hình~9 ($156$ cấu hình quét tải) và Hình~10 ($88$ cấu hình biên các chính sách cùng $74$ cấu hình bật/tắt OO).
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector cho Hình~9 ($156$ cấu hình, phía trên) và Hình~10 ($88$ cấu hình biên các chính sách bên trái, $74$ cấu hình bật/tắt OO bên phải phía dưới), xác nhận \texttt{Compute-Wait} và \texttt{Star-Wait} dẫn đầu rõ rệt trong vùng tải $s\in[0{,}8;\,1{,}2]$.}[Đối chiếu chồng nét cho Hình 9 và Hình 10]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_4_repro_fig9_10_waiting.png}
+	\label{fig:ov910}
+\end{inlinefigure}
+
+Kết quả ở Hình~\ref{fig:ov910} chứng minh vai trò quyết định của quy tắc cân bằng thời gian chờ theo tổng chi phí: ở cả Hình~9 lẫn Hình~10(a), \texttt{Compute-Wait} và \texttt{Star-Wait} tách biệt hẳn lên phía trên \texttt{Resource-Wait}, \texttt{Runtime-Wait} và \texttt{Constant-Wait} trong vùng tải vừa đến bão hòa; còn Hình~10(b) cho thấy khi tắt lập lịch vượt hàng OO, đường đánh đổi bị đẩy lùi mạnh lên góc trên bên phải do hiện tượng tắc đầu hàng kéo dài thời gian đợi trung bình. Tác động cô lập của OO trên tập thực tế Philly và phân vị trễ đuôi P90/P99 trên Helios được kiểm chứng tiếp trong Hình~\ref{fig:ov1112}.
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector cho Hình~11 (cô lập tác động OO trên $224$ cấu hình Philly, phía trên) và Hình~12 (phân vị độ trễ JCT~P90 và P99 trên $96$ cấu hình Helios, phía dưới), đạt khoảng cách chuẩn hóa ở mức $0{,}00$--$7{,}93\times 10^{-9}$.}[Đối chiếu chồng nét cho Hình 11 và Hình 12]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_5_repro_fig11_12_oo_tail.png}
+	\label{fig:ov1112}
+\end{inlinefigure}
+
+Trên Hình~\ref{fig:ov1112}, bốn chuỗi P90/P99 và các cặp bật/tắt OO trùng khít ở mức dấu phẩy động ($0{,}00$--$7{,}93\times 10^{-9}$), khẳng định OO giúp triệt tiêu độ trễ đuôi cho phần lớn công việc nhỏ mà không tăng chi phí thuê ngoài. Ngược lại, nếu thiếu OO, thời gian hoàn thành phân vị P99 bị kéo giãn gấp nhiều lần mỗi khi cụm gặp một công việc kích thước lớn đứng đầu hàng. Tiếp theo, Hình~\ref{fig:ov13} đối chiếu tác động của tỷ lệ ngân sách thời gian chờ $P\%$ (Hình~13) trên cả hai tập dữ liệu.
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector cho Hình~13 (ảnh hưởng của ngân sách thời gian chờ $P\%$): (a)~Helios ($56/56$ cấu hình, sai số $4{,}88\times 10^{-9}$); (b)~Philly ($53/53$ cấu hình, hai đường chính trùng sát, nhánh No-TE lệch nhẹ tại vài đỉnh).}[Đối chiếu chồng nét cho Hình 13 -- Ngân sách chờ Helios và Philly]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_6_repro_fig13_budget.png}
+	\label{fig:ov13}
+\end{inlinefigure}
+
+Nhóm thí nghiệm độ bền hệ thống cuối cùng được kiểm chứng qua Hình~\ref{fig:ov1415} và Hình~\ref{fig:ov16}: ở Hình~\ref{fig:ov13}, việc nới rộng ngân sách chờ $P\%$ giúp tăng dần tiết kiệm trước khi chạm ngưỡng bão hòa dung lượng nội bộ; tiếp đó Hình~\ref{fig:ov1415} đặt song song Hình~14 (ảnh hưởng trễ di chuyển dữ liệu $+15$~phút khi đẩy lên đám mây) và Hình~15 (độ dồn dập khi công việc đến theo hệ số biến thiên $\mathrm{CV}\in\{1;\,2;\,4;\,8\}$).
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector cho Hình~14 ($192$ cấu hình trễ di chuyển dữ liệu $+15$~phút, phía trên) và Hình~15 ($208$ cấu hình độ dồn dập $\mathrm{CV}\in\{1;\,2;\,4;\,8\}$, phía dưới), cho thấy sai số hình học chuẩn hóa chỉ từ $5{,}64\times 10^{-9}$ đến $9{,}10\times 10^{-9}$.}[Đối chiếu chồng nét cho Hình 14 và Hình 15]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_7_repro_fig14_15_gravity_burst.png}
+	\label{fig:ov1415}
+\end{inlinefigure}
+
+Hình~\ref{fig:ov1415} khẳng định rằng khi có trễ truyền dữ liệu ($+15$~phút) hoặc luồng việc đến dồn dập ($\mathrm{CV}=8$), việc giữ công việc ở lại cụm nội bộ mang lại mức tiết kiệm vượt trội do tránh trả phí truyền tải và chênh lệch cao điểm. Đặc biệt trên Hình~15, cả bốn đường cong biến thiên $\mathrm{CV}$ về chi phí chuẩn hóa và JCT trung bình đều trùng khít tới $9{,}10\times 10^{-9}$. Hình~\ref{fig:ov16} khép lại phần đối chứng bằng thí nghiệm thay đổi quy tắc xếp hàng (FCFS, SJF, EDF) và chiến lược đóng gói tài nguyên (First-Fit so với Best-Fit).
+
+\begin{inlinefigure}{Đối chiếu chồng nét vector cho Hình~16: (a)~các quy tắc xếp hàng FCFS, SJF, EDF dưới lập lịch vượt hàng OO; (b)~các chiến lược đóng gói First-Fit và Best-Fit, khẳng định tính bất biến của Starburst ($4{,}72$--$5{,}93\times 10^{-9}$).}[Đối chiếu chồng nét cho Hình 16 -- Quy tắc xếp hàng và đóng gói]
+	\centering
+	\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../assets_a4/fig2_8_repro_fig16_sched_binpack.png}
+	\label{fig:ov16}
+\end{inlinefigure}
+
+Tổng hợp toàn bộ tám bộ đồ thị từ Hình~\ref{fig:ov7h} đến Hình~\ref{fig:ov16} cho thấy \texttt{Compute-Wait} và \texttt{Star-Wait} duy trì ưu thế ổn định qua mọi quy tắc xếp hàng và đóng gói khi bật OO, xác nhận nền tảng mô phỏng hoàn toàn đủ tin cậy để triển khai các thí nghiệm điều tra ở Chương~3 và Chương~4.

@@ -1,0 +1,25 @@
+{
+  "catboost_ln_unc_cfg": {
+    "depth": 8,
+    "l2_leaf_reg": 10.0,
+    "iterations": 100,
+    "val_log_rmse": 1.62092590073088,
+    "val_var_mean": 1.77958602605395,
+    "test_var_mean": 1.514224259379951
+  },
+  "best_gamma_by_base": {
+    "catboost_log": 2.0,
+    "catboost_tweedie": 1.6,
+    "hist_median": 1.3,
+    "hist_mean": 1.0
+  },
+  "gamma_grid": [
+    1.0,
+    1.3,
+    1.6,
+    2.0
+  ],
+  "warmup_jobs": 1000,
+  "cluster_size": 64,
+  "elapsed_sec": 559.7
+}

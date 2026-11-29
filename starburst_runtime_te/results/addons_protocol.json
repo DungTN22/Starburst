@@ -1,0 +1,29 @@
+{
+  "hybrid_star_tweedie_best_init_ratio": 0.1,
+  "hybrid_star_tweedie_val_ratio_scores": {
+    "tweedie_r0.1": {
+      "s3": 42.62664490275168,
+      "s5": 43.59225868705509,
+      "mean_3_5": 43.109451794903386
+    },
+    "tweedie_r0.2": {
+      "s3": 34.36167827412054,
+      "s5": 39.963388690501475,
+      "mean_3_5": 37.162533482311005
+    },
+    "tweedie_r0.4": {
+      "s3": 32.1616268623555,
+      "s5": 37.57123582603115,
+      "mean_3_5": 34.86643134419332
+    }
+  },
+  "hybrid_star_tweedie_cal_factor_val_5pct": 0.12908372908380913,
+  "catboost_tweedie_cal_factor_val_5pct": 0.051025470226194775,
+  "overhead_mins": [
+    0.0,
+    5.0,
+    10.0,
+    15.0
+  ],
+  "addons_elapsed_seconds": 562.73
+}

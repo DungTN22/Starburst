@@ -1,0 +1,63 @@
+{
+  "dataset_meta": {
+    "total_jobs": 65912,
+    "train_jobs": 39547,
+    "val_jobs": 13182,
+    "test_jobs": 13183,
+    "cut_val": "2020-07-29 17:23:39",
+    "cut_test": "2020-09-03 00:49:30",
+    "val_train_boundary_dropped": 64,
+    "test_train_boundary_dropped": 59
+  },
+  "best_hist_mean_m": 20,
+  "hist_mean_val_candidates": [
+    {
+      "m": 20,
+      "spearman_cost": 0.6901449655369606,
+      "mae_min": 260.39839424685175
+    },
+    {
+      "m": 10,
+      "spearman_cost": 0.6869994012960879,
+      "mae_min": 259.8902047972494
+    },
+    {
+      "m": 5,
+      "spearman_cost": 0.6840269394895119,
+      "mae_min": 259.9739672256929
+    },
+    {
+      "m": 3,
+      "spearman_cost": 0.6815266682844414,
+      "mae_min": 260.16427876307495
+    }
+  ],
+  "catboost_log": {
+    "depth": 8,
+    "l2_leaf_reg": 10.0,
+    "best_iter": 199,
+    "val_rmse_log": 1.5911676189107924
+  },
+  "catboost_tweedie": {
+    "variance_power": 1.5,
+    "depth": 6,
+    "best_iter": 127,
+    "val_tweedie_loss": 5.171091352746337
+  },
+  "catboost_q80": {
+    "depth": 8,
+    "l2_leaf_reg": 10.0,
+    "best_iter": 99,
+    "val_quantile_loss": 0.3752363230802554
+  },
+  "alpha_scales_from_val": {
+    "gaussian_e50": 0.9908078044337408,
+    "gaussian_e100": 0.9166044087747207,
+    "hist_median": 2.6339682635556514,
+    "hist_mean": 1.0812312039708951,
+    "catboost_log": 7.490815282047201,
+    "catboost_tweedie": 1.2858423330551139,
+    "catboost_q80": 1.2627972334913256
+  },
+  "elapsed_seconds": 151.85
+}

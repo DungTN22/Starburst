@@ -1,0 +1,33 @@
+[
+  {
+    "source": "helios_raw",
+    "raw_total": 246708,
+    "excluded_cpu_or_zero_dur": 121405,
+    "retained": 125303,
+    "retained_states": {
+      "COMPLETED": 65912,
+      "CANCELLED": 34130,
+      "FAILED": 24904,
+      "NODE_FAIL": 318,
+      "TIMEOUT": 39
+    },
+    "raw_states": {
+      "COMPLETED": 170320,
+      "CANCELLED": 45883,
+      "FAILED": 30103,
+      "NODE_FAIL": 338,
+      "TIMEOUT": 64
+    }
+  },
+  {
+    "source": "philly_raw_final_attempt",
+    "raw_total": 117325,
+    "excluded_no_alloc_or_nonpositive_dur": 5686,
+    "retained": 111639,
+    "retained_states": {
+      "Pass": 83140,
+      "Failed": 17407,
+      "Killed": 11092
+    }
+  }
+]

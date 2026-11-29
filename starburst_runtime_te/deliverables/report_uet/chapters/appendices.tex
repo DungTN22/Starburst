@@ -1,0 +1,38 @@
+\chapter{Thông tin tái lập, kiểm thử tự động và thời lượng mô phỏng}
+\label{app:audit-meta}
+
+Phụ lục này tổng hợp thông số định danh của bộ mô phỏng nguyên bản \texttt{skyburst}, bản in PDF đối chiếu của bài báo gốc, thời lượng thực thi cho mười nhóm hình mô phỏng tái lập, phạm vi mười sáu kiểm thử đơn vị tự động và kết quả kiểm toán số liệu độc lập hai vòng trong Bảng~\ref{tab:appendix-a}.
+
+\begin{table}[!htbp]{Thông số kỹ thuật, kiểm thử tự động và thời lượng chạy tái lập mười nhóm thí nghiệm mô phỏng.}[Thông số kiểm chứng kỹ thuật và thời lượng chạy]
+	\centering\label{tab:appendix-a}
+	{\small\setlength\tabcolsep{4pt}\renewcommand\arraystretch{1.2}
+	\begin{tabular}{|p{4.3cm}|p{\dimexpr\textwidth-4.3cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+		\hline
+		\textbf{Hạng mục} & \textbf{Thông tin xác thực} \\ \hline
+		Phiên bản simulator gốc (\texttt{skyburst}) & Phiên bản công bố công khai kèm bài báo Starburst (USENIX ATC 2024), giữ nguyên trạng $100\%$ logic lập lịch cốt lõi \\ \hline
+		Tài liệu PDF đối chiếu & Bản in chính thức kỷ yếu USENIX ATC 2024 của bài báo Starburst (dùng để trích xuất trực tiếp tọa độ đường cong vector) \\ \hline
+		Thời lượng chạy tái lập Hình~7--16 & Hình~7 (Helios khoảng $3\text{h}06\text{m}$, Philly $1\text{h}36\text{m}$); Hình~8 (Philly $12\text{h}56\text{m}$, Helios $4\text{h}28\text{m}$); Hình~9 ($6\text{h}40\text{m}$); Hình~10 ($2\text{h}47\text{m}+6\text{h}13\text{m}$); Hình~11--14 ($1\text{h}18\text{m}$--$2\text{h}56\text{m}$ mỗi nhóm); Hình~15 ($13\text{h}20\text{m}$); Hình~16 ($2\text{h}24\text{m}+2\text{h}05\text{m}$) \\ \hline
+		Bộ kiểm thử đơn vị tự động ($16/16$ đạt) & Nhóm~1: chống rò rỉ dữ liệu tương lai và đối chiếu tương đương từng bit với simulator gốc ($7/7$); Nhóm~2: cổng chi phí và phụ trội thu hồi thực tế ($3/3$); Nhóm~3: bốn mô-đun mở rộng gồm trọng số CPU, hạch toán tràn lại lần hai, gói máy ảo và khởi động, đo thử nhân quả không cộng đúp JCT, bộ điều khiển trực tuyến và đóng băng tham số kiểm định ($6/6$) \\ \hline
+		Quy trình kiểm toán số liệu độc lập & Tái tính tự động hai vòng: $348/348$ ô ở vòng thứ nhất; $1\,428/1\,428$ giá trị tổng hợp trên $4\,273$ dòng kết quả ở vòng thứ hai với sai số dưới $10^{-9}$ \\ \hline
+		Phạm vi mô-đun thực nghiệm mở rộng & Tái lập Hình~7--16; dự báo bảo toàn đuôi và hiệu chỉnh lũy thừa; kiểm chứng chéo Microsoft Philly; lai chọn lọc và chịu tải thu hồi; bốn mô-đun nâng cao A--D \\ \hline
+	\end{tabular}}
+\end{table}
+
+\chapter{Tổng hợp định lượng năm hướng thử nghiệm trước đó}
+\label{app:pilots}
+
+Bảng~\ref{tab:pilots} tóm tắt cơ chế thực nghiệm, kết quả định lượng và bài học cốt lõi từ năm hướng tiếp cận trí tuệ nhân tạo và tối ưu đám mây được khảo sát đối chứng trước khi chốt nhánh hồi quy bảo toàn đuôi và cơ chế lai có cổng chi phí trình bày ở Chương~\ref{chap:method}.
+
+\begin{table}[!htbp]{Kết quả định lượng và bài học hệ thống từ năm hướng khảo sát trước khi đề xuất phương pháp chính.}[Tổng kết năm hướng thử nghiệm AI và hệ thống trước đó]
+	\centering\label{tab:pilots}
+	{\footnotesize\setlength\tabcolsep{3.5pt}\renewcommand\arraystretch{1.18}
+	\begin{tabular}{|p{3.2cm}|p{3.9cm}|p{\dimexpr\textwidth-7.1cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+		\hline
+		\textbf{Hướng thử nghiệm} & \textbf{Cơ chế thực nghiệm} & \textbf{Kết quả định lượng và bài học cốt lõi} \\ \hline
+		Học tăng cường chọn mức chờ & Mạng RL (trạng thái $16$--$240$ chiều) tự chọn mức chờ $\{0;\,1;\,5;\,10;\,15\}$~phút & Giảm tổng thời gian chờ ($50{,}0$ so với $459{,}6$) nhưng tăng chờ lãng phí ($45{,}0$ so với $17{,}35$~công việc--phút) và không rút ngắn thời gian hoàn tất lô ($152{,}24$~giờ); tín hiệu thưởng trễ theo cả phiên khiến RL khó vượt quy tắc giải tích đơn giản. \\ \hline
+		Học tăng cường đặt máy & PPO chọn quy tắc đặt GPU trên $100\,000$ công việc & Mô hình hội tụ về quy tắc đặt đầu tiên; bản chạy lâu ($158{,}70$~phút, chi phí $178\,450$~đơn vị chi phí mô phỏng) vẫn kém quy tắc chọn khe khít nhất ($158{,}46$~phút, $178\,418$~đơn vị); trung vị $27$ ca chỉ giảm $0{,}03\%$ chi phí. \\ \hline
+		Học bắt chước hành vi & Bắt chước có điều kiện đặt hệ số $\alpha$ theo trạng thái & Chính sách tự chọn $\alpha=0$ tới $83{,}35\%$ số quyết định, đẩy hóa đơn đám mây vọt tăng $+135{,}7\%$ so với \texttt{Compute-Wait} ($49\,192{,}3$ so với $20\,873{,}7$~đơn vị chi phí mô phỏng). \\ \hline
+		Tái sử dụng máy ảo đám mây & Ghép nhiều công việc và giữ lại máy ảo thuê trên đám mây & Mức tiết kiệm $9{,}1\%$--$12{,}2\%$ chủ yếu đến từ việc chọn đúng kích cỡ máy ảo thay cho gói cố định $8$~GPU; phần ghép và tái sử dụng máy ảo chỉ đóng góp dưới $0{,}01\%$. \\ \hline
+		Gọi LLM chọn ngân sách chờ & Dùng mô hình ngôn ngữ lớn chọn mức chờ trên $240$ công việc & Giảm nhẹ số việc lên đám mây ($101$ so với $117$), nhưng chi phí đám mây ($2\,776{,}77$ so với $2\,771{,}87$~đơn vị chi phí mô phỏng), JCT trung bình ($59{,}04$ so với $58{,}70$~phút) và chờ ngoài đám mây ($91{,}0$ so với $4{,}43$~phút) đều kém hơn quy tắc nhìn độ dài hàng đợi. \\ \hline
+	\end{tabular}}
+\end{table}

@@ -1,0 +1,278 @@
+\RequirePackage{fix-cm}
+\documentclass{uetgraduation}
+
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{cite}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+
+% Đánh số phương trình theo chương, (1.1), (1.2),..., đồng bộ với hình và bảng của lớp.
+\numberwithin{equation}{chapter}
+
+% Dãn dòng tham chiếu theo mẫu trình bày khóa luận/đồ án của UET-ĐHQGHN (Times New Roman 13pt).
+\linespread{1.15}
+\urlstyle{same}
+
+% Tham số xếp bảng biểu và hình vẽ gọn gàng, tránh tạo khoảng trắng lớn cuối trang.
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+
+% Môi trường hình nội dòng giữ nguyên đánh số/Danh sách hình vẽ nhưng không dồn trang riêng.
+\NewDocumentEnvironment{inlinefigure}{m o}{%
+	\par\vspace{8pt}\noindent\begin{minipage}{\textwidth}%
+	\def\@captype{a@figure}%
+	\refstepcounter{a@figure}\def\@captiontext{#1}%
+	\IfNoValueTF{#2}{\def\@shortcaptiontext{#1}}{\def\@shortcaptiontext{#2}}%
+}{%
+	\vspace{0.2cm}\attachmentcaptionbox{\centering\normalfont\setfontsize{13pt}\itshape\attachmentcaption}%
+	\end{minipage}\par\vspace{8pt}%
+}
+
+% Bỏ khoảng trống thừa khi \section đứng ngay sau \chapter.
+\newcommand\@afterchapterheading{\@nobreaktrue\everypar{\@nobreakfalse\everypar{}}}
+\let\@classchapter\chapter
+\renewcommand\chapter[1]{\@classchapter{#1}\@afterchapterheading}
+
+% Phần không đánh số chương (Mở đầu, Kết luận) cùng kiểu tiêu đề 16pt với \chapter.
+\newcommand\unnumberedchapter[1]{%
+	\clearpage
+	\if@firstchapter
+		\setcounter{firstContentPageIndex}{\value{page}}%
+		\pagestyle{plain}\pagenumbering{arabic}\setcounter{page}{1}%
+		\@firstchapterfalse
+	\fi
+	\noindent\addcontentsline{toc}{chapter}{#1}%
+	\setfontsize{16pt}\textbf{#1}\par\nobreak\vspace{0.1cm}\normalsize
+	\@afterchapterheading
+}
+\makeatother
+
+% Thông tin trang bìa và trang xác nhận.
+\newcommand\StudentName{[Họ và tên sinh viên / Nhóm thực hiện]}
+\newcommand\SupervisorName{TS. Dương Lê Minh}
+\newcommand\CourseName{Các chuyên đề trong Mạng máy tính và Truyền thông dữ liệu}
+\newcommand\ReportYear{2026}
+
+% Khối ký tên căn phải.
+\newcommand\signatureblock[2]{%
+	\par\vspace{1.5cm}%
+	\hfill\begin{minipage}{0.5\textwidth}
+		\centering
+		\textit{Hà Nội, ngày \makebox[1cm]{\dotfill} tháng \makebox[1cm]{\dotfill} năm \ReportYear}\par
+		\textbf{#1}\par
+		\textit{(Ký và ghi rõ họ tên)}\par
+		\vspace{2.5cm}
+		#2
+	\end{minipage}\par
+}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA VÀ TRANG PHỤ BÌA
+% =========================================================================
+\studentname{\StudentName}
+\title{Tái lập, phân tích và cải tiến\\bộ lập lịch Starburst trên\\môi trường đám mây lai}
+\documenttype{Báo cáo môn học}
+\major{\CourseName}
+\year{\ReportYear}
+\supervisor{\SupervisorName}
+\makecovers
+
+% =========================================================================
+% LỜI CẢM ƠN
+% =========================================================================
+\begin{preamble}{Lời cảm ơn}
+\setlength\parindent{1cm}%
+Đầu tiên, nhóm thực hiện xin bày tỏ lòng biết ơn chân thành và sâu sắc tới \SupervisorName{} (Bộ môn Mạng và Truyền thông máy tính, Trường Đại học Công nghệ -- Đại học Quốc gia Hà Nội), giảng viên phụ trách học phần \textit{\CourseName}, người đã tận tình định hướng phương pháp tiếp cận theo dự án, rèn luyện tư duy tái lập thực nghiệm chặt chẽ và góp ý thẳng thắn trong suốt quá trình thực hiện báo cáo.
+
+Nhóm xin gửi lời cảm ơn tới quý thầy, cô trong Khoa Công nghệ Thông tin nói riêng và Trường Đại học Công nghệ -- Đại học Quốc gia Hà Nội nói chung đã truyền đạt những kiến thức nền tảng quý báu về hệ thống phân tán, mạng máy tính và khoa học dữ liệu.
+
+Cuối cùng, nhóm trân trọng cảm ơn nhóm tác giả công trình \textit{Starburst} (hội nghị USENIX ATC 2024) cùng các nhóm nghiên cứu công bố dữ liệu cụm GPU mở từ hệ thống Helios Venus và Microsoft Philly vì đã chia sẻ mã nguồn mô phỏng \texttt{skyburst} và tập nhật ký vận hành thực tế phục vụ nghiên cứu đối chứng.
+\end{preamble}
+
+% =========================================================================
+% TÓM TẮT
+% =========================================================================
+\begin{preamble}{Tóm tắt}
+\setfontsize{12pt}%
+\setlength\parindent{1cm}%
+Trong các trung tâm tính toán trí tuệ nhân tạo, nhu cầu sử dụng bộ xử lý đồ họa (GPU) biến động mạnh theo từng đợt thử nghiệm. Kiến trúc đám mây lai tận dụng cụm nội bộ cố định và thuê thêm đám mây lúc cao điểm, nhưng đòi hỏi bộ lập lịch cân bằng giữa giảm chi phí thuê ngoài và giữ thời gian hoàn thành công việc (JCT) trung bình tăng trong giới hạn cho phép. Báo cáo tái lập trọn vẹn các thí nghiệm mô phỏng của bộ lập lịch Starburst (USENIX ATC 2024) trên bộ mô phỏng nguyên bản \texttt{skyburst}, đồng thời kiểm chứng và khắc phục hai giả định thực tiễn còn bỏ ngỏ: tác động của dự báo thời lượng chạy ngay lúc nộp đơn và chi phí thu hồi công việc từ đám mây.
+
+Báo cáo triển khai qua ba giai đoạn có đối chứng. Trước hết, nhóm tái lập đủ mười nhóm đồ thị chính (Hình~7 đến Hình~16) và kiểm chứng bằng phép chồng nét vector lên PDF công bố. Tiếp theo, trên hai nhật ký lớn Helios Venus ($65\,912$ công việc hoàn thành) và Microsoft Philly ($83\,140$ công việc), nhóm xây dựng khung trích xuất đặc trưng nhân quả theo mốc hoàn tất để chống rò rỉ tương lai, giải mã nguyên nhân sụt giảm của hồi quy thông thường và đề xuất hồi quy Tweedie kèm hiệu chỉnh lũy thừa. Cuối cùng, nhóm đánh giá cơ chế lai có cổng lọc chi phí cùng bốn nghiên cứu mở rộng: mô phỏng đo thử một epoch chọn lọc cho nhóm việc nặng nhất, bộ điều khiển trực tuyến tỷ lệ -- tích phân (PI), năm phép kiểm toán dữ liệu thô và mô hình máy ảo rời rạc kèm độ trễ khởi động.
+
+Kết quả cho thấy $10/14$ chuỗi đường cong đạt sai số hình học chuẩn hóa không quá $9{,}10\times 10^{-9}$. Trên Helios $64$ nút ($s=0{,}911$) tại $+5\%$ JCT, hồi quy bình phương logarit thua cả quy tắc chỉ nhìn số GPU ($40{,}52\%$ so với $48{,}69\%$) do nén thời lượng dự báo trung bình của nhóm $10\%$ dài nhất từ $1\,549{,}8$~phút còn $134{,}5$~phút. CatBoost-Tweedie phục hồi vùng đuôi lên $521{,}4$~phút (tỷ lệ chi phí trọng số $1{,}107$) đạt $58{,}53\%$ ($62{,}24\%$ khi hiệu chỉnh lũy thừa, $0$ lần thu hồi) và dẫn đầu nhóm dự báo thực tế trên Philly $36$ nút ($12{,}76\%$ ở $+2\%$ và $20{,}17\%$ ở $+5\%$ JCT). Khi xuất hiện việc không tạm dừng được hoặc phí thu hồi tỷ lệ GPU, \texttt{Star-Wait} mất điểm biên $+2\%$ ở $75\%$ (điểm lưới còn $9{,}84\%$, rơi về $0\%$ ở $100\%$), còn cơ chế lai chọn lọc giữ $43{,}4\%$--$44{,}8\%$ ở $+2\%$ JCT qua vùng $25\%$--$75\%$ ($46{,}40\%$ ở $0\%$). Mô phỏng đo thử chọn lọc tốp~$10\%$ đạt $58{,}24\%$ / $75{,}03\%$ ròng theo biên Pareto ($43{,}45\%$ / $52{,}91\%$ khi đóng băng từ kiểm định). Các giới hạn về dữ liệu lịch sử đã kết thúc và độ trễ của bộ điều khiển trực tuyến khi quá tải nặng ($s>1{,}4$) cũng được phân tích rõ.
+
+\noindent\textbf{\textit{Từ khóa:}} lập lịch đám mây lai, Starburst, dự báo thời lượng bảo toàn đuôi, hồi quy Tweedie, thu hồi công việc.
+\end{preamble}
+
+% =========================================================================
+% LỜI CAM ĐOAN
+% =========================================================================
+\begin{preamble}{Lời cam đoan}
+\setlength\parindent{1cm}%
+Nhóm thực hiện xin cam đoan nội dung trình bày trong báo cáo môn học này là kết quả nghiên cứu, cài đặt và chạy thực nghiệm nghiêm túc của chính nhóm, không sao chép trái phép tài liệu hoặc công trình của người khác ngoài các nguồn đã trích dẫn đầy đủ trong mục Tài liệu tham khảo.
+
+Cụ thể, nhóm cam kết ba nguyên tắc trung thực học thuật sau:
+\begin{enumerate}
+	\item Mã nguồn bộ mô phỏng gốc \texttt{skyburst} do nhóm tác giả Starburst công bố được giữ nguyên trạng $100\%$, không chỉnh sửa bất kỳ dòng logic lập lịch cốt lõi nào.
+	\item Mọi đặc trưng đầu vào của mô hình dự báo đều tuân thủ tính nhân quả tại thời điểm nộp công việc qua hàng đợi ưu tiên theo mốc kết thúc; kiểm toán bổ sung C2 cũng đã kiểm chứng riêng tác động khi loại bỏ hoàn toàn $59$ công việc kiểm định Helios và $234$ công việc kiểm định Philly kết thúc sau mốc bắt đầu tập kiểm tra.
+	\item Các con số tái tính độc lập ($348/348$ ô trên năm bảng chính của Khoảng trống~1--2 và $1\,428/1\,428$ giá trị tổng hợp trên $4\,273$ dòng dữ liệu của chín lượt quét mở rộng ở sai số dưới $10^{-9}$) cùng $16/16$ kiểm thử đơn vị đều khớp phạm vi đối chiếu đã công bố; mọi hạn chế và trường hợp vượt trần JCT được báo cáo công khai, minh bạch.
+\end{enumerate}
+\signatureblock{Đại diện nhóm sinh viên}{\StudentName}
+\end{preamble}
+
+% =========================================================================
+% MỤC LỤC VÀ CÁC DANH MỤC
+% =========================================================================
+\begin{contentlisting}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\begin{contentlistingsection}{Bảng ký hiệu và chữ viết tắt}
+{\renewcommand\arraystretch{1.2}%
+\noindent\begin{tabular}{|p{2.9cm}|p{\dimexpr\textwidth-2.9cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\hline
+\textbf{Chữ viết tắt} & \textbf{Tên đầy đủ và ý nghĩa trong báo cáo} \\ \hline
+AI / ML & Artificial Intelligence / Machine Learning (Trí tuệ nhân tạo / Học máy) \\ \hline
+ATC & USENIX Annual Technical Conference (Hội nghị kỹ thuật thường niên USENIX) \\ \hline
+CPU / GPU & Central Processing Unit / Graphics Processing Unit (Bộ xử lý trung tâm / đồ họa) \\ \hline
+CV & Coefficient of Variation (Hệ số biến thiên đo mức dồn dập khi công việc đến) \\ \hline
+EDF / FCFS / SJF & Earliest Deadline First / First-Come First-Served / Shortest Job First (Các quy tắc xếp hàng) \\ \hline
+HoL & Head-of-Line blocking (Hiện tượng tắc đầu hàng trong hàng đợi tuần tự) \\ \hline
+JCT & Job Completion Time (Thời gian hoàn thành công việc từ lúc nộp tới lúc xong) \\ \hline
+LLM & Large Language Model (Mô hình ngôn ngữ lớn) \\ \hline
+MAE / MedAE & Mean Absolute Error / Median Absolute Error (Sai số tuyệt đối trung bình / trung vị) \\ \hline
+No-TE & No Time Estimator (Phương pháp không dùng bộ dự báo thời lượng chạy) \\ \hline
+OO & Out-of-Order scheduling (Lập lịch vượt hàng nhằm lấp khe tài nguyên trống) \\ \hline
+PI & Proportional--Integral controller (Bộ điều khiển phản hồi Tỷ lệ -- Tích phân) \\ \hline
+PPO / RL & Proximal Policy Optimization / Reinforcement Learning (Học tăng cường) \\ \hline
+ROC-AUC & Area Under the Receiver Operating Characteristic Curve (Chất lượng phân loại nhị phân) \\ \hline
+VM & Virtual Machine (Máy ảo thuê trên đám mây công cộng) \\ \hline
+\end{tabular}\par}
+\vspace{0.6cm}
+\noindent\textbf{Ký hiệu toán học}\par\nobreak
+{\renewcommand\arraystretch{1.2}%
+\noindent\begin{tabular}{@{}p{3.6cm}p{\dimexpr\textwidth-3.6cm-2\tabcolsep\relax}@{}}
+$c_j$ & Đơn giá trọng số theo đơn vị thời gian của công việc $j$ \\
+$\hat{C}_j$ & Chi phí đám mây ước tính của công việc $j$ tại thời điểm nộp ($r_j \cdot \hat{t}_j$) \\
+$P$ & Tỷ lệ ngân sách thời gian chờ mục tiêu trong công thức phân bổ gốc của Starburst \\
+$p_{\mathrm{dur}}$ & Thời lượng mô phỏng đo thử (giờ hoặc phút, không vượt thời lượng thật $t_j$) \\
+$p_{\mathrm{nonpreempt}}$ & Tỷ lệ công việc không hỗ trợ tạm dừng và lưu trạng thái \\
+$r_j,\; r_{jk}$ & Tổng đơn giá tài nguyên công việc $j$ ($r_j=\sum_k W_k r_{jk}$) và nhu cầu tài nguyên loại $k$ \\
+$r_{\mathrm{init}}$ & Hệ số rút gọn hạn chờ vòng đầu trong cơ chế lai chọn lọc \\
+$s$ & Hệ số tải tương đối giữa tổng nhu cầu luồng việc và sức chứa cụm nội bộ \\
+$t_j,\; \hat{t}_j$ & Thời lượng chạy thực tế và thời lượng dự báo của công việc $j$ (tính bằng giờ trong công thức; đổi sang phút khi trình bày bảng chi tiết) \\
+$t_{\mathrm{sub}}(j),\; t_{\mathrm{finish}}(j)$ & Thời điểm người dùng nộp và thời điểm hoàn thành thực tế công việc $j$ \\
+$T_{\max}$ & Ngưỡng thăm dò tối đa trên đám mây của \texttt{Star-Wait} ($15$~phút $=0{,}25$~giờ) \\
+$w^*(j),\; w_1(j),\; w_2(j)$ & Hạn chờ tổng quát, hạn chờ vòng đầu cơ chế lai và hạn chờ vòng hai sau thu hồi (giờ) \\
+$W_k$ & Trọng số đơn giá cho loại tài nguyên $k$ ($W_{\mathrm{GPU}}=1$, $W_{\mathrm{CPU}}=1/53$) \\
+$\alpha,\; \alpha_t,\; \beta$ & Hệ số tỷ lệ chờ tĩnh, hệ số cập nhật trực tuyến của bộ điều khiển PI và hệ số chờ tài nguyên \\
+$\gamma$ & Số mũ hiệu chỉnh lũy thừa cho thời lượng dự báo (với $\hat{t}_j$ tính bằng giờ) \\
+$\Delta_{\mathrm{ovh}}(j)$ & Độ trễ phụ trội thu hồi công việc $j$ (phút); chi phí phụ trội quy đổi theo đơn giá $c_j\cdot\Delta_{\mathrm{ovh}}(j)/60$ \\
+$\rho,\; \rho_{\mathrm{cost}}$ & Hệ số tương quan xếp hạng Spearman theo thời lượng và theo chi phí công việc \\
+$\tau_q$ & Ngưỡng phân vị chi phí tốp~$q\%$ được cố định từ tập kiểm định \\
+\end{tabular}\par}
+\end{contentlistingsection}
+
+\end{contentlisting}
+
+% =========================================================================
+% MỞ ĐẦU
+% =========================================================================
+\unnumberedchapter{Mở đầu}
+
+Trong các phòng thí nghiệm đại học và trung tâm nghiên cứu trí tuệ nhân tạo hiện nay, nhu cầu sử dụng bộ xử lý đồ họa (GPU) để huấn luyện mô hình học sâu biến động rất thất thường theo chu kỳ nộp bài, thời hạn công bố hoặc các đợt thử nghiệm ý tưởng mới. Nếu tổ chức đầu tư cụm máy chủ nội bộ đủ lớn để gánh trọn mọi đỉnh tải, phần lớn GPU sẽ nằm nhàn rỗi vào những ngày bình thường và gây lãng phí ngân sách đầu tư ban đầu. Ngược lại, nếu thuê hoàn toàn trên đám mây công cộng (\textit{public cloud}), hóa đơn vận hành sẽ tăng rất nhanh do những tác vụ huấn luyện lớn thường kéo dài hàng chục đến hàng trăm giờ liên tục. Mô hình điện toán đám mây lai (\textit{hybrid cloud}), hay còn gọi là cơ chế tràn tải lên đám mây (\textit{cloud bursting}), dung hòa hai thái cực trên bằng cách xử lý phần việc nền tảng tại cụm nội bộ sẵn có và chỉ thuê thêm máy trên đám mây công cộng khi hàng đợi bị dồn ứ. Thách thức cốt lõi của kiến trúc này nằm ở bộ lập lịch: phải quyết định công việc nào cần giữ lại chờ cụm nội bộ trống chỗ và công việc nào nên đẩy sớm ra đám mây để hóa đơn thuê ngoài giảm mạnh nhất mà thời gian hoàn thành công việc (JCT) trung bình của người dùng không bị kéo dài quá ngưỡng chấp nhận.
+
+Công trình \textit{Starburst: A Cost-aware Scheduler for Hybrid Cloud} công bố tại hội nghị USENIX ATC 2024 đã đề xuất một giải pháp thanh lịch cho bài toán trên thông qua quy tắc chờ tỷ lệ chi phí (\texttt{Compute-Wait}) và cơ chế tự phát hiện công việc dài (\texttt{Star-Wait}) kết hợp thu hồi công việc về lại cụm nội bộ khi có chỗ trống. Dù đạt kết quả rất ấn tượng trên thử nghiệm của nhóm tác giả, khi đưa thuật toán từ bài báo vào vận hành trong một cụm GPU thực tế, báo cáo nhận thấy còn hai giả định quan trọng chưa được kiểm chứng đầy đủ. Thứ nhất, các mô phỏng quy mô lớn trong bài báo hoặc dùng thẳng thời lượng thật của công việc (vốn chưa thể biết trước ở giây phút nộp đơn), hoặc chỉ kiểm tra bằng nhiễu Gaussian đối xứng có kỳ vọng trước cắt biên không lệch khỏi thời lượng thật, trong khi mọi mô hình học máy thực tế trên dữ liệu lệch phải cực đoan đều có xu hướng kéo dự báo của các công việc khổng lồ xuống rất thấp. Thứ hai, cơ chế thu hồi từ đám mây của bài báo mặc định rằng $100\%$ công việc chạy quá $15$~phút đều có thể tạm dừng ngang, lưu trạng thái và khởi động lại ngay tại cụm nhà với phụ trội thời gian và chi phí bằng không --- một giả định thường bị phá vỡ khi hệ thống chạy các tác vụ đóng gói sẵn hoặc nhiều GPU liên nút.
+
+Xuất phát từ vấn đề trên, mục tiêu của báo cáo môn học là tái lập trọn vẹn bộ thí nghiệm công bố của Starburst nhằm kiểm chứng nền tảng đánh giá, sau đó mở rộng điều tra định lượng để giải mã và khắc phục hai giả định thực tiễn vừa nêu trên hai bộ nhật ký cụm GPU quy mô lớn là Helios Venus và Microsoft Philly. Đối tượng nghiên cứu của báo cáo là họ chính sách chờ có giới hạn thời gian trong lập lịch đám mây lai (gồm đẩy ngay, chờ hằng số, chờ theo tài nguyên, chờ theo chi phí và thu hồi vòng hai) cùng các cơ chế cải tiến được đề xuất gồm hồi quy bảo toàn đuôi, hiệu chỉnh lũy thừa, cổng lọc chi phí chọn lọc, mô phỏng đo thử một epoch chọn lọc và điều khiển trực tuyến. Phạm vi nghiên cứu bao phủ các tập dữ liệu sạch lẫn tập dữ liệu thô chứa đầy đủ công việc bị lỗi hoặc bị hủy, dưới các kịch bản mô phỏng rời rạc có kiểm chứng đối xứng.
+
+Để các kết quả đáng tin cậy và có thể kiểm tra lại từng bước, báo cáo sử dụng phương pháp thực nghiệm có đối chứng trên ba nguyên tắc chặt chẽ. Thứ nhất, mọi phép tái lập bài báo gốc chạy trên nguyên bản bộ mô phỏng \texttt{skyburst} không thay đổi bất kỳ dòng logic lập lịch cốt lõi nào, và được đối chiếu tự động bằng cách trích xuất trực tiếp tọa độ đường cong vector nhúng trong tệp PDF công bố để đo khoảng cách hình học chuẩn hóa. Thứ hai, toàn bộ quy trình huấn luyện bộ dự báo và trích xuất đặc trưng tuân thủ tính nhân quả tại thời điểm nộp đơn bằng hàng đợi ưu tiên theo mốc hoàn tất, tách bạch ba tập dữ liệu theo trục thời gian (huấn luyện, kiểm định, kiểm tra) kèm kiểm toán bổ sung C2 lọc chặt các đơn vắt qua mốc cắt. Thứ ba, mọi đánh giá mở rộng đều tách rõ ba thước đo riêng biệt: đường biên đánh đổi Pareto nội suy trên tập kiểm tra, điểm lưới đo thực tế tốt nhất dưới trần ngân sách, và phương án đóng băng tham số hoàn toàn từ tập kiểm định kèm JCT thực đo; các bảng tổng hợp chính và chín lượt quét mở rộng đã qua hai vòng kiểm toán tái tính độc lập và bộ $16$ kiểm thử đơn vị tự động.
+
+Về mặt khoa học, báo cáo chứng minh rằng ngay cả khi giữ nguyên thứ hạng thời lượng hoàn hảo vẫn chưa đủ để bảo toàn hiệu quả lập lịch và hiện tượng co biên độ vùng đuôi là nguyên nhân trực tiếp khiến các mô hình tối ưu sai số logarit thất bại, qua đó giải thích nghịch lý của phép kiểm tra nhiễu đối xứng ở Phụ lục~A.6 bài báo gốc. Về mặt thực tiễn, báo cáo cung cấp sổ tay lựa chọn chính sách rõ ràng theo từng điều kiện hạ tầng: khi nào nên dùng cơ chế thu hồi truyền thống, khi nào nên dùng dự báo bảo toàn đuôi không thu hồi, khi nào nên kết hợp cổng lọc lai để chống mất ổn định trước các công việc không tạm dừng được, và khi nào việc đo thử chọn lọc nhóm $10\%$ công việc nặng nhất mang lại hiệu quả ròng cao nhất trong mô phỏng.
+
+Nội dung còn lại của báo cáo được trình bày trong bốn chương, theo sau bởi phần Kết luận, Phụ lục và Tài liệu tham khảo:
+
+\textbf{Chương 1. Cơ sở lý thuyết và bài toán lập lịch đám mây lai.} Chương này trình bày bối cảnh tràn tải lên đám mây công cộng bằng các ví dụ trực quan cho người mới tiếp cận, hệ thống phương trình các chính sách chờ của Starburst và phân tích chi tiết hai khoảng trống thực tiễn cần giải quyết.
+
+\textbf{Chương 2. Tái lập và kiểm chứng thực nghiệm bài báo Starburst.} Chương này mô tả dữ liệu, quy trình tái lập năm bước tự động và kết quả đối chiếu tọa độ vector trực tiếp trên mười nhóm thí nghiệm từ Hình~7 đến Hình~16 của bài báo gốc, nêu rõ cả phần trùng khớp lẫn các sai khác nhỏ còn tồn tại.
+
+\textbf{Chương 3. Phân tích dữ liệu, phương pháp đề xuất và thiết kế kiểm chứng.} Chương này phân tích đặc trưng phân phối đuôi dài trên dữ liệu cụm GPU thật, đúc kết bài học từ năm hướng thử nghiệm AI trước đó, thiết kế khung trích xuất đặc trưng nhân quả chống rò rỉ tương lai, trình bày các cơ chế đề xuất (hồi quy Tweedie, hiệu chỉnh lũy thừa, cổng lọc chi phí chọn lọc) và mô tả kịch bản bốn mô-đun kiểm chứng mở rộng.
+
+\textbf{Chương 4. Kết quả và thảo luận.} Chương này lần lượt trình bày kết quả chứng minh hiệu ứng co đuôi, biên Pareto trên Helios Venus, kiểm chứng chéo trên Microsoft Philly, độ bền dưới chi phí thu hồi thực tế, kết quả bốn mô-đun nâng cao và bảng tổng hợp ranh giới kết luận cho từng phép kiểm tra.
+
+\textbf{Kết luận.} Phần này tổng kết những đóng góp chính so với mục tiêu đặt ra, chỉ rõ các giới hạn của dữ liệu và phương pháp hiện tại, đồng thời nêu hướng nghiên cứu và triển khai tiếp theo.
+
+% =========================================================================
+% NỘI DUNG CÁC CHƯƠNG
+% =========================================================================
+\input{chapters/ch1_theory}
+\input{chapters/ch2_reproduction}
+\input{chapters/ch3_method}
+\input{chapters/ch4_results}
+
+% =========================================================================
+% KẾT LUẬN
+% =========================================================================
+\unnumberedchapter{Kết luận}
+
+Báo cáo đã hoàn thành lộ trình nghiên cứu từ tái lập có đối chứng bài báo \textit{Starburst} (USENIX ATC 2024) đến phân tích nguyên nhân gốc rễ và đề xuất giải pháp vận hành thực tế trên hai cụm GPU quy mô lớn. So với các mục tiêu ban đầu đặt ra ở phần Mở đầu, công việc đã đạt được bốn kết quả chính sau đây.
+
+Thứ nhất, quy trình tái lập giữ nguyên logic cốt lõi của bộ mô phỏng \texttt{skyburst} đã chạy đủ toàn bộ các lưới quét từ Hình~7 đến Hình~16 của bài báo gốc. Khi đối chiếu trực tiếp tọa độ nét vector trích xuất từ tệp PDF công bố, $10$ trên $14$ chuỗi đường cong đạt sai số hình học chuẩn hóa từ $0{,}00$ đến không quá $9{,}10\times 10^{-9}$, còn $4$ chuỗi có sai lệch từ $2{,}98\times 10^{-3}$ đến $8{,}63\times 10^{-2}$ tại các điểm biên nhưng giữ nguyên bức tranh xu hướng, khẳng định độ tin cậy của môi trường thí nghiệm.
+
+Thứ hai, báo cáo đã giải mã được nghịch lý tại sao một bộ dự báo học máy đạt độ chính xác xếp hạng rất cao nhưng lại thất bại khi đưa vào bộ lập lịch. Trên $65\,912$ công việc GPU của Helios Venus, chỉ $10\%$ công việc đắt nhất (xếp theo chi phí tài nguyên) đã quyết định tới $97{,}60\%$ tổng chi phí mô hình hóa có trọng số trên tập kiểm tra (trong khi $10\%$ công việc dài nhất chiếm $96{,}4\%$ tổng GPU-giờ toàn tập). Hàm mục tiêu tối ưu sai số bình phương trên thang logarit nén trung bình thời lượng dự báo của nhóm $10\%$ dài nhất xuống $11{,}5$ lần, khiến tỷ lệ giữ chờ bị thu hẹp và mức tiết kiệm tụt xuống $40{,}52\%$ (thấp hơn cả quy tắc không dự báo thời lượng là $48{,}69\%$). Việc chuyển sang hồi quy Tweedie hướng tới kỳ vọng có điều kiện $\mathbb{E}[t\mid x]$ kèm hiệu chỉnh lũy thừa đã khôi phục vùng đuôi để đạt trung bình thời lượng nhóm $10\%$ dài nhất $521{,}4$~phút và tỷ lệ tổng chi phí trọng số $1{,}107$, qua đó nâng tiết kiệm lên $58{,}53\%$--$62{,}24\%$ trên Helios và dẫn đầu nhóm dự báo thực tế trên Microsoft Philly ở $12{,}76\%$ và $20{,}17\%$ (tại ngưỡng $+2\%$ và $+5\%$ JCT) mà không cần tạm dừng công việc nào.
+
+Thứ ba, khi phá bỏ giả định thu hồi miễn phí và $100\%$ công việc lưu được trạng thái, cơ chế thu hồi truyền thống Star-Wait mất khả năng bám điểm biên Pareto $+2\%$ JCT ở mốc $75\%$ công việc không tạm dừng được ($0/5$ hạt giống nội suy được; điểm lưới dưới trần còn trung bình $9{,}84\%$, rồi rơi về $0\%$ ở mốc $100\%$) hoặc suy sụp khi phí thu hồi tăng theo số GPU trên cụm quá tải ($0{,}00\%$ ở $+2\%$ JCT trên Helios $48$ nút với mức phí nặng). Cổng lọc chi phí tốp~$10\%$ cố định từ tập kiểm định giúp giải phóng hàng vạn công việc nhỏ ra khỏi hàng đợi ban đầu, giữ mức tiết kiệm ổn định quanh $43{,}4\%$--$44{,}8\%$ ở $+2\%$ JCT qua năm hạt giống ở các mốc trung gian $25\%$--$75\%$ (đạt $46{,}40\%$ ở $0\%$ và $45{,}88\%$ ở $100\%$ đơn định), đồng thời giúp kịch bản mô phỏng có tín hiệu đo thử một epoch chọn lọc cho $9{,}75\%$ công việc nặng nhất đạt mức tiết kiệm ròng $58{,}24\%$ và $75{,}03\%$ theo biên Pareto ($43{,}45\%$ và $52{,}91\%$ khi đóng băng từ tập kiểm định) sau khi khấu trừ $100\%$ chi phí đo thử.
+
+Thứ tư, nhóm đã thực hiện kiểm toán mở rộng qua mô hình điều khiển trực tuyến bám ngân sách JCT, tập dữ liệu thô gồm cả đơn lỗi hoặc bị hủy ($125\,303$ công việc trên Helios và $111\,639$ công việc trên Philly) và mô hình thuê máy ảo rời rạc kèm độ trễ khởi động hai chiều. Kết quả chỉ rõ hai bài học quan trọng: chỉ riêng độ trễ khởi động máy ảo $5$~phút đã làm \texttt{Star-Wait} giảm $4{,}43$ điểm phần trăm tại $+2\%$ JCT ($43{,}62\%$ còn $39{,}19\%$), và khi kết hợp đồng thời bậc máy ảo rời rạc, khởi động $2$~phút cùng phụ trội tỷ lệ GPU ($2\text{ phút}+1\text{ phút/GPU}$), tổng mức suy giảm lên tới $9{,}45$ điểm phần trăm (tụt còn $34{,}17\%$ so với $43{,}96\%$ của dự báo bảo toàn đuôi), còn bộ điều khiển trực tuyến thuần phản hồi theo cửa sổ hoàn tất đạt mức tăng thêm tới $+13{,}79$ điểm phần trăm ở cụm tải nhẹ $80$ nút nhưng vẫn vượt trần ở chế độ quá tải nặng.
+
+Bên cạnh những kết quả trên, báo cáo vẫn còn ba hạn chế cần được ghi nhận trung thực. Trước hết, toàn bộ đánh giá --- bao gồm cả kịch bản mô phỏng tín hiệu đo thử một epoch ở Mô-đun~A --- được thực hiện trên bộ mô phỏng sự kiện rời rạc dựa trên nhật ký lịch sử đã ghi nhận sẵn thời lượng, chưa phản ánh biến động nhiễu hệ thống mạng thực tế tại thời điểm thực thi trực tiếp. Thứ hai, các tập dữ liệu chính sử dụng các công việc kết thúc thành công và phân tích trên tập dữ liệu thô vẫn chưa tách riêng tác động nhân quả của trạng thái lỗi ở mức độ mã nguồn huấn luyện. Thứ ba, bộ điều khiển PI trực tuyến hiện mới quan sát cửa sổ công việc đã hoàn tất nên phản ứng còn chậm khi cụm rơi vào trạng thái quá tải đột ngột.
+
+Từ các hạn chế đó, hướng phát triển tiếp theo của đề tài gồm ba bước cụ thể: (i) bổ sung tín hiệu độ dài hàng đợi tức thời và ước lượng công việc đang chạy dở vào vòng điều khiển trực tuyến nhằm triệt tiêu hiện tượng vượt trần khi cụm quá tải nặng; (ii) tích hợp mô hình dự báo thời lượng và cổng lọc chi phí vào bộ lập lịch cụm thực nghiệm dựa trên Kubernetes hoặc Ray để đo trễ lưu trạng thái thực trên mạng nội bộ và đám mây công cộng; và (iii) kiểm chứng độ ổn định của bộ dự báo khi phân bố tải thay đổi liên tục theo chu kỳ nhiều tháng.
+
+% =========================================================================
+% PHỤ LỤC (đặt trước Tài liệu tham khảo; tham chiếu mẫu trình bày khóa luận/đồ án UET-ĐHQGHN)
+% =========================================================================
+\appendix
+\input{chapters/appendices}
+
+\clearpage
+
+% =========================================================================
+% TÀI LIỆU THAM KHẢO (xếp theo thứ tự ABC họ tác giả)
+% =========================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{\bibname}
+\begin{bibsection}{Tiếng Anh}
+	\bibitem{hu2021helios} Q. Hu, P. Sun, S. Yan, Y. Wen and T. Zhang, ``Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters'', \textit{Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC'21)}, 2021.
+
+	\bibitem{jeon2019philly} M. Jeon, S. Venkataraman, A. Phanishayee, J. Qian, W. Xiao and F. Yang, ``Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads'', \textit{Proceedings of the 2019 USENIX Annual Technical Conference (USENIX ATC'19)}, 2019, pp. 947--960.
+
+	\bibitem{jorgensen1987tweedie} B. J{\o}rgensen, ``Exponential Dispersion Models'', \textit{Journal of the Royal Statistical Society: Series B (Methodological)}, Vol. 49, No. 2, 1987, pp. 127--145 (with discussion, pp. 145--162).
+
+	\bibitem{luo2024starburst} M. Luo, S. Zhuang, S. Vengadesan, R. Bhardwaj, J. Chang, E. Friedman, S. Shenker and I. Stoica, ``Starburst: A Cost-aware Scheduler for Hybrid Cloud'', \textit{Proceedings of the 2024 USENIX Annual Technical Conference (USENIX ATC'24)}, 2024, pp. 37--57.
+
+	\bibitem{prokhorenkova2018catboost} L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush and A. Gulin, ``CatBoost: Unbiased Boosting with Categorical Features'', \textit{Advances in Neural Information Processing Systems (NeurIPS)}, Vol. 31, 2018.
+
+	\bibitem{yang2023skypilot} Z. Yang, Z. Wu, M. Luo, W.-L. Chiang, R. Bhardwaj, W. Kwon, S. Zhuang, F. S. Luan, G. Mittal, S. Shenker and I. Stoica, ``SkyPilot: An Intercloud Broker for Sky Computing'', \textit{Proceedings of the 20th USENIX Symposium on Networked Systems Design and Implementation (NSDI'23)}, 2023.
+\end{bibsection}
+\end{thebibliography}
+
+\end{document}
