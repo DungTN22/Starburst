@@ -9,7 +9,7 @@ declare -A LOG_IDS
 
 echo "=================================================================="
 echo ">>> BẮT ĐẦU CHẠY TỰ ĐỘNG CẢ 4 CHÍNH SÁCH (SWEEPS)"
-echo ">>> Mỗi đợt chạy ~25 jobs, kéo dài ~3-4 phút."
+echo ">>> Mỗi đợt ~108 jobs, kéo dài ~55-60 phút (tổng ~3.5-4 giờ)."
 echo "=================================================================="
 
 for POLICY in "${POLICIES[@]}"; do

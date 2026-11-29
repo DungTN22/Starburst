@@ -1,25 +1,24 @@
 # ==============================================================================
-# Sweep Artifact Eval: Starburst-Note Policy (Star Waiting + Backfilling)
-# w(j) = 1.8 * coeff * CPU. Thoi gian cho ty le truc tiep voi do lon tai nguyen CPU cua job
+# Sweep Artifact Eval: Starburst-Note Policy (Star Waiting + Backfilling) - Scale ~1h/case
 # ==============================================================================
 
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 75 # Sinh jobs trong 75s (~25 jobs tong cong)
+submit_time: 1800 # Nap job trong 30 phut (~120 jobs, tong thoi gian chay ~40-45 phut)
 random_seed: 42 # Seed co dinh de ca 4 policy nhan dung 1 tap jobs nhu nhau
 
 # Job generation parameters
-arrival_dist: uniform
-arrival_param: 3.0 # Cu 3.0 giay sinh 1 job moi
-min_arrival_time: 1
-mean_duration: 50 # Thoi gian chay trung binh 50s
-min_duration: 35 # Thoi gian toi thieu 35s
-max_duration: 65 # Thoi gian toi da 65s
+arrival_dist: poisson
+arrival_param: 240 # Trung binh 15s/job (240 jobs/gio) => ~120 jobs, tai s ~ 1.1 trên cum 24 vCPUs
+min_arrival_time: 3
+mean_duration: 240 # Thoi gian chay trung binh 4 phut
+min_duration: 60 # Toi thieu 1 phut
+max_duration: 600 # Toi da 10 phut
 
-# Resource configuration (Khong che max 4 GPU = 12 vCPUs de vua van node Kind 14 vCPUs)
+# Resource configuration (2*gpus => 2, 4, 8 vCPUs, vua van node Kind 12 vCPUs)
 gpu_dist: [0.6, 0.3, 0.1]
-gpu_sizes: [1, 2, 4] # Tuong ung 3, 6, 12 vCPUs (khong dung 8 GPU de tranh loi Insufficient CPU)
-image: alpine:latest # image root: gcr.io/sky-burst/skyburst:latest
+gpu_sizes: [1, 2, 4]
+image: alpine:latest
 
 # Policy Parameters
 waiting_policy: [star]
@@ -27,7 +26,7 @@ waiting_coeff: -1
 waiting_budget: 0.25
 queue_policy: fifo
 loop: True
-min_waiting_time: 5
+min_waiting_time: 10
 
 # Cluster Parameters
 clusters:
