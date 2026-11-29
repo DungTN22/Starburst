@@ -1,0 +1,40 @@
+00. Tổng quan và kế hoạch tái lập kết quả Starburst
+Báo cáo thực nghiệm — cập nhật ngày 02/11/2026. Mã và kết quả công bố tại nhánh phuc của repo C:\Starburst.
+1. Bài toán và mục tiêu tái lập
+Bối cảnh và trường hợp áp dụng
+Starburst được đặt trong môi trường tính toán lai: một tổ chức sở hữu cluster riêng có năng lực hữu hạn và có thể thuê thêm tài nguyên cloud khi cần. Các job tính toán, chẳng hạn huấn luyện mô hình học máy theo lô, được nhiều người dùng gửi tới và có nhu cầu GPU, CPU, thời gian thực thi khác nhau. Khi job đến dồn dập, cluster có thể hết chỗ dù về dài hạn vẫn có những khoảng tài nguyên nhàn rỗi.
+Trong tình huống này, job mới đến có hai lựa chọn: chờ tài nguyên trên cluster riêng hoặc chuyển lên cloud. Chờ có thể tận dụng tài nguyên đã đầu tư và giảm tiền thuê cloud, nhưng làm tăng thời gian hoàn thành. Chuyển sớm lên cloud có thể giảm thời gian chờ, đồng thời phát sinh chi phí. Cloud bursting là việc dùng cloud để bổ sung năng lực xử lý cho cluster riêng trong những giai đoạn cần thiết.
+Bài toán lập lịch là xác định job nào được chạy trên cluster, mỗi job được phép chờ bao lâu và khi nào cần chuyển sang cloud. Starburst phân bổ ngân sách chờ theo policy và kết hợp cơ chế lập lịch để giảm chi phí cloud trong khi hạn chế mức tăng thời gian hoàn thành job (JCT). Các thí nghiệm đánh giá sự đánh đổi này bằng số liệu, thay vì giả định một policy luôn tốt nhất.
+Trường hợp áp dụng điển hình là phòng nghiên cứu, trường đại học hoặc doanh nghiệp có cluster GPU dùng chung, chạy các job theo lô và có tải biến động. Điều kiện áp dụng là job có thể chờ trong một khoảng thời gian và có thể thực thi trên cả cluster riêng lẫn cloud. Khả năng di chuyển dữ liệu, môi trường phần mềm tương thích và chi phí truyền dữ liệu cũng ảnh hưởng hiệu quả; phần data gravity trong báo cáo khảo sát một giả định về độ trễ dữ liệu.
+Ví dụ minh họa: một phòng nghiên cứu có cluster 64 node. Khi tài nguyên đang được sử dụng hết, job mới phải chờ hoặc thuê cloud. Một job có thể hoàn tất sớm và giải phóng chỗ cho job đang chờ, nên việc chuyển ngay mọi job lên cloud có thể làm tăng chi phí. Ngược lại, cho mọi job chờ quá lâu có thể kéo dài JCT. Con số 64 node trong ví dụ chỉ minh họa một cấu hình; Hình 7 khảo sát nhiều kích thước cluster.
+Mô hình hệ thống
+
+Hình tổng quan. Job được lập lịch trên cluster riêng khi cấp được tài nguyên; nếu chưa có chỗ thì tiếp tục chờ trong ngân sách policy, rồi chuyển lên cloud khi hết hạn. Đây là sơ đồ khái niệm dùng giải thích bài toán, không phải biểu đồ kết quả thí nghiệm.
+Mục tiêu của bản tái lập
+Mục tiêu của bản tái lập là chạy lại các thí nghiệm bằng dữ liệu, simulator và cấu hình tác giả phát hành, sau đó xác định mức độ tái hiện các kết quả trong bài báo. Đánh giá tập trung vào ba câu hỏi: các chính sách tạo ra mức đánh đổi chi phí–hiệu năng như thế nào; từng cơ chế của Starburst đóng vai trò gì; kết luận thay đổi ra sao khi tải, độ biến động hoặc điều kiện thực thi thay đổi.
+Sản phẩm cần đạt là một chuỗi bằng chứng có thể kiểm tra từ dữ liệu đầu vào, cấu hình chạy, checkpoint và metric đến biểu đồ và nhận xét. Việc vẽ được đường cong có hình dáng tương tự là một bước đối chiếu; mức khớp số liệu phải được đánh giá riêng.
+2. Phạm vi thực nghiệm
+Báo cáo này tập trung vào các hình mô phỏng 7–16 thuộc kế hoạch local. Dữ liệu gồm trace Philly, Helios Venus và workload được sinh từ các trace đó. Các thí nghiệm triển khai trên cluster thật, đo giá cloud hiện hành hoặc đề xuất thuật toán lập lịch mới nằm ngoài phạm vi kết quả đang báo cáo.
+Số file upstream có thể khác số hình trong PDF. Ví dụ script fig14.sh và notebook fig14_ablate_robustness.ipynb dùng cho phần burstiness được báo cáo tại Hình 15. Mỗi tab hình phải ghi rõ ánh xạ script–notebook–hình bài báo.
+3. Phương pháp tái lập
+Bước 1 — Xác định điều kiện thí nghiệm. Đọc script, bộ lọc cấu hình và notebook tương ứng; ghi dataset, seed, số job, tải, tài nguyên cluster, policy và warmup. Mã nguồn và trace được nhận diện bằng hash để kiểm soát sự nhất quán giữa các lần chạy.
+Bước 2 — Chạy mô phỏng. Dùng simulator tác giả để tạo kết quả mới. Một cấu hình là một tổ hợp giá trị tham số; sweep là toàn bộ tập cấu hình của thí nghiệm. Ralph lần lượt chạy các cấu hình, lưu checkpoint hoàn chỉnh và ghi log để tiếp tục khi bị gián đoạn.
+Bước 3 — Kiểm tra kết quả. Xác nhận đủ cấu hình, không trùng, hash và simulator_spec khớp, metric hữu hạn. Khi giữ được mảng dữ liệu từng job, tính lại JCT để đối chiếu với scalar do simulator ghi. Trường hợp chỉ có scalar, phạm vi kiểm chứng được ghi rõ.
+Bước 4 — Dựng và đối chiếu biểu đồ. Dùng đúng công thức trong notebook, kiểm tra đơn vị và chuẩn hóa, rồi so với đúng hình trong PDF. Ảnh diagnostic dùng theo dõi tiến độ được tách khỏi hình kết quả. Nguồn của từng nét vẽ và ý nghĩa nét liền/nét đứt phải được chú thích cụ thể.
+Bước 5 — Báo cáo và công bố. Lưu ảnh local, bảng metric, kiểm tra và nhận xét; cập nhật đúng tab Docs và các file gọn trên GitHub. Trace và checkpoint lớn được giữ local. Bản báo cáo giải thích cả kết quả phù hợp lẫn điểm khác với bài báo.
+4. Chỉ tiêu và mức độ kiểm chứng
+JCT (Job Completion Time) là thời gian từ lúc job đến đến khi hoàn tất; thường bằng thời gian chờ cộng runtime. Chi phí cloud biểu diễn tài nguyên được đưa lên cloud theo mô hình tác giả. Cluster utilization phản ánh mức sử dụng tài nguyên cluster. Các phân vị P90/P99 mô tả phần đuôi của phân bố thời gian, trong khi giá trị trung bình mô tả toàn bộ tập job được đo.
+Công thức và đơn vị phải được đọc theo từng notebook. Một trục ghi “$” có thể đã được chia cho giá trị lớn nhất; giá trị chuẩn hóa 0–1 không được diễn giải thành USD tuyệt đối. Các chú thích và sai khác loại này được giải thích ở tab tương ứng.
+5. Phần thực hiện trong bản tái lập
+Thuật toán lập lịch nền tảng thuộc mã tác giả. Công việc của bản tái lập là bổ sung cơ chế điều phối và tiếp tục sweep, kiểm soát nguồn bằng manifest/hash, lưu bằng chứng từng cấu hình, kiểm tra lại metric từ output, ánh xạ đúng notebook với hình bài báo và trình bày kết quả kèm giới hạn. Các phần bổ sung phục vụ tính kiểm tra được của thí nghiệm; không được mô tả như một thuật toán Starburst mới.
+6. Trạng thái và công việc tiếp theo
+Snapshot ngày 02/11/2026, theo status Ralph lúc 15:33:26 Asia/Saigon. Bảng này là mốc báo cáo, không tự cập nhật theo tiến trình.
+Thứ tự tiếp theo: giữ sweep burstiness hiện tại → hoàn tất queue/bin-packing → bổ sung phần thiếu Hình 7 Philly/8 → tổng kiểm tra dữ liệu, biểu đồ và báo cáo. Không khởi chạy controller trùng hoặc bỏ qua hash mismatch để tiếp tục.
+7. Tiêu chí hoàn thành và tổ chức tài liệu
+Mỗi hình chỉ được chốt khi có đủ cấu hình trong phạm vi đã tuyên bố; ảnh sinh từ dữ liệu local; bảng số liệu và kiểm tra; đối chiếu đúng PDF; giải thích kết quả và giới hạn; thời gian chạy có nguồn log; và bản Docs/GitHub đã đồng bộ. Các mục chưa giải quyết phải còn được ghi rõ, kể cả khi simulator đã báo simulation_complete.
+Thời gian được báo cáo theo Asia/Saigon, gồm mốc bắt đầu/kết thúc khi có log và tổng thời lượng các cấu hình thành công. Tổng duration không thay thế elapsed thực của các lượt chạy song song. Gián đoạn, retry và kiểm tra/vẽ được tách riêng khi có phép đo; thiếu số liệu thì ghi chưa có log.
+Tab 01 mô tả nguồn và chuẩn bị dữ liệu; tab 02 trình bày cách chạy và kiểm tra; tab 03 giải thích cơ chế mô phỏng; tab 07–16 báo cáo từng thí nghiệm theo thứ tự: mục tiêu → khái niệm/cách đọc → dữ liệu/tham số → cách chạy → kết quả → bằng chứng → giới hạn.
+Nguồn theo dõi tiến độ: reproduction_results/ralph/status.json, journal.jsonl và log tiến trình. Kế hoạch vận hành đầy đủ được lưu trong reproduction/RALPH_PLAN_VI.md. Việc kết thúc hàng đợi và việc hoàn thành toàn bộ báo cáo là hai mốc riêng.
+
+
+

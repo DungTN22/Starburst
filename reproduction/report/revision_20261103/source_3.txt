@@ -1,0 +1,201 @@
+BÁO CÁO TÁI LẬP THÍ NGHIỆM STARBURST
+Phương pháp thực hiện, công cụ, kết quả và giới hạn
+Bản cập nhật ngày 01/11/2026 — số liệu tiến độ là ảnh chụp tại thời điểm biên soạn.
+
+1. MỤC TIÊU VÀ PHẠM VI
+
+Công việc này nhằm kiểm tra khả năng tái lập các thí nghiệm của Starburst từ mã nguồn và dữ liệu công khai. Câu hỏi chính là: khi dùng cùng simulator, workload, chính sách lập lịch và cách xử lý số liệu của tác giả, kết quả chạy lại có thể hiện các xu hướng và giá trị tương ứng với bài báo hay không?
+
+Phạm vi hiện tại là mô phỏng trên máy local. Đây không phải triển khai cluster GPU thật hay đo hóa đơn cloud thực tế. Đóng góp hiện tại thuộc về tái lập thực nghiệm và kiểm tra kết quả; chưa có thuật toán scheduling mới hay chứng cứ cho thấy hệ thống đã được cải tiến so với tác giả.
+
+Quy trình tổng quát:
+Trace → chuẩn bị/sinh workload → tạo grid cấu hình → chạy simulator → lưu checkpoint và metric → kiểm tra số liệu → vẽ bằng Python/notebook → đối chiếu bài báo.
+
+Cần phân biệt ba loại sản phẩm:
+• Ảnh tham chiếu: ảnh/PDF có sẵn trong repository hoặc bài báo của tác giả.
+• Ảnh local: vẽ từ kết quả của một lượt simulator mới.
+• Ảnh đối chiếu: chồng số liệu local với đường tham chiếu trên cùng hệ trục.
+Việc xuất PDF có sẵn thành PNG chỉ là khôi phục hình, không phải tái lập thí nghiệm. Không dùng mức độ giống nhau về hình thức làm bằng chứng duy nhất cho tính đúng đắn.
+
+2. NGUỒN MÃ VÀ TỔ CHỨC DỰ ÁN
+
+Baseline upstream: 39a380a451619dd99bb03bbab14b8012f3f2bd4b.
+Repository sử dụng: https://github.com/DungTN22/Starburst/tree/phuc
+Mã bổ sung: thư mục reproduction/; báo cáo và ảnh: reproduction/report/.
+
+Các thành phần chính của tác giả:
+• skyburst/job_generator.py: xử lý trace và sinh workload.
+• skyburst/simulator.py: vòng mô phỏng, điều phối sự kiện và tính metric.
+• skyburst/cluster.py: mô hình cluster, tài nguyên node và phép thử xếp job.
+• skyburst/waiting_policy.py: công thức ngân sách chờ.
+• skyburst/filter_config.py: lọc các tổ hợp cấu hình đúng thí nghiệm.
+• simulator_scripts/: tham số sweep cho từng hình.
+• skyburst/notebooks/: xử lý log, chuẩn hóa và vẽ đồ thị.
+
+Bộ adapter nằm ngoài simulator, giúp chạy trên môi trường local, lưu checkpoint và kiểm tra kết quả. Hash source và dữ liệu trong manifest dùng để truy vết phiên bản đã chạy. Khi kiểm chứng phải đọc manifest của chính lượt chạy, không chỉ nhìn nhánh Git hiện tại.
+
+3. TÁC GIẢ MÔ PHỎNG HỆ THỐNG NHƯ THẾ NÀO?
+
+Simulator sử dụng mô phỏng sự kiện rời rạc. Chương trình theo dõi các job và tài nguyên bằng dữ liệu trong bộ nhớ; không thực sự thực thi tác vụ học máy trên GPU.
+
+Mỗi job có thời điểm đến, runtime, yêu cầu GPU/CPU, chi phí theo mô hình, trạng thái và thời điểm bắt đầu. Cluster được mô hình hóa bằng nhiều node có tài nguyên giới hạn. Kiểm tra khả năng xếp job diễn ra ở cấp node, nên tổng GPU trống lớn chưa chắc bảo đảm xếp được một job cụ thể.
+
+Tại mỗi thời điểm mô phỏng, chương trình thực hiện:
+(1) Thu hồi tài nguyên của job đã hoàn tất trên cluster.
+(2) Xử lý job trong queue đã hết ngân sách chờ, chuyển sang cloud theo policy.
+(3) Nhận job mới đến và tính deadline từ waiting policy.
+(4) Sắp xếp queue theo FIFO hoặc thuật toán được cấu hình.
+(5) Thử cấp tài nguyên cho job bằng thuật toán bin-packing.
+(6) Áp dụng cơ chế OO, backfill hoặc giới hạn queue nếu cấu hình yêu cầu.
+(7) Nhảy đến sự kiện tiếp theo.
+
+Thời điểm tiếp theo là giá trị nhỏ nhất trong: job mới đến, job trên cluster kết thúc, hoặc job đang chờ hết hạn. Vì không cần đi qua từng giây, simulator có thể xử lý workload dài nhanh hơn thời gian thực.
+
+Cloud trong simulator được xử lý thông qua thời gian bắt đầu, runtime và quy tắc chi phí. Không có bước khởi tạo VM cloud thật. Những yếu tố không được mô hình hóa trong mã không được xem là đã kiểm chứng bằng thí nghiệm này.
+
+4. CÁC POLICY VÀ CƠ CHẾ OUT-OF-ORDER
+
+No-Wait: ngân sách chờ bằng 0. Tại sự kiện job đến, simulator vẫn thử xếp vào cluster theo thứ tự xử lý; job không được xếp sẽ chuyển cloud theo cơ chế hết hạn.
+Constant-Wait: tất cả job có cùng ngân sách chờ cố định.
+Runtime-Wait: ngân sách chờ tỷ lệ với runtime.
+Resource-Wait: ngân sách chờ tỷ lệ với số GPU yêu cầu.
+Compute-Wait: ngân sách chờ tỷ lệ với chi phí tính toán của job theo mô hình.
+
+Công thức khái quát: deadline = arrival + runtime + waiting_budget. Thời điểm hết chờ là deadline − runtime. Hệ số của từng policy lấy từ script/notebook tương ứng; không có một bộ hệ số duy nhất áp dụng cho mọi hình.
+
+OO (out-of-order): khi job đầu queue không xếp được, simulator tiếp tục xét các job phía sau. Nếu không bật OO, việc xét queue dừng tại job bị chặn. OO có thể tận dụng tài nguyên còn trống nhưng thay đổi thời gian chờ giữa các job.
+
+Một số biến thể có job-offloading, bộ lọc CPU hoặc cơ chế đưa job dài từ cloud trở lại cluster. Các nhãn Starburst, Star-Wait, Compute-Wait và No-TE phải được đối chiếu với tham số thực tế trong từng hình; không thể suy ra hoàn toàn chỉ từ tên hiển thị.
+
+Ví dụ minh họa, không phải số đo: cluster đang kín lúc 10:00 và sẽ có đủ tài nguyên lúc 10:20. Job A cần chạy 2 giờ. No-Wait có thể đưa A lên cloud ngay; Constant-Wait 30 phút cho phép A chờ rồi chạy cluster lúc 10:20. Trường hợp sau giảm sử dụng cloud nhưng tăng JCT 20 phút. Đây là sự đánh đổi mà các đồ thị khảo sát.
+
+5. DỮ LIỆU ĐẦU VÀO VÀ KHẢ NĂNG LẶP LẠI
+
+Hai nguồn trace chính là Helios Venus và Philly. Helios cần cluster_log.csv; Philly cần cluster_job_log. Loader và bước xử lý của tác giả được giữ để bảo toàn tiêu chí chọn job.
+
+Figure 7 sử dụng trace sau xử lý. Với các thí nghiệm helios_gen/philly_gen, chương trình lấy mẫu đặc điểm job từ trace và sinh thời điểm đến theo cấu hình arrival rate, CV và seed. Vì thế workload sinh từ trace không đồng nghĩa phát lại nguyên chuỗi thời điểm đến của trace gốc.
+
+Một configuration là một tổ hợp điều kiện chạy: workload, cluster size, policy, waiting factor, queue, loop, threshold và các cờ bổ sung. Mỗi configuration xử lý nhiều job; 156 configurations không có nghĩa 156 jobs.
+
+Seed được cố định theo script, ví dụ Figure 9 dùng 1994; các sweep Pareto Figure 10 dùng 1337. Seed hỗ trợ khả năng lặp lại nhưng vẫn phải kiểm soát cùng dữ liệu, mã nguồn, bộ tham số và môi trường phần mềm.
+
+Warmup thường là 5.000 job mỗi đầu. Khi audit phải giữ đúng điều kiện biên của tác giả: bộ lọc chỉ số job có cận trên inclusive, nên không được tự giả định số job đo luôn bằng N − 10.000. Code giữ nguyên quy tắc để so sánh cùng cách tính.
+
+6. ĐÃ ĐIỀU CHỈNH NHỮNG GÌ SO VỚI MÃ BAN ĐẦU?
+
+Phần được giữ: logic simulator, cấp tài nguyên, waiting policy, filter và công thức metric trong skyburst. Các runner gọi trực tiếp simulator này; không sửa tọa độ kết quả để ép hình khớp.
+
+Phần bổ sung:
+• Adapter Python chọn trace và output path, thay cho phụ thuộc môi trường shell ban đầu.
+• Manifest lưu grid, seed, hash source và hash trace.
+• Checkpoint theo từng cấu hình; ghi file tạm rồi đổi tên khi hoàn tất.
+• Resume bỏ qua cấu hình đã hoàn thành khi trạng thái tương thích.
+• CSV, log và status để kiểm tra tiến độ và metric.
+• Vòng Ralph điều phối lần lượt các sweep, thử lại tối đa 3 lần và giữ lại checkpoint khi lỗi.
+• Công cụ dựng hình local, trích đường PDF và so sánh dữ liệu.
+
+Các sửa lỗi tham số đã xác định: contant-0.25 → constant-0.25; inear_capacity... → linear_capacity...; xử lý dấu nối dòng shell thừa. Các cấu hình trùng hoàn toàn chỉ chạy một lần. Những thay đổi này phải được ghi trong manifest vì chúng làm khác danh sách thực thi so với script lỗi nguyên bản.
+
+Các lượt smoke giảm số job hoặc node chỉ để kiểm tra pipeline, được lưu riêng. Không dùng chúng để kết luận tái lập đầy đủ. Resume checkpoint cũ thiếu hash source không có mức bảo đảm provenance bằng manifest mới; khi đưa vào kết luận phải nêu hạn chế này.
+
+7. TỪ METRIC ĐẾN BIỂU ĐỒ
+
+JCT_i = start_i − arrival_i + runtime_i. Mean JCT lấy trung bình trên tập job đo sau quy tắc warmup.
+Tiết kiệm tương đối (%) = 100 × (1 − cost_policy/cost_No-Wait), với baseline cùng điều kiện chạy. Một số notebook áp dụng ngưỡng hoặc cắt giá trị; khi vẽ phải giữ và mô tả đúng quy tắc của hình đó.
+Figure 7 sử dụng hệ số 2,5 trong notebook để đổi chênh lệch cost sang USD; đây không phải phép đo hóa đơn cloud hay bảng giá hiện tại.
+Figure 9 chuẩn hóa chênh lệch tiết kiệm theo giá trị lớn nhất; trục 1,0 không có nghĩa giảm 100% chi phí. Khi sweep còn thiếu, mẫu số lớn nhất có thể thay đổi.
+Đường Pareto Figure 10 thể hiện JCT và cloud cost chuẩn hóa khi thay waiting factor. Nhãn Cloud Cost (%) trong notebook hiện hiển thị thang 0–1; phải đọc là tỷ lệ chuẩn hóa thay vì tự hiểu số 1 là 1%.
+
+Mỗi cấu hình tạo điểm dữ liệu. Code gom theo policy và sắp theo biến khảo sát trước khi vẽ. Màu, marker và nét chỉ biểu diễn dữ liệu đã tính; chúng không phải nguồn tạo ra kết quả.
+
+8. QUY TRÌNH CHẠY VÀ KIỂM CHỨNG
+
+Bước 1: xác nhận source, trace, phiên bản phần mềm và grid từ script gốc.
+Bước 2: chạy dry-run để kiểm tra số cấu hình sau filter.
+Bước 3: chạy smoke riêng để phát hiện lỗi đường dẫn, loader và output.
+Bước 4: chạy full, giữ nguyên tham số và ghi checkpoint.
+Bước 5: kiểm tra đủ cặp cấu hình, job count, giá trị hữu hạn và metadata.
+Bước 6: khi có mảng job, tính lại JCT để đối chiếu metric đã lưu.
+Bước 7: dựng hình từ CSV/checkpoint theo notebook tương ứng.
+Bước 8: kiểm tra đơn vị, chuẩn hóa và nguồn đường tham chiếu trước khi đo độ lệch.
+
+Khớp input không chứng minh simulator đúng; metric tự tính lại khớp chỉ xác nhận nhất quán nội bộ. Vẽ gần giống chưa chứng minh trùng kết quả tác giả. Muốn kết luận mạnh hơn cần cùng điều kiện và đối chiếu số theo từng cấu hình.
+
+9. KẾT QUẢ VÀ PHẠM VI ĐÃ XÁC NHẬN
+
+Figure 7 Helios: đã có lượt full 170.384 job, 32 kích thước cluster × 5 policy = 160 cấu hình. Đã kiểm tra đủ cặp policy/node và tổng GPU-hour/arrival span theo notebook. Tại 64 node, Starburst local có mean JCT khoảng 1,5341 giờ, giảm cost khoảng 67,45% so với No-Wait local; JCT tăng khoảng 1,95%. Đây là kết quả local, chưa có log số tác giả để đối chiếu từng điểm. Figure 7 Philly chưa có bằng chứng full trong báo cáo đã công bố.
+
+Figure 8: snapshot báo cáo cũ gồm 40/80 Philly và 58/73 Helios. Trong snapshot đó, 90/92 điểm trong khung trùng một đỉnh cùng policy trích từ bài báo trong ngưỡng 1e-7 trên hai tọa độ. Đây là kiểm tra trùng tọa độ sau trích PDF, không chứng minh cùng waiting factor. Các cấu hình mới phát sinh sau snapshot không tự cập nhật bảng này. Không gọi sweep là full khi chưa đủ checkpoint.
+
+Figure 9: lần kiểm tra lúc biên soạn đã có 153/156 cấu hình; full chưa hoàn tất. Grid gồm 26 arrival rate × 6 policy, 300.000 job/cấu hình. Ảnh đang chạy được coi là tạm thời vì chuẩn hóa có thể đổi khi thêm cấu hình.
+
+Figure 10a waiting-policy Pareto: đã xong 88/88 cấu hình riêng biệt, 300.000 job/cấu hình. Ảnh local đã dựng bằng cells 3 và 4 của notebook gốc. Tính lại mean JCT từ cả 88 checkpoint có sai lệch lớn nhất khoảng 1,823 × 10^−12 giờ so với metric đã lưu. Kiểm tra này chưa phải sai số với bài báo.
+
+Figure 10b OO/No-OO: lần kiểm tra lúc biên soạn sweep đang chạy tại chỉ số 59/74, chưa hoàn thành toàn bộ. Các hình sau được xếp hàng trong Ralph. Số liệu tiến độ là snapshot, không phải trường cập nhật trực tiếp.
+
+ĐÍNH CHÍNH SỐ HÌNH: hai biểu đồ Cost Savings và JCT theo System Load đã ghép trước đây thuộc Figure 9. Figure 10 dùng notebook fig10_ablate_pareto.ipynb, gồm các phân tích Pareto. Ảnh ghép cũ gọi cả ba biểu đồ là Figure 10 không được dùng làm bằng chứng đúng số hình.
+
+10. HƯỚNG DẪN CHẠY LẠI
+
+Từ terminal, clone nhánh phuc và cài dependencies:
+git clone -b phuc https://github.com/DungTN22/Starburst.git
+cd Starburst
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r reproduction/requirements.txt
+
+Trên Linux/Colab, thay bước activate bằng source .venv/bin/activate nếu dùng venv. Cần đưa trace vào môi trường chạy; notebook của tác giả chỉ đọc log có sẵn sẽ không tự chạy lại simulator.
+
+Figure 7 Helios:
+python reproduction/fig07/run_helios.py --trace-dir PATH_TO_VENUS --workers 2 --out reproduction_results/fig07_helios
+Thêm --resume khi tiếp tục cùng output; dùng --dry-run để kiểm tra grid mà chưa cần trace.
+
+Figure 8 Philly:
+python reproduction/fig08/run_fig8.py --dataset philly --trace-dir PATH_TO_PHILLY --out reproduction_results/fig08
+Chạy lại cùng lệnh để tiếp tục. Với Helios, thay --dataset helios và đường dẫn trace.
+
+Figure 9:
+python reproduction/fig09/run_fig9.py --trace-dir PATH_TO_VENUS
+Mặc định full 300.000 job/cấu hình. Các configuration hoàn thành được giữ trong reproduction_results/fig09/.
+
+Ralph cho các sweep sau:
+python reproduction/ralph_figures.py --dry-run
+python reproduction/ralph_figures.py --smoke
+python reproduction/ralph_figures.py
+Runner Ralph hiện dùng loader với trace tại ~/HeliosData/data/Venus và ~/philly-traces/trace-data. Cần chuẩn bị đúng vị trí trên máy chạy. Chỉ chạy một controller vào cùng output; không xóa lock khi PID còn hoạt động.
+
+Dựng Figure 10a sau khi đủ checkpoint:
+python reproduction/render_fig10_waiting.py
+
+Đối chiếu Figure 8: dùng cùng output directory qua biến STARBURST_FIG8_RESULTS, chạy plot_fig8.py, extract_reference_curves.py, verify_paper_figure.py --paper PATH_TO_PAPER.pdf, audit_raw_results.py và compare_fig8.py trong reproduction/fig08/.
+
+11. BẰNG CHỨNG, ẢNH VÀ CÁCH TRUY VẾT
+
+Báo cáo và ảnh công bố:
+https://github.com/DungTN22/Starburst/blob/phuc/reproduction/report/REPORT_VI.md
+
+Figure 7 local: reproduction/report/figures/figure7_helios_local.png.
+Figure 10a local: reproduction/report/fig10_local/figure10a_waiting_policy_local.png.
+Metric và audit Figure 10a: waiting_policy_metrics.csv, waiting_policy_audit.csv, checks.json trong cùng thư mục.
+Figure 8: CSV từng điểm, vector tham chiếu, provenance và snapshot nằm trong reproduction/report/evidence/.
+Log đang chạy: reproduction_results/fig09_full_stdout.log; reproduction_results/ralph/status.json; journal.jsonl và các thư mục sweep.
+
+Ảnh và các file nhỏ phục vụ kiểm tra được đưa vào report/GitHub. Raw trace và checkpoint lớn giữ local. Các ảnh PDF upstream được giữ riêng với nhãn tham chiếu; không thay tên thành local simulation. Đường nét liền/đứt trong ảnh đối chiếu chỉ có ý nghĩa khi caption xác định rõ nguồn từng đường.
+
+12. ĐÓNG GÓP THỰC TẾ VÀ GIỚI HẠN
+
+Đóng góp của bản tái lập là làm rõ đường đi từ script tới simulator và hình, xây dựng quy trình chạy có thể tiếp tục khi ngắt, ghi provenance, khôi phục thí nghiệm trên môi trường local và cung cấp kiểm tra output có thể xem lại. Đây là đóng góp về tái lập và chất lượng bằng chứng, không phải đổi mới thuật toán.
+
+Chưa được kết luận: toàn bộ hình đã tái lập; mọi đường đều khớp 100%; chi phí simulator là chi phí cloud thực tế; kết quả một seed chứng minh độ bền vững thống kê; hoặc policy mới tốt hơn tác giả.
+
+Nếu muốn phát triển thành nghiên cứu mới, có thể khảo sát ảnh hưởng của sai số runtime và đề xuất policy ít phụ thuộc dự đoán. Tuy nhiên tác giả đã có time_estimator_error; cần đối chiếu thí nghiệm đã công bố trước khi xác định tính mới. Hướng này hiện chỉ là đề xuất, chưa triển khai và chưa có kết quả cải tiến.
+
+13. GỢI Ý TRÌNH BÀY KHI BÁO CÁO
+
+Có thể trình bày trong 5 ý: vấn đề chi phí–JCT; cách simulator vận hành theo sự kiện; dữ liệu và grid; kết quả đã chạy kèm bằng chứng; giới hạn và bước tiếp theo.
+
+Đoạn thuyết trình mẫu:
+“Em tái lập các thí nghiệm Starburst bằng simulator công khai của tác giả. Hệ thống mô phỏng job đến, chờ, được cấp tài nguyên hoặc chuyển lên cloud. Em giữ logic mô phỏng, bổ sung runner có checkpoint và ghi lại tham số, dữ liệu, phiên bản nguồn. Kết quả được vẽ từ metric local, kiểm tra nội bộ và đối chiếu tham chiếu ở những phần đủ bằng chứng. Đóng góp hiện tại là quy trình tái lập và kiểm chứng; em chưa đề xuất thuật toán scheduling mới và chưa kết luận tất cả các hình đã khớp.”
+
+
+

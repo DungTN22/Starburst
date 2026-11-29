@@ -1,0 +1,567 @@
+[
+  {
+    "tabIndex": 4,
+    "old": "Mạch trình bày: Mục tiêu → Kết quả cần khôi phục → Tham số → Dữ liệu → Cách thực hiện → Căn cứ đánh giá → Kết quả và giới hạn.",
+    "new": "Phần này trình bày mục tiêu, cách tổ chức thí nghiệm, dữ liệu đầu vào, kết quả và căn cứ đánh giá Hình 7."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Sơ đồ quy trình thực nghiệm: mỗi trace chạy riêng 160 cấu hình; simulator tạo dữ liệu local để tính metric và dựng bốn biểu đồ. Đây là mô hình phương pháp, không phải bằng chứng các điểm đã khớp PDF. Riêng Philly còn sai khác arrival span giữa trace local và hằng notebook, được nêu trong phần giới hạn.",
+    "new": "Mỗi bộ dữ liệu Helios và Philly được chạy riêng với 160 cấu hình. Chương trình mô phỏng ghi kết quả từng cấu hình để tính các chỉ số và dựng bốn biểu đồ. Với Philly, khoảng thời gian giữa job đầu và job cuối còn khác giá trị trong notebook; ảnh hưởng của sai khác này được trình bày ở mục giới hạn."
+  },
+  {
+    "tabIndex": 4,
+    "old": "“Thiết kế sweep” là lập danh sách các cấu hình để chạy thử mô phỏng một cách có hệ thống. Sweep nghĩa là quét qua các tổ hợp tham số.",
+    "new": "Quét tham số (sweep) là chạy mô phỏng lần lượt với các tổ hợp tham số đã xác định. Trong Hình 7, mỗi tổ hợp gồm một kích thước cluster và một chính sách chờ."
+  },
+  {
+    "tabIndex": 4,
+    "old": "1. Mục tiêu: vì sao cần tái lập Hình 7?",
+    "new": "1. Mục tiêu thí nghiệm"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Mục tiêu là chạy lại thí nghiệm tạo ra Hình 7 của bài báo bằng mã nguồn và dữ liệu công khai, rồi kiểm tra xem kết quả local có thể hiện đúng sự đánh đổi giữa chi phí cloud, thời gian hoàn thành job và mức sử dụng GPU hay không.",
+    "new": "Thí nghiệm sử dụng mã nguồn và dữ liệu công khai của tác giả để đánh giá sự đánh đổi giữa chi phí thuê cloud, thời gian hoàn thành công việc và mức sử dụng GPU khi tải hệ thống thay đổi."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Việc này giúp kiểm tra khả năng lặp lại của phương pháp đã công bố, hiểu cách Starburst vận hành và tạo một bộ kết quả có thể truy vết. Đây là bước xây dựng nền thực nghiệm trước khi nghiên cứu cải tiến; bản tái lập hiện tại chưa đề xuất thuật toán mới.",
+    "new": "Bản tái lập cung cấp số liệu có thể truy nguyên về dữ liệu, cấu hình và mã nguồn, đồng thời làm cơ sở để nghiên cứu các cải tiến sau này. Phạm vi hiện tại là kiểm tra và trình bày lại phương pháp đã công bố."
+  },
+  {
+    "tabIndex": 4,
+    "old": "2. Cần khôi phục kết quả nào, và kết quả đó biểu hiện điều gì?",
+    "new": "2. Nội dung đánh giá và cách đọc hình"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Hình 7 so sánh năm cấu hình khi tải hệ thống thay đổi. Câu hỏi cần kiểm tra là: Starburst giảm sử dụng cloud được bao nhiêu, phải chờ thêm bao lâu và có tận dụng cluster tốt hơn baseline không?",
+    "new": "Hình 7 so sánh năm cấu hình hệ thống ở nhiều mức tải. Ba nội dung đánh giá là mức giảm chi phí cloud, mức tăng thời gian hoàn thành công việc (JCT) và khả năng tận dụng GPU của cluster."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ý nghĩa của cả hình: một chính sách có lợi khi tiết kiệm cloud cost mà mức tăng JCT vẫn phù hợp với mục tiêu sử dụng. Utilization giúp giải thích mức độ tận dụng cluster. Không kết luận chỉ từ một biểu đồ chi phí.",
+    "new": "Chi phí và JCT cần được xem xét cùng nhau: một cấu hình phù hợp khi mức tiết kiệm đáp ứng yêu cầu chi phí và thời gian hoàn thành vẫn nằm trong giới hạn chấp nhận được. Mức sử dụng GPU giúp giải thích khả năng tận dụng tài nguyên nội bộ."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Trục X chung — System load: s = tổng GPU-hour / (khoảng thời gian arrival × số node × 8). GPU-hour được tính từ số GPU yêu cầu nhân runtime. s là tỷ lệ không có đơn vị, không phải giây hay tỷ lệ GPU đang bận.",
+    "new": "Trục X chung biểu diễn tải hệ thống s = tổng GPU-hour / (khoảng thời gian giữa job đầu và job cuối × số node × 8). Một GPU-hour tương ứng một GPU hoạt động trong một giờ. Tải s là tỷ lệ giữa nhu cầu tính toán trung bình và năng lực GPU danh nghĩa của cluster."
+  },
+  {
+    "tabIndex": 4,
+    "old": "3. Các tham số thí nghiệm được chọn như thế nào?",
+    "new": "3. Thiết lập thí nghiệm"
+  },
+  {
+    "tabIndex": 4,
+    "old": "loop=1 cho phép xét tiếp job phía sau khi job đầu chưa xếp được. Hệ số 0,04 và 0,234 nhân với đại lượng khác nhau; không phải thời gian chờ cố định có thể so trực tiếp. Các cấu hình lấy từ tác giả, không điều chỉnh để ép đường cong khớp.",
+    "new": "Tham số loop=1 cho phép xét tiếp các job phía sau khi job đầu hàng chưa được cấp tài nguyên. Hệ số 0,04 và 0,234 thuộc các chính sách có công thức khác nhau, nên cần đọc cùng công thức tính thời gian chờ. Các cấu hình được lấy từ mã công khai của tác giả."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Lưu ý so sánh: Figure 7 so các cấu hình hệ thống hoàn chỉnh, khác cả waiting policy, OO, queue limit và offloading. Muốn tách đóng góp riêng từng cơ chế phải xem thí nghiệm ablation.",
+    "new": "Hình 7 đánh giá các cấu hình hoàn chỉnh, trong đó chính sách chờ, cơ chế xét job ngoài thứ tự (OO), giới hạn hàng đợi và cách chuyển job lên cloud có thể khác nhau. Các thí nghiệm ablation ở những hình sau khảo sát riêng ảnh hưởng của từng thành phần."
+  },
+  {
+    "tabIndex": 4,
+    "old": "4. Dữ liệu đầu vào là gì và được kiểm tra ra sao?",
+    "new": "4. Dữ liệu và kiểm tra đầu vào"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Phần đã tái lập dùng Helios Venus, đọc file cluster_log.csv bằng loader của tác giả. Sau xử lý có 170.384 job. Mỗi job cung cấp thời điểm đến, runtime và yêu cầu GPU/CPU; simulator dùng các trường này để tính khả năng chạy local, thời gian chờ và cloud cost.",
+    "new": "Dữ liệu Helios Venus được đọc từ cluster_log.csv bằng hàm nạp dữ liệu của tác giả, thu được 170.384 job sau xử lý. Dữ liệu Philly được đọc từ cluster_job_log, thu được 83.154 job. Mỗi job có thời điểm đến, thời gian chạy và yêu cầu GPU/CPU để mô phỏng việc cấp tài nguyên, chờ và chuyển lên cloud."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Đây là trace replay sau xử lý; không phải workload 300.000 job sinh mới như một số sweep Figure 9/10. Vì paper còn đánh giá Philly, kết quả Helios không đại diện cho toàn bộ Hình 7.",
+    "new": "Hình 7 sử dụng lịch đến của job trong dữ liệu đã xử lý để phát lại quá trình vận hành. Mỗi trace được đánh giá riêng, vì đặc điểm tải và phân bố công việc của Helios và Philly khác nhau."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Nhóm giữ logic simulator; runner bổ sung việc chọn đường dẫn, lưu checkpoint, resume và kiểm tra output. Hình là tổng hợp của cả lượt chạy, không phải ảnh chụp một thời điểm mô phỏng.",
+    "new": "Chương trình mô phỏng giữ nguyên logic của tác giả. Phần mã chạy thí nghiệm bổ sung lựa chọn đường dẫn, lưu kết quả sau từng cấu hình, chạy tiếp sau gián đoạn và kiểm tra đầu ra. Mỗi điểm trên hình tổng hợp kết quả của một lượt mô phỏng."
+  },
+  {
+    "tabIndex": 4,
+    "old": "6. Đánh giá kết quả dựa vào đâu?",
+    "new": "6. Chỉ số và phương pháp đánh giá"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Baseline là No-Wait cùng workload và cùng số node. Không so một policy ở 64 node với baseline ở 80 node.",
+    "new": "Mốc so sánh là No-Wait trên cùng bộ công việc và cùng số node. Cách ghép này giúp so sánh các chính sách trong cùng điều kiện tài nguyên."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Notebook đặt tỷ lệ tiết kiệm hiển thị bằng 0 khi cost No-Wait ≤ 10.000; CSV vẫn lưu tỷ lệ thô. Hệ số 2,5 không phải hóa đơn cloud hiện tại. Mean JCT không phản ánh đầy đủ job chậm ở đuôi phân phối.",
+    "new": "Theo notebook, tỷ lệ tiết kiệm hiển thị bằng 0 khi chi phí No-Wait ≤ 10.000; CSV vẫn lưu tỷ lệ tính trực tiếp. Hệ số 2,5 là quy ước đổi chi phí của mã phát hành. JCT trung bình phản ánh kết quả chung của tập job; các job hoàn thành chậm được khảo sát thêm bằng phân vị ở Hình 12."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Nếu có số tham chiếu, cần báo cáo độ lệch tuyệt đối và tương đối theo từng cấu hình. Khi giá trị tham chiếu bằng 0, không dùng tỷ lệ phần trăm chia cho 0. Không tự đặt ngưỡng rồi khẳng định đạt mà chưa đo. Nhìn giống hình chỉ là kiểm tra trực quan.",
+    "new": "Mức độ phù hợp với bài báo được đánh giá bằng độ lệch tuyệt đối và tương đối của các chỉ số trên cùng cấu hình, khi có số liệu tham chiếu. Với giá trị tham chiếu bằng 0, dùng độ lệch tuyệt đối. So sánh trực quan cho biết mức tương đồng về xu hướng; kết luận khớp số từng điểm cần số liệu đối chiếu tương ứng."
+  },
+  {
+    "tabIndex": 4,
+    "old": "7. Kết quả local hiện biểu hiện điều gì?",
+    "new": "7. Kết quả tái lập và phân tích"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ví dụ tại 64 node, s ≈ 0,7783:",
+    "new": "Với Helios, tại 64 node, tải s ≈ 0,7783:"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Diễn giải điểm 64 node: Starburst giảm cost khoảng 67,45%, JCT tăng khoảng 1,95% (1,76 phút), utilization tăng từ 70,82% lên 78,11%. Đây là sự đánh đổi chi phí–thời gian thuận lợi tại điểm này. Không suy rộng tỷ lệ đó cho mọi tải hoặc trace Philly.",
+    "new": "Tại điểm Helios 64 node, Starburst giảm chi phí khoảng 67,45%, JCT tăng khoảng 1,95% (1,76 phút), mức sử dụng GPU tăng từ 70,82% lên 78,11%. Kết quả cho thấy sự đánh đổi chi phí–thời gian thuận lợi ở cấu hình này; mức cải thiện thay đổi theo tải và bộ dữ liệu."
+  },
+  {
+    "tabIndex": 4,
+    "old": "No-SJ có tiết kiệm −2,33%, tức cost cao hơn baseline 2,33%; giữ nguyên điểm này trong kết quả. Không bỏ điểm bất lợi để làm hình giống kỳ vọng.",
+    "new": "Cấu hình No-SJ có tỷ lệ tiết kiệm −2,33%, tương ứng chi phí cao hơn No-Wait 2,33% tại điểm đang xét. Kết quả này cho thấy một biến thể có thể bất lợi trong một số điều kiện tải."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Đã làm: chạy đủ Figure 7 Helios, xuất số liệu và hình local, kiểm tra grid và các tổng workload. Chưa làm được: đối chiếu số từng cấu hình với log gốc và xác nhận tái lập đầy đủ cả Philly.",
+    "new": "Cả Helios và Philly đã hoàn tất 160/160 cấu hình, có số liệu, ảnh và kiểm tra đầu ra. Phần đối chiếu số từng cấu hình với log gốc của tác giả còn thiếu. Riêng Philly cần giải thích thêm sai khác khoảng thời gian trace trước khi kết luận mức độ phù hợp đầy đủ với bài báo."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Đóng góp hiện tại là quy trình tái lập có thể truy vết và kiểm tra. Không gọi đây là cải tiến thuật toán Starburst hoặc bằng chứng trùng paper 100%.",
+    "new": "Kết quả của bản tái lập là một quy trình có thể chạy lại, có dữ liệu kiểm tra đi kèm và có ghi nhận các sai khác so với nguồn tham chiếu."
+  },
+  {
+    "tabIndex": 4,
+    "old": "BỔ SUNG KẾT QUẢ PHILLY — 03/11/2026",
+    "new": "Kết quả trên dữ liệu Philly — cập nhật 03/11/2026"
+  },
+  {
+    "tabIndex": 4,
+    "old": "GIỚI HẠN CẦN GIẢI THÍCH: Tổng GPU-hours local 1155998,7727777779 khớp hằng notebook, nhưng khoảng thời gian arrival local là 2613,525 giờ, khác hằng notebook 2559,3205555555555 giờ. Ảnh vẫn dùng quy tắc tải của notebook để đối chiếu; chưa giải quyết nguồn sai khác thời gian. Không kết luận tái lập trọn vẹn/khớp số liệu bài báo chỉ từ ảnh này.",
+    "new": "Giới hạn của kết quả Philly: tổng GPU-hours là 1155998,7727777779, khớp giá trị trong notebook. Tuy nhiên, khoảng thời gian trace local là 2613,525 giờ, trong khi notebook dùng 2559,3205555555555 giờ. Biểu đồ hiện giữ cách tính tải của notebook để đối chiếu. Nguồn gốc sai khác thời gian chưa được xác định, nên mức độ phù hợp với bài báo vẫn cần kiểm tra thêm."
+  },
+  {
+    "tabIndex": 4,
+    "old": "THỜI GIAN: Tổng elapsed_seconds của 160 cấu hình thành công là 5785,7329864 giây (1 giờ 36 phút 25,73 giây). Hai worker chạy song song nên tổng này không phải elapsed thực. Chưa có log bắt đầu/kết thúc gắn timestamp đủ chặt để công bố thời gian lịch đo được; mtime tệp không dùng thay số đo. Chưa đo riêng kiểm tra/vẽ và gián đoạn/retry.",
+    "new": "Thời gian chạy Philly: tổng elapsed_seconds của 160 cấu hình thành công là 5785,7329864 giây (1 giờ 36 phút 25,73 giây). Do hai worker chạy song song, con số này là tổng thời lượng cấu hình. Chưa có timestamp bắt đầu/kết thúc đủ tin cậy để xác định thời gian lịch, và chưa đo riêng thời gian kiểm tra, vẽ hình, gián đoạn hoặc chạy lại."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ảnh local sau đây gồm tiết kiệm chi phí USD theo hệ số notebook, phần trăm tiết kiệm, JCT và utilization. Đầu ra gọn lưu reproduction/report/fig07_philly_local/. Chưa đối chiếu trực tiếp PDF trong lượt này vì ổ J: chưa khả dụng.",
+    "new": "Ảnh kết quả Philly gồm tiết kiệm chi phí theo hệ số USD trong notebook, tỷ lệ tiết kiệm, JCT và mức sử dụng GPU. Ảnh, bảng và tệp kiểm tra nằm tại reproduction/report/fig07_philly_local/. Lần cập nhật này chưa đối chiếu trực tiếp với PDF bài báo do đường dẫn PDF trên ổ J: chưa truy cập được."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Thiết kế Hình 8: tạo hai tập workload riêng Helios/Philly, quét waiting factor và so các điểm cost–JCT trong từng trace. Câu hỏi là mức đánh đổi khi chuyển từ ưu tiên hoàn thành sớm sang ưu tiên tiết kiệm cloud; không so chi phí tuyệt đối giữa hai panel đã chuẩn hóa.",
+    "new": "Hình 8 sử dụng hai bộ công việc sinh từ Helios và Philly. Trên mỗi bộ, thí nghiệm thay đổi hệ số chờ để tạo các điểm chi phí–JCT, qua đó khảo sát mức tiết kiệm cloud khi chấp nhận tăng thời gian hoàn thành."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Mạch trình bày: Mục tiêu → Kết quả cần khôi phục → Tham số → Dữ liệu → Thực hiện → Đánh giá → Kết quả và giới hạn.",
+    "new": "Phần này giải thích cách đọc đường Pareto, thiết lập thí nghiệm, kết quả đối chiếu hiện có và các kiểm tra còn lại."
+  },
+  {
+    "tabIndex": 5,
+    "old": "1. Mục tiêu: vì sao cần tái lập Hình 8?",
+    "new": "1. Mục tiêu thí nghiệm"
+  },
+  {
+    "tabIndex": 5,
+    "old": "Khôi phục ảnh PDF chỉ cung cấp tham chiếu. Tái lập thực nghiệm phải có kết quả simulator mới, metadata cấu hình và phép đối chiếu có thể kiểm tra.",
+    "new": "Kết quả tái lập gồm số liệu do chương trình mô phỏng tạo ra, cấu hình từng lượt chạy và biểu đồ so sánh với Hình 8 trong bài báo."
+  },
+  {
+    "tabIndex": 5,
+    "old": "2. Cần khôi phục kết quả nào? Đường Pareto có ý nghĩa gì?",
+    "new": "2. Đường Pareto và cách đọc kết quả"
+  },
+  {
+    "tabIndex": 5,
+    "old": "Vì sao cần Pareto? Ta muốn đồng thời giảm hai đại lượng: tiền thuê cloud và thời gian hoàn thành job. Hai mục tiêu này thường mâu thuẫn: cho job chờ tài nguyên nội bộ có thể tiết kiệm tiền, nhưng làm job hoàn thành muộn hơn. Vì vậy, không thể chỉ nhìn một con số để chọn cấu hình tốt nhất.",
+    "new": "Thí nghiệm xét đồng thời hai mục tiêu: giảm chi phí thuê cloud và giảm thời gian hoàn thành công việc. Cho job chờ tài nguyên nội bộ có thể tiết kiệm chi phí nhưng kéo dài thời gian hoàn thành, vì vậy cần đánh giá các lựa chọn trên cả hai chỉ số."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Ví dụ minh họa — các số sau chỉ để giải thích, không phải kết quả mô phỏng:",
+    "new": "Ví dụ sau minh họa cách xác định các lựa chọn Pareto:"
+  },
+  {
+    "tabIndex": 5,
+    "old": "Pareto không tự chọn một đáp án duy nhất. Nếu yêu cầu JCT không quá 1,65 giờ thì chọn A trong ví dụ. Nếu giới hạn chi phí không quá 0,30 thì chọn B. Lựa chọn cuối cùng phụ thuộc yêu cầu vận hành.",
+    "new": "Việc chọn một cấu hình trên biên Pareto phụ thuộc yêu cầu vận hành. Trong ví dụ, yêu cầu JCT không quá 1,65 giờ dẫn đến lựa chọn A; giới hạn chi phí không quá 0,30 dẫn đến lựa chọn B."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Ví dụ cách so: tại cùng mức JCT, đường thấp hơn có chi phí tốt hơn; tại cùng mức chi phí, đường bên trái tốt hơn về thời gian. Nếu một điểm vừa có JCT cao hơn vừa có cost cao hơn điểm khác, nó bị điểm kia lấn át. Không phải mọi đoạn đường nối trên hình đều là biên Pareto tối ưu.",
+    "new": "Tại cùng JCT, điểm thấp hơn có chi phí nhỏ hơn; tại cùng chi phí, điểm bên trái có thời gian hoàn thành ngắn hơn. Một điểm có cả JCT và chi phí cao hơn điểm khác là điểm bị lấn át. Đường nối các mức chờ của một chính sách thể hiện xu hướng đánh đổi; biên Pareto được xác định bằng cách so toàn bộ các điểm đang xét."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Thang cost 0–1 là tỷ lệ chuẩn hóa: 0,2 nghĩa là 20% mẫu số của panel, không mặc nhiên là tiết kiệm 80% so với No-Wait. Hai trace dùng mẫu số riêng nên không suy ra chi phí tuyệt đối giữa Philly và Helios chỉ từ độ cao hai đường.",
+    "new": "Trục chi phí dùng thang chuẩn hóa 0–1. Giá trị 0,2 tương ứng 20% chi phí dùng làm mẫu số của panel. Philly và Helios được chuẩn hóa riêng, nên so sánh giữa hai bộ dữ liệu cần quay lại chi phí trước chuẩn hóa."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Nét liền/chấm trong ảnh đối chiếu là simulator local; nét đứt là đường tham chiếu trích từ PDF bài báo. Nét đứt không phải một lượt mô phỏng thứ hai.",
+    "new": "Trong ảnh đối chiếu, nét liền/chấm biểu diễn kết quả mô phỏng trên máy; nét đứt biểu diễn đường tham chiếu trích từ PDF bài báo."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Helios dùng các biến thể filter_cpu; Philly dùng các policy tương ứng theo script. Runner chỉ sửa lỗi gõ inear_capacity... thành linear_capacity... và xử lý dấu nối dòng thừa; các sửa này được ghi lại. Không đổi tham số để đưa điểm về vị trí mong muốn.",
+    "new": "Helios dùng các biến thể filter_cpu; Philly dùng các chính sách tương ứng trong script. Mã chạy thí nghiệm sửa lỗi gõ inear_capacity... thành linear_capacity... và xử lý dấu nối dòng thừa. Các thay đổi được ghi lại để truy nguyên bộ cấu hình."
+  },
+  {
+    "tabIndex": 5,
+    "old": "CV=1 tương ứng thiết lập thời gian giữa các job của generator trong sweep này. Đổi CV hoặc arrival rate sẽ đổi workload, nên không gộp kết quả đó vào cùng phép so sánh mà không ghi rõ.",
+    "new": "Hệ số biến thiên CV mô tả mức dao động của khoảng thời gian giữa hai job liên tiếp. Sweep này dùng CV=1. Arrival rate quy định số job đến trung bình trong một giờ. Hai tham số được giữ cố định trong mỗi phép so sánh chính sách."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Nguồn chính là Figure 8 trong PDF bài báo, trang PDF 11 / trang in 46. PDF figure riêng trong repo chỉ là nguồn phụ: đã phát hiện đường Helios No-TE khác giữa hai nguồn. Không thay nguồn tùy ý để làm kết quả trông khớp.",
+    "new": "Nguồn đối chiếu chính là Hình 8 trong PDF bài báo, trang PDF 11/trang in 46. PDF hình riêng trong repo có đường Helios No-TE khác với bản bài báo, nên chỉ được dùng làm nguồn phụ."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Ngoài khung: giữ trong CSV và đánh dấu; không xóa để tăng tỷ lệ khớp.",
+    "new": "Điểm ngoài khung: lưu trong CSV và đánh dấu để báo cáo đầy đủ phạm vi kết quả."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Cách diễn giải đúng: nhiều điểm local có tọa độ rất gần các đỉnh trong bài báo, và metric JCT nhất quán với output từng job. Chưa đủ cơ sở kết luận toàn bộ 153 cấu hình đã tái lập hoặc mọi điểm đều đúng.",
+    "new": "Trong snapshot đã đối chiếu, nhiều điểm local có tọa độ rất gần các đỉnh trong bài báo, đồng thời JCT nhất quán với output từng job ở các checkpoint đã audit. Kết quả này hỗ trợ khả năng tái lập một phần Hình 8; mức phù hợp của toàn bộ 153 cấu hình còn chờ chạy và kiểm tra đầy đủ."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Những điểm này giúp xác định khác biệt giữa script, notebook và bản bài báo. Chúng là điều cần báo cáo, không phải lý do sửa số liệu để ép khớp.",
+    "new": "Các điểm sai khác giúp xác định sự không đồng nhất giữa script, notebook và hình trong bài báo. Báo cáo giữ lại các điểm này để mô tả đúng phạm vi phù hợp của kết quả."
+  },
+  {
+    "tabIndex": 5,
+    "old": "7.3. Phân biệt tiến độ và bằng chứng",
+    "new": "7.3. Tiến độ chạy và phạm vi đã đối chiếu"
+  },
+  {
+    "tabIndex": 5,
+    "old": "File status local đọc khi biên soạn ghi Philly 52/80, Helios 58/73. Tuy nhiên ảnh/bảng đối chiếu nêu trên vẫn là snapshot 40/80 và 58/73 ngày 27/10. Không tự nâng số “đã kiểm chứng” theo số checkpoint mới; cần chạy lại tổng hợp, audit và so sánh để có bản kết quả mới. Đây là trạng thái lưu trên đĩa, không phải khẳng định tiến trình Figure 8 đang chạy.",
+    "new": "Bộ checkpoint cũ ghi Philly 52/80 và Helios 58/73; bảng đối chiếu ngày 27/10 vẫn chỉ dùng snapshot Philly 40/80 và Helios 58/73. Bộ chạy mới tại reproduction_results/fig08_full_1103/philly_300000 có 55/80 checkpoint khi rà soát ngày 03/11/2026. Bộ mới được lưu riêng để kiểm tra nguồn theo manifest hiện hành. Các checkpoint mới chưa được dùng để nâng số điểm đã đối chiếu trong snapshot ngày 27/10; cần tổng hợp và kiểm tra lại sau khi hoàn tất sweep."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Đã có pipeline chạy simulator, checkpoint, hình local và phép đối chiếu vector với bài báo. Bằng chứng hiện tại hỗ trợ tái lập một phần Hình 8. Chưa kết luận tái lập đầy đủ cả hai trace.",
+    "new": "Quy trình hiện đã tạo được checkpoint từ mô phỏng, dựng hình và đối chiếu với đường vector trong bài báo. Kết quả đã kiểm tra thể hiện khả năng tái lập một phần trên hai bộ dữ liệu; toàn bộ sweep mới chưa hoàn tất."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Cần hoàn thành cấu hình còn thiếu, chốt mẫu số chuẩn hóa, audit đầy đủ, cập nhật ảnh và CSV rồi mới kết luận mức khớp cuối cùng. Muốn so sai số theo từng cấu hình cần log số tác giả hoặc ánh xạ tham số từng điểm, không chỉ hình PDF.",
+    "new": "Các bước còn lại gồm hoàn thành cấu hình còn thiếu, chốt mẫu số chuẩn hóa, kiểm tra toàn bộ checkpoint và cập nhật ảnh cùng CSV. Để tính độ lệch giữa các cấu hình tương ứng, cần log số của tác giả hoặc ánh xạ waiting factor cho từng điểm tham chiếu."
+  },
+  {
+    "tabIndex": 5,
+    "old": "“Hình 8 khảo sát sự đánh đổi giữa mean JCT và cloud cost khi thay ngân sách chờ. Một điểm là một cấu hình chạy trên 300.000 job; điểm càng gần góc dưới trái càng thuận lợi. Nhóm chạy simulator và chồng kết quả với đường trích trực tiếp từ bài báo. Trong snapshot đã kiểm tra, 90/92 điểm trong khung gần một đỉnh cùng policy, nhưng PDF không ghi tham số từng đỉnh và sweep còn thiếu. Vì vậy nhóm báo cáo đây là tái lập một phần, chưa khẳng định khớp đầy đủ.”",
+    "new": "Hình 8 khảo sát sự đánh đổi giữa JCT trung bình và chi phí cloud khi thay đổi thời gian chờ. Mỗi điểm là một cấu hình chạy trên 300.000 job. Điểm gần góc dưới trái có cả chi phí và JCT thấp. Trong snapshot đã kiểm tra, 90/92 điểm trong khung gần một đỉnh cùng chính sách của bài báo. Do PDF chưa cho biết tham số từng đỉnh và sweep mới còn thiếu, kết quả được báo cáo ở mức tái lập một phần."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Thời gian chạy — cập nhật 02/11/2026",
+    "new": "Hình 9 — Ảnh hưởng của chính sách chờ"
+  },
+  {
+    "tabIndex": 6,
+    "old": "Thiết kế Hình 9: tại mỗi mức tải, cùng workload được chạy với sáu policy chờ. Biến thay đổi là cách cấp ngân sách chờ; kết quả so là tiết kiệm cloud và JCT ở cùng tải. Mục tiêu là tách ảnh hưởng của policy, không phải khảo sát marker ngân sách P như Hình 13.",
+    "new": "Tại mỗi mức tải, Hình 9 chạy cùng bộ công việc với sáu chính sách chờ. Thí nghiệm so sánh mức tiết kiệm chi phí cloud và JCT để đánh giá ảnh hưởng của cách phân bổ thời gian chờ."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Đã hoàn tất 156/156 cấu hình. Tổng thời lượng ghi trong checkpoint thành công: 23.996,20 giây (6 giờ 39 phút 56,20 giây). Đây là tổng thời lượng các lượt chạy; không coi là thời gian lịch của toàn sweep.",
+    "new": "Thời gian chạy: 156/156 cấu hình đã hoàn tất, với tổng thời lượng các checkpoint thành công là 23.996,20 giây (6 giờ 39 phút 56,20 giây). Đây là tổng thời lượng từng lượt chạy; thời gian lịch của toàn sweep chưa được xác định từ log."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Chưa có bản ghi bắt đầu/kết thúc đủ tin cậy để công bố thời gian lịch theo Asia/Saigon. Chưa có số đo riêng cho gián đoạn, retry và kiểm tra/vẽ; không suy ra các số này từ tổng trên. Nguồn: trường seconds trong checkpoint local Figure 9.",
+    "new": "Log hiện chưa đủ timestamp bắt đầu/kết thúc để xác định thời gian lịch theo Asia/Saigon. Thời gian gián đoạn, chạy lại, kiểm tra và vẽ hình chưa được đo riêng. Nguồn thời lượng cấu hình là trường seconds trong checkpoint Hình 9."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Hình 9 — Kết quả chạy local đã hoàn tất",
+    "new": "Kết quả tái lập"
+  },
+  {
+    "tabIndex": 6,
+    "old": "Cập nhật ngày 01/11/2026: 156/156 cấu hình, mỗi cấu hình 300.000 job.",
+    "new": "Sweep hoàn tất ngày 01/11/2026, gồm 156 cấu hình và 300.000 job cho mỗi cấu hình."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Helios synthetic; 26 mức arrival × 6 policy = 156 cấu hình. Mỗi cấu hình 300.000 job, seed 1994, 64 node × 8 GPU, 48 CPU/node, warmup 5.000. Grid được dựng từ fig9.sh và filter gốc. Giữ nguyên simulator, không chỉnh metric để ép hình khớp bài báo.",
+    "new": "Bộ công việc được sinh từ đặc điểm job trong Helios, với 26 mức arrival rate × 6 chính sách = 156 cấu hình. Mỗi cấu hình có 300.000 job, seed 1994, cluster 64 node × 8 GPU, 48 CPU/node và warmup 5.000. Bộ cấu hình được tạo từ fig9.sh và bộ lọc của tác giả, giữ nguyên logic mô phỏng."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Ảnh dưới được vẽ từ số liệu mới bằng đúng cells 3–4 của notebook Figure 9, không phải ảnh trích PDF.",
+    "new": "Ảnh dưới được dựng từ kết quả mô phỏng bằng cell 3–4 của notebook Hình 9."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Tại arrival 48, tải s = 0,995837: No-Wait có JCT 1,590438 giờ; Compute-Wait có JCT 1,668177 giờ, tăng 4,8879%. Văn bản bài báo nêu khoảng 6% tại s = 1. Sai khác này được giữ lại để đánh giá, không sửa số liệu cho khớp.",
+    "new": "Tại tốc độ đến 48 job/giờ, tải s = 0,995837, No-Wait có JCT 1,590438 giờ và Compute-Wait có JCT 1,668177 giờ, tăng 4,8879%. Bài báo nêu mức tăng khoảng 6% tại s = 1. Sai khác giữa hai mức được ghi nhận trong kết quả đối chiếu."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Chưa kiểm chứng: sai số từng điểm so với bài báo. Checkpoint Figure 9 chỉ giữ metric scalar, nên chưa tính lại độc lập JCT từ mảng từng job. Đủ cấu hình và hash khớp không thay thế bước kiểm tra này.",
+    "new": "Phần đối chiếu hiện còn thiếu độ lệch số của từng điểm so với bài báo. Checkpoint Hình 9 chỉ lưu các chỉ số tổng hợp (scalar), nên chưa thể tính lại độc lập JCT từ dữ liệu từng job."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Lệnh này kiểm tra checkpoint đã có và vẽ lại, không chạy thêm sweep.",
+    "new": "Lệnh kiểm tra các checkpoint đã có và dựng lại biểu đồ."
+  },
+  {
+    "tabIndex": 6,
+    "old": "Phần bên dưới là ghi chú trước cập nhật; trạng thái mới nhất là phần có ngày 01/11/2026 ở trên.",
+    "new": "Nguồn thí nghiệm: simulator_scripts/fig9.sh và skyburst/notebooks/fig9_ablate_waiting_policy.ipynb. Mã chạy đầy đủ là reproduction/fig09/run_fig9.py; xem tab 02 để chuẩn bị môi trường và chạy tiếp từ checkpoint tương thích."
+  },
+  {
+    "tabIndex": 6,
+    "old": "HƯỚNG DẪN TÁI LẬP HÌNH 9 — ABLATION CHÍNH SÁCH CHỜ",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "Mục tiêu: đo ảnh hưởng của các waiting policy trên Helios_gen với 300.000 job.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "NGUỒN",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "- Script: C:\\Starburst\\check\\upstream\\simulator_scripts\\fig9.sh.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "- Notebook: skyburst\\notebooks\\fig9_ablate_waiting_policy.ipynb.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "- Mã chạy: run_simulator_sweep.py.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "DỮ LIỆU VÀ THAM SỐ",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "Dùng Helios_gen và đúng arrival grid trong script. Ghi seed, total_jobs, arrival, cluster size, scheduler, waiting policy, waiting factor và OO vào manifest. Kiểm tra argparse: tham số --arrival trong script phải ánh xạ đúng --arrival_rate của runner; không tự đổi tên rồi bỏ qua giá trị.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "QUY TRÌNH",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "1. Đọc script và cell lọc dữ liệu trong notebook gốc.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "2. Chạy smoke test nhỏ để kiểm tra parser và schema log; không dùng smoke test làm kết quả bài báo.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "3. Chạy full sweep bằng Bash/WSL, giữ nguyên simulator và filter.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "4. Lưu log gốc, manifest, summary.csv và thời lượng.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "5. Chạy notebook với log mới và xuất bảng/hình.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "KIỂM CHỨNG",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "Đối chiếu từng policy trên cùng workload và cùng OO. Kiểm tra số job, arrival, seed, đơn vị JCT và bộ lọc. Ghi riêng sai lệch; không tuning waiting factor để ép khớp đồ thị. Chưa có lượt chạy mới hoàn tất cho hình này.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "KẾT QUẢ CHẠY KIỂM TRA — 25/10/2026",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "Đã chạy smoke trên Helios_gen với 10.000 job, cluster 64 node, arrival 8, seed 1994, 5 waiting policy. Log: C:\\Starburst\\recovery result paper\\04_fig09_waiting_policy\\results\\smoke_waiting_policy.log.",
+    "new": ""
+  },
+  {
+    "tabIndex": 6,
+    "old": "Log đọc được 5 cấu hình. Các metric smoke có avg JCT khoảng 237,426; chi phí và utilization trong run này bằng 0 do workload ngắn sau warmup, nên không dùng để kết luận khoa học. Full sweep 300.000 job chưa chạy.",
+    "new": ""
+  },
+  {
+    "tabIndex": 7,
+    "old": "Thời gian chạy — cập nhật 02/11/2026",
+    "new": "Hình 10 — Chính sách chờ và thứ tự xét job"
+  },
+  {
+    "tabIndex": 7,
+    "old": "Thiết kế Hình 10 gồm hai phép so riêng: panel a thay policy chờ trên Helios; panel b bật/tắt OO trên Philly và quét waiting factor. Đầu ra là đường cost–JCT, giúp phân biệt tác động của cách chờ với tác động của thứ tự xét job.",
+    "new": "Hình 10 gồm hai thí nghiệm: panel (a) thay đổi chính sách chờ trên Helios; panel (b) bật/tắt cơ chế xét job ngoài thứ tự (OO) trên Philly. Các cấu hình thay đổi hệ số chờ để tạo đường chi phí–JCT."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Nguồn: journal Ralph và trường seconds của checkpoint local. Tổng seconds không bao gồm mọi khoảng nghỉ và bước hậu xử lý; không gọi phần chênh với thời gian lịch là retry. Chưa có phép đo riêng thời gian gián đoạn/retry hoặc kiểm tra/vẽ.",
+    "new": "Nguồn thời gian là journal của Ralph và trường seconds trong checkpoint. Khoảng thời gian lịch bao gồm các khoảng nghỉ và công việc giữa hai lượt; tổng seconds chỉ cộng thời lượng cấu hình thành công. Thời gian gián đoạn, chạy lại, kiểm tra và vẽ hình chưa được đo riêng."
+  },
+  {
+    "tabIndex": 7,
+    "old": "1. Mục tiêu: hình này trả lời điều gì?",
+    "new": "1. Mục tiêu thí nghiệm"
+  },
+  {
+    "tabIndex": 7,
+    "old": "Pareto: ta muốn vừa rẻ vừa nhanh. Một điểm thuộc biên Pareto của tập cấu hình khảo sát nếu không có điểm khác không tệ hơn ở cả hai mục tiêu và tốt hơn ở ít nhất một mục tiêu. Ví dụ A có JCT 1,6 giờ và cost 0,4; B có JCT 1,7 và cost 0,25: A nhanh hơn nhưng B rẻ hơn. C có JCT 1,8 và cost 0,45 bị cả A và B lấn át. Đây là số minh họa, không phải kết quả chạy. Đường nối các điểm cùng policy giúp nhìn xu hướng; không phải mọi đoạn đều là biên Pareto toàn cục.",
+    "new": "Biên Pareto gồm các cấu hình mà việc cải thiện một mục tiêu phải đánh đổi bằng mục tiêu còn lại trong tập đang xét. Ví dụ, A có JCT 1,6 giờ và chi phí 0,4, B có JCT 1,7 giờ và chi phí 0,25: A nhanh hơn, B rẻ hơn. C có JCT 1,8 giờ và chi phí 0,45 bị cả A và B lấn át. Các số này dùng để minh họa khái niệm. Với kết quả mô phỏng, biên Pareto cần được xác định từ toàn bộ các điểm trên cùng workload."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Mỗi điểm là một cấu hình chạy trên toàn workload. Thay waiting factor tạo ra các điểm tiếp theo. Với panel (b), nét liền = OO, nét đứt = No-OO; cả hai đều là kết quả mô phỏng local. Nét đứt ở đây không phải ảnh tham chiếu bài báo. Marker sao và X đánh dấu factor được notebook chọn, không phải sai số hoặc khoảng tin cậy.",
+    "new": "Mỗi điểm tổng hợp một cấu hình chạy trên toàn bộ tập job. Các mức hệ số chờ tạo ra các điểm trên đường. Trong panel (b), nét liền biểu diễn OO và nét đứt biểu diễn No-OO; cả hai đều được dựng từ checkpoint local. Marker sao và X đánh dấu các hệ số chờ được chọn trong notebook."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Workload lấy đặc tính job từ trace rồi sinh lịch đến theo cấu hình tác giả; không phát lại nguyên lịch đến của trace. Runner lấy grid từ fig10.sh và filter gốc. Đã sửa lỗi gõ contant-0.25 thành constant-0.25 và bỏ hai cấu hình trùng hoàn toàn; có ghi trong manifest. Không chỉnh simulator để ép ảnh khớp.",
+    "new": "Bộ công việc được tạo bằng cách lấy mẫu đặc điểm job từ trace và sinh lịch đến theo cấu hình tác giả. Bộ cấu hình lấy từ fig10.sh và bộ lọc gốc. Mã chạy thí nghiệm sửa lỗi gõ contant-0.25 thành constant-0.25 và loại hai cấu hình trùng hoàn toàn; các thay đổi được ghi trong manifest."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Script gốc → grid sau filter → simulator → checkpoint từng cấu hình → kiểm tra mảng output → dataframe → chạy cell vẽ của notebook. Panel (a) dùng cells 3–4, panel (b) dùng cells 7–8 trong fig10_ablate_pareto.ipynb. Các PDF upstream chỉ là tham chiếu, không dùng để tạo số đo local.",
+    "new": "Quy trình gồm tạo bộ cấu hình từ script và bộ lọc, chạy mô phỏng, lưu kết quả từng cấu hình, kiểm tra các mảng đầu ra rồi thực thi cell vẽ. Panel (a) dùng cell 3–4 và panel (b) dùng cell 7–8 của fig10_ablate_pareto.ipynb. PDF hình do tác giả phát hành được dùng làm tham chiếu."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Panel (b) chuẩn hóa cost bằng max của đủ 74 cấu hình: 257219,459722 simulator units. Mẫu số hai panel là riêng. Không suy ra panel nào tốn USD tuyệt đối hơn chỉ từ độ cao của đường.",
+    "new": "Panel (b) chuẩn hóa chi phí bằng giá trị lớn nhất trong 74 cấu hình: 257219,459722 đơn vị chi phí mô phỏng. Mỗi panel có mẫu số riêng; việc so sánh mức chi phí giữa hai bộ dữ liệu cần dùng số liệu trước chuẩn hóa."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Cost trong bảng là simulator units trước chuẩn hóa. Các con số này chứng minh tác động ở đúng hai cặp cấu hình marker; không tự mở rộng thành khẳng định mọi cấu hình đều cải thiện giống nhau.",
+    "new": "Chi phí trong bảng dùng đơn vị mô phỏng trước chuẩn hóa. Các kết quả này cho thấy lợi ích của OO ở hai cặp cấu hình được đánh dấu; mức cải thiện của những cấu hình khác cần được xem xét riêng."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Đã đối chiếu trực quan với Figure 10 trang PDF 12/trang in 47: xu hướng OO kéo đường chi phí–JCT xuống và sang trái tương tự. Chưa có kiểm chứng sai số từng điểm với bài báo. Sai số tính lại JCT là kiểm tra nhất quán nội bộ, không phải sai số tái lập bài báo. Chạy đủ sweep cũng chưa chứng minh toàn bộ kết quả khớp chính xác.",
+    "new": "Đối chiếu trực quan với Hình 10 ở trang PDF 12/trang in 47 cho thấy xu hướng tương tự: OO đưa các lựa chọn chi phí–JCT xuống thấp và sang trái. Sai số số liệu từng điểm so với bài báo chưa được xác định. Sai lệch JCT nêu trên đánh giá tính nhất quán giữa các mảng output và chỉ số đã lưu."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Để chạy phần mô phỏng theo hàng đợi: python reproduction/ralph_figures.py. Chỉ gọi khi xác nhận không có controller đang chạy và manifest hợp lệ; tiến trình hiện tại vẫn chạy các hình kế tiếp nên không cần gọi thêm.",
+    "new": "Để chạy hoặc tiếp tục hàng đợi mô phỏng, dùng: python reproduction/ralph_figures.py. Trước khi chạy, kiểm tra PID và manifest để bảo đảm chỉ có một controller ghi vào bộ kết quả. Theo status.json lúc rà soát ngày 03/11/2026, hàng đợi Hình 10–16 đã hoàn tất bước mô phỏng; có thể dùng các lệnh renderer để kiểm tra và dựng lại hình từ checkpoint."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Đo điều gì?",
+    "new": "Chỉ số được biểu diễn"
+  },
+  {
+    "tabIndex": 4,
+    "old": "Càng cao càng tiết kiệm. Âm nghĩa là tốn hơn baseline.",
+    "new": "Giá trị cao hơn biểu thị tiết kiệm nhiều hơn. Giá trị âm cho biết chi phí cao hơn No-Wait."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Càng cao càng tốt về cost. 67% nghĩa là cost còn khoảng 33% baseline.",
+    "new": "Tiết kiệm 67% tương ứng chi phí còn khoảng 33% so với No-Wait."
+  },
+  {
+    "tabIndex": 4,
+    "old": "0,78 tương đương khoảng 78%. Không tính GPU chạy trên cloud là GPU cluster.",
+    "new": "Giá trị 0,78 tương ứng sử dụng khoảng 78% năng lực GPU nội bộ."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Số node: 32 giá trị trong khoảng 16–144 theo script; mỗi node chạy đủ 5 policy. Mỗi cặp node/policy là một configuration.",
+    "new": "Khảo sát 32 kích thước cluster trong khoảng 16–144 node theo script. Mỗi kích thước được chạy với 5 chính sách; mỗi cặp kích thước/chính sách tạo một cấu hình."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ngân sách chờ bằng 0, làm baseline.",
+    "new": "Thời gian chờ bằng 0, dùng làm mốc so sánh."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ngân sách chờ tỷ lệ với job.cost, bật OO và giới hạn queue.",
+    "new": "Thời gian chờ tỷ lệ với chi phí tính toán của job; bật OO và giới hạn độ dài hàng đợi."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Biến thể giảm phụ thuộc runtime estimator, dùng tài nguyên để đặt ngân sách chờ và xử lý job dài qua cloud.",
+    "new": "Biến thể giảm phụ thuộc vào ước lượng thời gian chạy, cấp thời gian chờ theo tài nguyên và kết hợp cơ chế xử lý job dài trên cloud."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Trace, hash source, grid, seed và chuẩn hóa phù hợp nguồn tác giả.",
+    "new": "Đối chiếu bộ dữ liệu, mã nguồn, danh sách cấu hình, seed và cách chuẩn hóa với thiết lập tác giả."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Ghép đúng cấu hình, đo sai lệch từng metric local so với số tham chiếu.",
+    "new": "Ghép cùng cấu hình và tính độ lệch của các chỉ số tái lập so với số liệu tác giả."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Thời gian trung bình từ lúc job đến đến khi hoàn thành, tính bằng giờ. Càng sang trái càng nhanh.",
+    "new": "Thời gian trung bình từ lúc job đến đến khi hoàn thành, tính bằng giờ. Điểm bên trái có JCT thấp hơn."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Cloud cost đã chia cho mẫu số chuẩn hóa của panel. Càng thấp càng ít tốn cloud.",
+    "new": "Chi phí cloud chia cho mẫu số chuẩn hóa của panel. Điểm thấp hơn có tỷ lệ chi phí nhỏ hơn."
+  },
+  {
+    "tabIndex": 5,
+    "old": "Biến thể theo tài nguyên và cơ chế xử lý job dài nhằm giảm phụ thuộc runtime estimator.",
+    "new": "Biến thể cấp thời gian chờ theo tài nguyên, kết hợp xử lý job dài để giảm phụ thuộc vào ước lượng thời gian chạy."
+  },
+  {
+    "tabIndex": 5,
+    "old": "JCT ≈ 1,8861 giờ; cost chuẩn hóa ≈ 0,2898. Chưa trùng đỉnh bài báo; giữ nguyên.",
+    "new": "JCT ≈ 1,8861 giờ; chi phí chuẩn hóa ≈ 0,2898. Tọa độ chưa trùng đỉnh tham chiếu trong bài báo."
+  },
+  {
+    "tabIndex": 5,
+    "old": "JCT ≈ 1,6056 giờ; cost chuẩn hóa ≈ 0,0490. Chưa trùng đỉnh; không tự bỏ cấu hình.",
+    "new": "JCT ≈ 1,6056 giờ; chi phí chuẩn hóa ≈ 0,0490. Tọa độ chưa trùng đỉnh tham chiếu."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Trục X là Average JCT (giờ), càng sang trái càng nhanh. Trục Y là cloud cost chia cho chi phí lớn nhất trong tập cấu hình được notebook dùng, càng xuống thấp càng rẻ. Vị trí dưới bên trái là tốt hơn. Nhãn “Cloud Cost (%)” giữ theo notebook, nhưng số 0–1 là tỷ lệ: 0,25 tương ứng 25% mẫu số, không phải 0,25%.",
+    "new": "Trục X biểu diễn JCT trung bình, tính bằng giờ. Trục Y biểu diễn chi phí cloud chia cho chi phí lớn nhất trong tập cấu hình được notebook sử dụng. Điểm gần góc dưới trái có cả thời gian hoàn thành và chi phí thấp. Trục chi phí giữ nhãn “Cloud Cost (%)” của notebook và dùng giá trị tỷ lệ 0–1; giá trị 0,25 tương ứng 25% mẫu số."
+  },
+  {
+    "tabIndex": 7,
+    "old": "Panel (a) cho thấy mỗi policy có nhiều lựa chọn theo mức chờ. Không thể kết luận policy tốt nhất chỉ từ một marker: phải xét chi phí tại cùng yêu cầu JCT hoặc JCT tại cùng giới hạn chi phí.",
+    "new": "Panel (a) thể hiện các lựa chọn chi phí–thời gian khi thay mức chờ của mỗi chính sách. Để chọn cấu hình, có thể so chi phí dưới cùng giới hạn JCT hoặc so JCT dưới cùng giới hạn chi phí."
+  }
+]

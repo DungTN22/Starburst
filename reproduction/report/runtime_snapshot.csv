@@ -1,0 +1,7 @@
+figure,completed,expected,successful_config_seconds,first_recorded_start,last_completion,timing_scope,render_seconds
+9,156,156,23996.19991993904,,,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded
+10a,88,88,10004.45540881157,2026-11-01T10:15:59+0700,2026-11-01T13:03:26+0700,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded
+10b,74,74,22397.905524730682,2026-11-01T13:03:32+0700,2026-11-01T19:17:14+0700,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded
+11,224,224,7456.231784820557,2026-11-01T19:17:19+0700,2026-11-01T21:22:30+0700,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded
+12,96,96,6873.774854898453,2026-11-01T21:22:43+0700,2026-11-01T23:17:42+0700,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded
+13 Philly,38,53,7785.064944028854,2026-11-01T23:17:49+0700,,"Sum of successful per-configuration durations; excludes retries, setup, plotting and interruptions",Not recorded

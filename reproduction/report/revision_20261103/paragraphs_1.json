@@ -1,0 +1,436 @@
+[
+  {
+    "start": 1,
+    "end": 43,
+    "text": "01. Chuẩn bị dữ liệu và nguồn thực nghiệm\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 43,
+    "end": 133,
+    "text": "Cập nhật: 02/11/2026. Phạm vi: các thí nghiệm mô phỏng Starburst trong bản tái lập local.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 133,
+    "end": 156,
+    "text": "1. Mục đích và phạm vi\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 156,
+    "end": 435,
+    "text": "Bước chuẩn bị nhằm tạo đầu vào có nguồn gốc xác định, đúng định dạng và có thể sử dụng lại cho các lần mô phỏng. Khi so sánh chính sách lập lịch, workload cần được giữ nhất quán để khác biệt về chi phí cloud và thời gian hoàn thành job có thể được đánh giá trong cùng điều kiện.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 435,
+    "end": 712,
+    "text": "Bản tái lập sử dụng mã mô phỏng và quy trình xử lý trace do tác giả phát hành. Dữ liệu đầu vào là lịch sử job hoặc workload được sinh từ lịch sử đó; kết quả đầu ra được tạo bằng cách chạy lại simulator trên máy local. PDF bài báo được dùng ở bước đối chiếu sau khi có kết quả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 712,
+    "end": 740,
+    "text": "2. Nguồn dữ liệu và vai trò\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 743,
+    "end": 749,
+    "text": "Nguồn\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 750,
+    "end": 762,
+    "text": "Tệp đầu vào\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 763,
+    "end": 771,
+    "text": "Vai trò\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 773,
+    "end": 780,
+    "text": "Philly\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 781,
+    "end": 822,
+    "text": "philly-traces/trace-data/cluster_job_log\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 823,
+    "end": 894,
+    "text": "Lịch sử job GPU; dùng trực tiếp hoặc làm nguồn lấy mẫu cho philly_gen.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 896,
+    "end": 914,
+    "text": "Helios, cụm Venus\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 915,
+    "end": 953,
+    "text": "HeliosData/data/Venus/cluster_log.csv\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 954,
+    "end": 1057,
+    "text": "Lịch sử job có thông tin GPU, CPU, số node và thời gian; dùng trực tiếp hoặc làm nguồn cho helios_gen.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1059,
+    "end": 1082,
+    "text": "Mã và notebook tác giả\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1083,
+    "end": 1134,
+    "text": "simulator_scripts/, skyburst/, skyburst/notebooks/\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1135,
+    "end": 1201,
+    "text": "Xác định bộ cấu hình, cách sinh workload, metric và công thức vẽ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1202,
+    "end": 1397,
+    "text": "Nguồn công khai được README tác giả chỉ dẫn: Philly traces, HeliosData và Starburst. Các địa chỉ này ghi lại nguồn của bộ dữ liệu; khả năng tải tại một thời điểm cụ thể cần kiểm tra khi sử dụng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1397,
+    "end": 1682,
+    "text": "Trong repo tái lập C:\\Starburst, nhánh công bố là phuc; baseline upstream được ghi nhận là 39a380a451619dd99bb03bbab14b8012f3f2bd4b. Bản local bổ sung runner, checkpoint, kiểm tra và báo cáo trong reproduction/. Các thay đổi này được phân biệt với thuật toán mô phỏng trong skyburst/.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1682,
+    "end": 1732,
+    "text": "3. Phân biệt trace thực và workload sinh từ trace\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1732,
+    "end": 1985,
+    "text": "Trace thực (dataset philly hoặc helios): các job hợp lệ được sắp theo thời điểm gửi. Thời gian đến của job được quy về số giờ kể từ job đầu tiên. Cách này giữ lại diễn biến thời gian đến trong trace đã xử lý, phù hợp khi đánh giá trên lịch sử vận hành.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1985,
+    "end": 2309,
+    "text": "Workload sinh từ trace (philly_gen hoặc helios_gen): chương trình lấy mẫu có hoàn lại các đặc tính job từ tập hợp hợp lệ và tạo lại thời điểm đến. Với hai generator này, khoảng cách giữa hai lần đến được lấy từ phân bố Gamma có shape = 1/CV² và scale = CV²/λ. Vì vậy trung bình khoảng cách là 1/λ và hệ số biến thiên là CV.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2309,
+    "end": 2603,
+    "text": "λ là tốc độ job đến trung bình, đơn vị job/giờ. CV là độ lệch chuẩn chia cho trung bình của khoảng cách giữa các lần đến; CV lớn hơn thể hiện mức biến động lớn hơn. Seed là giá trị khởi tạo bộ sinh số ngẫu nhiên. Cùng seed, dữ liệu nguồn và mã giúp tái tạo workload trong cùng môi trường chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2603,
+    "end": 2851,
+    "text": "Ví dụ: cấu hình 300.000 job và λ = 32 tạo một workload mới có trung bình 32 job/giờ. Đó không phải 300.000 bản ghi liên tiếp lấy nguyên từ Philly. Các generator khác như gen_gpu có quy tắc riêng; cần đọc đúng dataset trong manifest của thí nghiệm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2851,
+    "end": 2895,
+    "text": "4. Tiền xử lý và cấu trúc đầu vào simulator\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2895,
+    "end": 3176,
+    "text": "Quy tắc được lấy từ skyburst/job_generator.py và các loader trong skyburst/traces/. Philly giữ job có runtime xác định và trạng thái Pass. Helios giữ job có runtime xác định và trạng thái COMPLETED hoặc TIMEOUT. Sau đó chương trình sắp theo thời điểm gửi và tạo các đối tượng Job.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3179,
+    "end": 3186,
+    "text": "Trường\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3187,
+    "end": 3195,
+    "text": "Ý nghĩa\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3197,
+    "end": 3201,
+    "text": "idx\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3202,
+    "end": 3255,
+    "text": "Chỉ số job dùng để theo dõi và chọn cửa sổ đánh giá.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3257,
+    "end": 3265,
+    "text": "arrival\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3266,
+    "end": 3322,
+    "text": "Thời điểm job đến trong thời gian mô phỏng, đơn vị giờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3324,
+    "end": 3332,
+    "text": "runtime\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3333,
+    "end": 3383,
+    "text": "Thời gian thực thi của job, đơn vị giờ sau xử lý.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3385,
+    "end": 3395,
+    "text": "resources\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3396,
+    "end": 3461,
+    "text": "Nhu cầu GPU và các tài nguyên được generator tương ứng cung cấp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3463,
+    "end": 3468,
+    "text": "cost\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3469,
+    "end": 3577,
+    "text": "Đại lượng chi phí theo hàm của simulator; việc đổi đơn vị và chuẩn hóa được giải thích riêng tại từng hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3578,
+    "end": 3803,
+    "text": "Trong các lượt trace thực đã kiểm tra của bản tái lập, tập sau xử lý có 83.154 job Philly và 170.384 job Helios. Đây là số job đầu vào simulator, không phải số dòng raw trace hay số job cuối cùng dùng tính metric sau warmup.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3803,
+    "end": 3840,
+    "text": "5. Bố trí tệp và môi trường thực thi\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 3840,
+    "end": 3921,
+    "text": "Ralph gọi loader gốc sử dụng thư mục home. Trên máy hiện tại, hai tệp đã có tại:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3921,
+    "end": 3977,
+    "text": "C:\\Users\\hongp\\philly-traces\\trace-data\\cluster_job_log\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3977,
+    "end": 4030,
+    "text": "C:\\Users\\hongp\\HeliosData\\data\\Venus\\cluster_log.csv\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4030,
+    "end": 4296,
+    "text": "Kích thước tệp được kiểm tra: Philly 38.967.002 byte; Helios 25.108.746 byte. Kích thước hỗ trợ phát hiện tải thiếu nhưng không thay thế kiểm tra SHA-256. Nếu clone bằng Git LFS, cần tải nội dung thật và giải nén archive; tệp pointer LFS chưa phải trace có thể đọc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4296,
+    "end": 4561,
+    "text": "Mã, runner và tài liệu đặt trong C:\\Starburst. Checkpoint và log chạy mới đặt trong reproduction_results/; ảnh, CSV tổng hợp và kiểm tra công bố đặt trong reproduction/report/. Các adapter Hình 7/8 hỗ trợ --trace-dir; Ralph hiện dùng đường dẫn home của loader gốc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4561,
+    "end": 4826,
+    "text": "Các lượt Ralph hiện tại chạy bằng Python 3.13. Dependency cho phần tái lập được liệt kê trong reproduction/requirements.txt. Việc cài môi trường mới nên thực hiện ở môi trường riêng và ghi lại phiên bản thư viện, tránh thay đổi môi trường của tiến trình đang chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4826,
+    "end": 4866,
+    "text": "6. Tham số cần ghi trước mỗi thí nghiệm\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 4866,
+    "end": 5222,
+    "text": "Mỗi sweep phải ghi dataset, seed, số job, arrival rate/CV nếu sinh workload, cấu hình cluster, policy, warmup và bộ lọc cấu hình. Không có một bộ tham số mặc định dùng chung cho mọi hình. Chẳng hạn Hình 7 dùng trace thực và seed 1994; Hình 8 dùng workload sinh từ trace với 300.000 job và seed 1337; sweep burstiness hiện tại dùng seed 1000 theo manifest.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5222,
+    "end": 5503,
+    "text": "Warmup = 5.000 nghĩa là loại vùng đầu và cuối khỏi phép đo theo điều kiện chọn chỉ số trong code. Phải kiểm tra mask thực tế khi đếm job được đo; không tự lấy tổng job trừ 10.000 rồi coi đó là số đếm đã xác minh. Ví dụ mask idx ≥ warmup và idx ≤ N − warmup có thể giữ cả hai biên.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5503,
+    "end": 5551,
+    "text": "7. Kiểm tra trước khi chạy và nguyên tắc resume\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 5551,
+    "end": 5683,
+    "text": "Kiểm tra tệp: xác nhận đúng tên và đường dẫn, nội dung đọc được, số job sau lọc phù hợp. Với PowerShell, có thể kiểm tra hash bằng:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5683,
+    "end": 5774,
+    "text": "Get-FileHash \"$env:USERPROFILE\\philly-traces\\trace-data\\cluster_job_log\" -Algorithm SHA256\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5774,
+    "end": 5862,
+    "text": "Get-FileHash \"$env:USERPROFILE\\HeliosData\\data\\Venus\\cluster_log.csv\" -Algorithm SHA256\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5862,
+    "end": 6098,
+    "text": "Kiểm tra cấu hình: đối chiếu script và filter để xác định danh sách cấu hình cuối cùng. Dry-run chỉ xác nhận việc tạo cấu hình; smoke test với ít job xác nhận pipeline hoạt động. Hai bước này chưa chứng minh đã tái lập đủ hình bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6098,
+    "end": 6338,
+    "text": "Kiểm tra nguồn: manifest ghi cấu hình cùng hash trace và mã nguồn. Khi resume, chỉ sử dụng checkpoint tương thích với manifest. Nếu hash khác, phải xác định nguyên nhân hoặc tạo thư mục kết quả riêng; không bỏ qua mismatch để ghép kết quả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6338,
+    "end": 6543,
+    "text": "Kiểm tra tiến trình: xem PID, status và log trước khi khởi chạy để tránh hai controller ghi cùng output. Checkpoint đã lưu hoàn chỉnh được giữ lại; lượt bị ngắt chưa có checkpoint hợp lệ sẽ được chạy lại.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6543,
+    "end": 6580,
+    "text": "8. Tiêu chí nghiệm thu bước chuẩn bị\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 6580,
+    "end": 6930,
+    "text": "Đầu vào sẵn sàng khi: trace có nội dung thật và đọc được; quy tắc xử lý đã xác định; số job sau xử lý được kiểm tra; cấu hình được xuất đúng grid/filter; hash dữ liệu và mã được lưu; thư mục output có đủ dung lượng và không có controller ghi trùng. Các bước tính metric, dựng hình và đối chiếu bài báo được trình bày tại tab 02 và tab của từng hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6930,
+    "end": 7285,
+    "text": "Nguồn kiểm chứng cho mục này: README.md; reproduction/README.md; skyburst/job_generator.py; skyburst/traces/philly.py; skyburst/traces/helios.py; simulator_scripts/; manifest của từng sweep local. Thời gian chạy mô phỏng được ghi ở từng tab hình. Chưa có log đo riêng thời gian tải và chuẩn bị dữ liệu, nên mục này không công bố một thời lượng ước lượng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7285,
+    "end": 7286,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7286,
+    "end": 7287,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

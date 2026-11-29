@@ -1,0 +1,1227 @@
+[
+  {
+    "start": 1,
+    "end": 48,
+    "text": "Tái lập Hình 8 — Đánh đổi chi phí và thời gian\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 48,
+    "end": 71,
+    "text": "Mô hình tái lập Hình 8\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 71,
+    "end": 73,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 73,
+    "end": 341,
+    "text": "Thiết kế Hình 8: tạo hai tập workload riêng Helios/Philly, quét waiting factor và so các điểm cost–JCT trong từng trace. Câu hỏi là mức đánh đổi khi chuyển từ ưu tiên hoàn thành sớm sang ưu tiên tiết kiệm cloud; không so chi phí tuyệt đối giữa hai panel đã chuẩn hóa.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 341,
+    "end": 456,
+    "text": "Mạch trình bày: Mục tiêu → Kết quả cần khôi phục → Tham số → Dữ liệu → Thực hiện → Đánh giá → Kết quả và giới hạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 456,
+    "end": 496,
+    "text": "1. Mục tiêu: vì sao cần tái lập Hình 8?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 496,
+    "end": 688,
+    "text": "Mục tiêu là chạy lại các cấu hình tạo ra đường Pareto của Hình 8 và kiểm tra liệu kết quả local có thể hiện cùng sự đánh đổi giữa cloud cost và thời gian hoàn thành job như bài báo hay không.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 688,
+    "end": 923,
+    "text": "Hình 7 thay đổi số node để khảo sát tải. Hình 8 giữ cố định cluster và workload cho mỗi trace, sau đó thay đổi mức chờ của các policy. Câu hỏi là: nếu chấp nhận job hoàn thành chậm hơn một chút, chính sách nào giảm cloud cost tốt hơn?\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 923,
+    "end": 1070,
+    "text": "Khôi phục ảnh PDF chỉ cung cấp tham chiếu. Tái lập thực nghiệm phải có kết quả simulator mới, metadata cấu hình và phép đối chiếu có thể kiểm tra.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1070,
+    "end": 1128,
+    "text": "2. Cần khôi phục kết quả nào? Đường Pareto có ý nghĩa gì?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1128,
+    "end": 1174,
+    "text": "2.1. Hiểu khái niệm Pareto trước khi đọc hình\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 1174,
+    "end": 1464,
+    "text": "Vì sao cần Pareto? Ta muốn đồng thời giảm hai đại lượng: tiền thuê cloud và thời gian hoàn thành job. Hai mục tiêu này thường mâu thuẫn: cho job chờ tài nguyên nội bộ có thể tiết kiệm tiền, nhưng làm job hoàn thành muộn hơn. Vì vậy, không thể chỉ nhìn một con số để chọn cấu hình tốt nhất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1464,
+    "end": 1777,
+    "text": "Một cấu hình được gọi là tối ưu Pareto trong tập đang xét nếu không có cấu hình nào khác vừa không tệ hơn ở cả hai mục tiêu, vừa tốt hơn ở ít nhất một mục tiêu. Biên Pareto (Pareto frontier) là tập hợp những cấu hình như vậy. Trên đồ thị hai chiều, nó thường được biểu diễn thành đường biên ở phía dưới bên trái.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1777,
+    "end": 1853,
+    "text": "Ví dụ minh họa — các số sau chỉ để giải thích, không phải kết quả mô phỏng:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1856,
+    "end": 1865,
+    "text": "Cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1866,
+    "end": 1881,
+    "text": "JCT trung bình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1882,
+    "end": 1900,
+    "text": "Chi phí chuẩn hóa\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1901,
+    "end": 1911,
+    "text": "Cách hiểu\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1913,
+    "end": 1915,
+    "text": "A\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1916,
+    "end": 1925,
+    "text": "1,60 giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1926,
+    "end": 1931,
+    "text": "0,40\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1932,
+    "end": 1967,
+    "text": "Nhanh hơn B, nhưng tốn tiền hơn B.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1969,
+    "end": 1971,
+    "text": "B\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1972,
+    "end": 1981,
+    "text": "1,70 giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1982,
+    "end": 1987,
+    "text": "0,25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1988,
+    "end": 2016,
+    "text": "Rẻ hơn A, nhưng chậm hơn A.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2018,
+    "end": 2020,
+    "text": "C\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2021,
+    "end": 2030,
+    "text": "1,80 giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2031,
+    "end": 2036,
+    "text": "0,45\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2037,
+    "end": 2070,
+    "text": "Vừa chậm hơn vừa đắt hơn A và B.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2071,
+    "end": 2309,
+    "text": "A và B là hai lựa chọn Pareto trong ví dụ này: muốn chuyển từ A sang B để giảm chi phí phải chấp nhận JCT tăng. C bị lấn át (dominated) vì có lựa chọn tốt hơn cả về thời gian lẫn chi phí. Do đó, C không thuộc biên Pareto của ba cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2309,
+    "end": 2505,
+    "text": "Pareto không tự chọn một đáp án duy nhất. Nếu yêu cầu JCT không quá 1,65 giờ thì chọn A trong ví dụ. Nếu giới hạn chi phí không quá 0,30 thì chọn B. Lựa chọn cuối cùng phụ thuộc yêu cầu vận hành.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2505,
+    "end": 2556,
+    "text": "2.2. Liên hệ với Hình 8 và các thuật ngữ trên hình\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 2556,
+    "end": 2824,
+    "text": "Job là một tác vụ cần CPU/GPU. Workload là toàn bộ tập job và lịch chúng đến hệ thống. Policy là quy tắc quyết định job chờ tài nguyên nội bộ hay chuyển sang cloud. Waiting budget là mức thời gian chờ được policy cấp cho job trước khi xử lý theo quy tắc chuyển cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2824,
+    "end": 3214,
+    "text": "JCT (Job Completion Time) của một job = thời điểm hoàn tất − thời điểm đến; nó gồm cả thời gian chờ và thời gian chạy. Average JCT là trung bình trên tập job được đưa vào phép đo. Cloud cost là chi phí phần job chạy trên cloud. Chuẩn hóa chi phí nghĩa là chia chi phí cho cùng một mẫu số trong mỗi panel để so sánh theo tỷ lệ; công thức và mẫu số được giải thích ở phần thực hiện bên dưới.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3214,
+    "end": 3654,
+    "text": "Trong Hình 8, mỗi lần chạy một policy với một mức chờ tạo ra một điểm (JCT, cost). Thay mức chờ tạo ra nhiều điểm; nối các điểm cùng policy giúp thấy sự đánh đổi. Đường của một policy không tự động là biên Pareto toàn cục. Muốn xác định biên Pareto của toàn bộ kết quả phải so sánh tất cả các điểm của mọi policy trên cùng workload và cùng cách đo, rồi loại các điểm bị lấn át. Kết luận này chỉ áp dụng cho những cấu hình đã được khảo sát.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3654,
+    "end": 3693,
+    "text": "2.3. Đọc hai trục và so sánh các đường\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 3693,
+    "end": 3826,
+    "text": "Hình gồm hai panel tương ứng Philly và Helios. Mỗi panel biểu diễn các lựa chọn chi phí–thời gian của các policy trên cùng workload.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3829,
+    "end": 3840,
+    "text": "Thành phần\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3841,
+    "end": 3861,
+    "text": "Ý nghĩa và cách đọc\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3863,
+    "end": 3884,
+    "text": "Trục X — Average JCT\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3885,
+    "end": 3983,
+    "text": "Thời gian trung bình từ lúc job đến đến khi hoàn thành, tính bằng giờ. Càng sang trái càng nhanh.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3985,
+    "end": 4016,
+    "text": "Trục Y — Normalized cloud cost\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4017,
+    "end": 4097,
+    "text": "Cloud cost đã chia cho mẫu số chuẩn hóa của panel. Càng thấp càng ít tốn cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4099,
+    "end": 4108,
+    "text": "Một điểm\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4109,
+    "end": 4171,
+    "text": "Một cấu hình policy và mức chờ cụ thể, chạy trên cả workload.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4173,
+    "end": 4183,
+    "text": "Một đường\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4184,
+    "end": 4255,
+    "text": "Các điểm cùng policy khi thay hệ số chờ; đường nối giúp nhìn xu hướng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4257,
+    "end": 4268,
+    "text": "Vị trí tốt\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4269,
+    "end": 4320,
+    "text": "Gần góc dưới bên trái: vừa nhanh vừa ít tốn cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4321,
+    "end": 4601,
+    "text": "Ví dụ cách so: tại cùng mức JCT, đường thấp hơn có chi phí tốt hơn; tại cùng mức chi phí, đường bên trái tốt hơn về thời gian. Nếu một điểm vừa có JCT cao hơn vừa có cost cao hơn điểm khác, nó bị điểm kia lấn át. Không phải mọi đoạn đường nối trên hình đều là biên Pareto tối ưu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4601,
+    "end": 4830,
+    "text": "Thang cost 0–1 là tỷ lệ chuẩn hóa: 0,2 nghĩa là 20% mẫu số của panel, không mặc nhiên là tiết kiệm 80% so với No-Wait. Hai trace dùng mẫu số riêng nên không suy ra chi phí tuyệt đối giữa Philly và Helios chỉ từ độ cao hai đường.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4830,
+    "end": 4847,
+    "text": "Bốn đường policy\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 4850,
+    "end": 4863,
+    "text": "Màu / policy\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4864,
+    "end": 4885,
+    "text": "Cơ chế được khảo sát\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4887,
+    "end": 4907,
+    "text": "Cam — Constant-Wait\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4908,
+    "end": 4974,
+    "text": "Ngân sách chờ cố định cho mọi job, thay đổi mức chờ để tạo đường.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4976,
+    "end": 5008,
+    "text": "Xanh lá — Constant-Wait + No-SJ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5009,
+    "end": 5077,
+    "text": "Thêm quy tắc đưa job ngắn sang cloud; chúng vẫn thuộc tập đánh giá.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5079,
+    "end": 5094,
+    "text": "Đỏ — Starburst\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5095,
+    "end": 5172,
+    "text": "Ngân sách chờ liên quan chi phí tính toán, kết hợp OO theo cấu hình tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5174,
+    "end": 5198,
+    "text": "Tím — Starburst (No-TE)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5199,
+    "end": 5287,
+    "text": "Biến thể theo tài nguyên và cơ chế xử lý job dài nhằm giảm phụ thuộc runtime estimator.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5288,
+    "end": 5438,
+    "text": "Nét liền/chấm trong ảnh đối chiếu là simulator local; nét đứt là đường tham chiếu trích từ PDF bài báo. Nét đứt không phải một lượt mô phỏng thứ hai.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5438,
+    "end": 5477,
+    "text": "3. Các tham số thí nghiệm như thế nào?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 5477,
+    "end": 5500,
+    "text": "3.1. Thiết lập cố định\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 5503,
+    "end": 5511,
+    "text": "Tham số\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5512,
+    "end": 5519,
+    "text": "Philly\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5520,
+    "end": 5527,
+    "text": "Helios\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5529,
+    "end": 5538,
+    "text": "Workload\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5539,
+    "end": 5550,
+    "text": "philly_gen\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5551,
+    "end": 5562,
+    "text": "helios_gen\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5564,
+    "end": 5584,
+    "text": "Số job mỗi cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5585,
+    "end": 5593,
+    "text": "300.000\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5594,
+    "end": 5602,
+    "text": "300.000\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5604,
+    "end": 5617,
+    "text": "Arrival rate\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5618,
+    "end": 5629,
+    "text": "32 job/giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5630,
+    "end": 5641,
+    "text": "36 job/giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5643,
+    "end": 5653,
+    "text": "CV / seed\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5654,
+    "end": 5663,
+    "text": "1 / 1337\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5664,
+    "end": 5673,
+    "text": "1 / 1337\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5675,
+    "end": 5683,
+    "text": "Cluster\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5684,
+    "end": 5713,
+    "text": "64 node × 8 GPU; 48 CPU/node\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5714,
+    "end": 5743,
+    "text": "64 node × 8 GPU; 48 CPU/node\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5745,
+    "end": 5768,
+    "text": "Lập lịch / bin-packing\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5769,
+    "end": 5786,
+    "text": "FIFO / first-fit\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5787,
+    "end": 5804,
+    "text": "FIFO / first-fit\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5806,
+    "end": 5813,
+    "text": "Warmup\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5814,
+    "end": 5852,
+    "text": "5.000 job mỗi đầu theo biên simulator\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5853,
+    "end": 5891,
+    "text": "5.000 job mỗi đầu theo biên simulator\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5893,
+    "end": 5909,
+    "text": "Grid sau filter\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5910,
+    "end": 5922,
+    "text": "80 cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5923,
+    "end": 5935,
+    "text": "73 cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5936,
+    "end": 5971,
+    "text": "3.2. Tham số thay đổi để tạo đường\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 5971,
+    "end": 6266,
+    "text": "Biến chính là waiting factor trong danh sách của simulator_scripts/fig8.sh. Với Constant-Wait, factor quy định thời gian chờ cố định; với policy tuyến tính theo cost hoặc tài nguyên, factor nhân với đại lượng tương ứng. Vì vậy cùng giá trị factor ở hai policy không có nghĩa cùng ngân sách chờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6266,
+    "end": 6457,
+    "text": "Grid còn có long_job_thres, preempt_cloud_ratio và loop. Filter của tác giả giữ các tổ hợp phù hợp với từng đường. Tổng số cấu hình là kết quả lọc, không phải mọi tổ hợp tùy ý đều được chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6457,
+    "end": 6710,
+    "text": "Helios dùng các biến thể filter_cpu; Philly dùng các policy tương ứng theo script. Runner chỉ sửa lỗi gõ inear_capacity... thành linear_capacity... và xử lý dấu nối dòng thừa; các sửa này được ghi lại. Không đổi tham số để đưa điểm về vị trí mong muốn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6710,
+    "end": 6736,
+    "text": "4. Dữ liệu đầu vào là gì?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 6736,
+    "end": 6954,
+    "text": "Trace gốc là Philly và Helios Venus. Với Figure 8, code lấy mẫu đặc điểm job từ trace và sinh chuỗi thời điểm đến theo arrival rate, CV và seed. Đây không phải phát lại nguyên thời điểm đến của trace gốc như Figure 7.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6954,
+    "end": 7026,
+    "text": "Loader đọc dữ liệu runtime và tài nguyên của các job theo cách tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7026,
+    "end": 7068,
+    "text": "Generator sinh 300.000 job với seed 1337.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7068,
+    "end": 7150,
+    "text": "Các policy trong cùng trace sử dụng cùng thiết lập workload để so sánh công bằng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7150,
+    "end": 7228,
+    "text": "Manifest ghi cấu hình, hash trace và source; checkpoint giữ output từng lượt.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7228,
+    "end": 7413,
+    "text": "CV=1 tương ứng thiết lập thời gian giữa các job của generator trong sweep này. Đổi CV hoặc arrival rate sẽ đổi workload, nên không gộp kết quả đó vào cùng phép so sánh mà không ghi rõ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7413,
+    "end": 7446,
+    "text": "5. Từ dữ liệu đến hình đối chiếu\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 7446,
+    "end": 7514,
+    "text": "Tạo grid: đọc script gốc, sửa lỗi gõ đã xác định và áp dụng filter.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7514,
+    "end": 7589,
+    "text": "Mô phỏng: chạy mỗi cấu hình trên 300.000 job; lưu checkpoint khi hoàn tất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7589,
+    "end": 7666,
+    "text": "Tổng hợp: lấy mean JCT và total cloud cost, chuẩn hóa cost trong từng trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7666,
+    "end": 7714,
+    "text": "Vẽ local: gom các điểm cùng policy thành đường.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7714,
+    "end": 7819,
+    "text": "Lấy tham chiếu: trích tọa độ vector trực tiếp từ Figure 8 trong PDF bài báo, xác định hệ trục bằng tick.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7819,
+    "end": 7888,
+    "text": "Đối chiếu: vẽ chồng nét liền/nét đứt và lưu bảng sai lệch từng điểm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7888,
+    "end": 8084,
+    "text": "Mẫu số chuẩn hóa local hiện là cloud cost lớn nhất trong các cấu hình đã hoàn thành của từng trace. Nếu sweep chưa đủ, mẫu số có thể thay đổi; mọi thống kê đối chiếu phải gắn với snapshot cụ thể.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8084,
+    "end": 8117,
+    "text": "6. Đánh giá kết quả dựa vào đâu?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 8117,
+    "end": 8148,
+    "text": "6.1. Kiểm tra nội bộ lượt chạy\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 8151,
+    "end": 8160,
+    "text": "Kiểm tra\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8161,
+    "end": 8179,
+    "text": "Bằng chứng cần có\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8181,
+    "end": 8196,
+    "text": "Đúng thiết lập\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8197,
+    "end": 8248,
+    "text": "Trace, grid, seed và hash source phù hợp manifest.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8250,
+    "end": 8264,
+    "text": "Đủ thí nghiệm\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8265,
+    "end": 8328,
+    "text": "80/80 Philly và 73/73 Helios; không thiếu hoặc trùng cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8330,
+    "end": 8344,
+    "text": "Output hợp lệ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8345,
+    "end": 8404,
+    "text": "Đủ số job, metric hữu hạn, phép chuẩn hóa có thể tái tính.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8406,
+    "end": 8420,
+    "text": "JCT nhất quán\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8421,
+    "end": 8503,
+    "text": "Tính lại start − arrival + runtime trên đúng tập job đo và so với avg_jct đã lưu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8504,
+    "end": 8531,
+    "text": "6.2. Đối chiếu với bài báo\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 8531,
+    "end": 8751,
+    "text": "Nguồn chính là Figure 8 trong PDF bài báo, trang PDF 11 / trang in 46. PDF figure riêng trong repo chỉ là nguồn phụ: đã phát hiện đường Helios No-TE khác giữa hai nguồn. Không thay nguồn tùy ý để làm kết quả trông khớp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8751,
+    "end": 8779,
+    "text": "Các phép so được ghi riêng:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8779,
+    "end": 8881,
+    "text": "Trùng đỉnh: điểm local gần một đỉnh tham chiếu cùng trace/policy dưới ngưỡng 1e-7 trên cả hai tọa độ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8881,
+    "end": 8993,
+    "text": "Khoảng cách tới đường: tính khoảng cách đến hình chiếu gần nhất trên đường tham chiếu, có chuẩn hóa thang trục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8993,
+    "end": 9063,
+    "text": "Ngoài khung: giữ trong CSV và đánh dấu; không xóa để tăng tỷ lệ khớp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9063,
+    "end": 9393,
+    "text": "Giới hạn: PDF không ghi waiting factor tại từng đỉnh và không chứa cloud cost tuyệt đối. Vì vậy trùng tọa độ không chứng minh đã ghép đúng cùng cấu hình. Khoảng cách tới hình chiếu trên đường không phải sai số JCT/cost giữa hai thí nghiệm ghép cặp. Ngưỡng 1e-7 là tiêu chí hình học sau trích PDF, không phải mức ý nghĩa thống kê.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9393,
+    "end": 9429,
+    "text": "7. Kết quả hiện có nói lên điều gì?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 9429,
+    "end": 9476,
+    "text": "7.1. Snapshot đối chiếu đã lưu ngày 27/10/2026\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 9479,
+    "end": 9488,
+    "text": "Nội dung\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9489,
+    "end": 9510,
+    "text": "Kết quả của snapshot\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9512,
+    "end": 9528,
+    "text": "Philly / Helios\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9529,
+    "end": 9567,
+    "text": "40/80 và 58/73 cấu hình; tổng 98/153.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9569,
+    "end": 9592,
+    "text": "Điểm local trong khung\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9593,
+    "end": 9635,
+    "text": "92; 6 điểm ngoài khung vẫn giữ trong CSV.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9637,
+    "end": 9664,
+    "text": "Trùng một đỉnh cùng policy\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9665,
+    "end": 9706,
+    "text": "90/92 điểm trong khung dưới ngưỡng 1e-7.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9708,
+    "end": 9723,
+    "text": "Audit mảng job\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9724,
+    "end": 9828,
+    "text": "76 checkpoint, đủ 300.000 job/checkpoint; sai lệch mean JCT tái tính lớn nhất khoảng 1,879 × 10⁻¹² giờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9829,
+    "end": 10022,
+    "text": "Quy tắc biên warmup gốc chọn 290.001 job cho phép tính JCT của các checkpoint đã audit. Số checkpoint audit nhỏ hơn số điểm đối chiếu vì đây là hai phép kiểm tra có phạm vi snapshot khác nhau.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10022,
+    "end": 10226,
+    "text": "Cách diễn giải đúng: nhiều điểm local có tọa độ rất gần các đỉnh trong bài báo, và metric JCT nhất quán với output từng job. Chưa đủ cơ sở kết luận toàn bộ 153 cấu hình đã tái lập hoặc mọi điểm đều đúng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10226,
+    "end": 10270,
+    "text": "7.2. Các điểm chưa trùng và khác biệt nguồn\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 10273,
+    "end": 10284,
+    "text": "Trường hợp\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10285,
+    "end": 10306,
+    "text": "Kết quả / cách xử lý\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10308,
+    "end": 10348,
+    "text": "Helios Constant-Wait + No-SJ, factor 20\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10349,
+    "end": 10429,
+    "text": "JCT ≈ 1,8861 giờ; cost chuẩn hóa ≈ 0,2898. Chưa trùng đỉnh bài báo; giữ nguyên.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10431,
+    "end": 10457,
+    "text": "Helios No-TE, factor 0,75\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10458,
+    "end": 10540,
+    "text": "JCT ≈ 1,6056 giờ; cost chuẩn hóa ≈ 0,0490. Chưa trùng đỉnh; không tự bỏ cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10542,
+    "end": 10583,
+    "text": "Lượt phụ No-TE factor 0,25 theo notebook\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10584,
+    "end": 10686,
+    "text": "Khớp một đỉnh PDF figure trong repo nhưng không trùng đỉnh bài báo; giữ riêng khỏi grid 153 cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10687,
+    "end": 10832,
+    "text": "Những điểm này giúp xác định khác biệt giữa script, notebook và bản bài báo. Chúng là điều cần báo cáo, không phải lý do sửa số liệu để ép khớp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10832,
+    "end": 10869,
+    "text": "7.3. Phân biệt tiến độ và bằng chứng\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 10869,
+    "end": 11223,
+    "text": "File status local đọc khi biên soạn ghi Philly 52/80, Helios 58/73. Tuy nhiên ảnh/bảng đối chiếu nêu trên vẫn là snapshot 40/80 và 58/73 ngày 27/10. Không tự nâng số “đã kiểm chứng” theo số checkpoint mới; cần chạy lại tổng hợp, audit và so sánh để có bản kết quả mới. Đây là trạng thái lưu trên đĩa, không phải khẳng định tiến trình Figure 8 đang chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11223,
+    "end": 11251,
+    "text": "8. Kết luận và bước còn lại\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 11251,
+    "end": 11438,
+    "text": "Đã có pipeline chạy simulator, checkpoint, hình local và phép đối chiếu vector với bài báo. Bằng chứng hiện tại hỗ trợ tái lập một phần Hình 8. Chưa kết luận tái lập đầy đủ cả hai trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11438,
+    "end": 11671,
+    "text": "Cần hoàn thành cấu hình còn thiếu, chốt mẫu số chuẩn hóa, audit đầy đủ, cập nhật ảnh và CSV rồi mới kết luận mức khớp cuối cùng. Muốn so sai số theo từng cấu hình cần log số tác giả hoặc ánh xạ tham số từng điểm, không chỉ hình PDF.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11671,
+    "end": 11701,
+    "text": "Cách chạy và nguồn bằng chứng\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 11701,
+    "end": 11816,
+    "text": "python reproduction/fig08/run_fig8.py --dataset philly --trace-dir PATH_TO_PHILLY --out reproduction_results/fig08\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11816,
+    "end": 11930,
+    "text": "python reproduction/fig08/run_fig8.py --dataset helios --trace-dir PATH_TO_VENUS --out reproduction_results/fig08\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11930,
+    "end": 12092,
+    "text": "Chạy lại cùng lệnh để resume checkpoint tương thích. Khi dùng output tùy chọn, đặt STARBURST_FIG8_RESULTS tới cùng thư mục trước khi chạy các script vẽ/kiểm tra.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12092,
+    "end": 12131,
+    "text": "python reproduction/fig08/plot_fig8.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12131,
+    "end": 12185,
+    "text": "python reproduction/fig08/extract_reference_curves.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12185,
+    "end": 12260,
+    "text": "python reproduction/fig08/verify_paper_figure.py --paper PATH_TO_PAPER.pdf\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12260,
+    "end": 12307,
+    "text": "python reproduction/fig08/audit_raw_results.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12307,
+    "end": 12349,
+    "text": "python reproduction/fig08/compare_fig8.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12349,
+    "end": 12485,
+    "text": "Nguồn: simulator_scripts/fig8.sh; skyburst/filter_config.py; skyburst/notebooks/fig8_pareto_end2end.ipynb. Code và report ở nhánh phuc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12485,
+    "end": 12557,
+    "text": "Báo cáo và ảnh đối chiếu · Bảng từng điểm · Snapshot phạm vi kiểm chứng\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12557,
+    "end": 12577,
+    "text": "Đoạn trình bày ngắn\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 12577,
+    "end": 13035,
+    "text": "“Hình 8 khảo sát sự đánh đổi giữa mean JCT và cloud cost khi thay ngân sách chờ. Một điểm là một cấu hình chạy trên 300.000 job; điểm càng gần góc dưới trái càng thuận lợi. Nhóm chạy simulator và chồng kết quả với đường trích trực tiếp từ bài báo. Trong snapshot đã kiểm tra, 90/92 điểm trong khung gần một đỉnh cùng policy, nhưng PDF không ghi tham số từng đỉnh và sweep còn thiếu. Vì vậy nhóm báo cáo đây là tái lập một phần, chưa khẳng định khớp đầy đủ.”\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13035,
+    "end": 13036,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13036,
+    "end": 13037,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

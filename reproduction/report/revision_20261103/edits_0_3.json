@@ -1,0 +1,567 @@
+[
+  {
+    "tabIndex": 0,
+    "old": "Báo cáo thực nghiệm — cập nhật ngày 02/11/2026. Mã và kết quả công bố tại nhánh phuc của repo C:\\Starburst.",
+    "new": "Báo cáo thực nghiệm — cập nhật ngày 03/11/2026. Mã nguồn và kết quả được công bố tại nhánh phuc của kho GitHub Starburst; thư mục làm việc trên máy chạy là C:\\Starburst."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Starburst được đặt trong môi trường tính toán lai: một tổ chức sở hữu cluster riêng có năng lực hữu hạn và có thể thuê thêm tài nguyên cloud khi cần. Các job tính toán, chẳng hạn huấn luyện mô hình học máy theo lô, được nhiều người dùng gửi tới và có nhu cầu GPU, CPU, thời gian thực thi khác nhau. Khi job đến dồn dập, cluster có thể hết chỗ dù về dài hạn vẫn có những khoảng tài nguyên nhàn rỗi.",
+    "new": "Starburst giải quyết bài toán lập lịch trong môi trường tính toán lai, gồm cụm máy chủ nội bộ (cluster) có năng lực hữu hạn và tài nguyên thuê trên đám mây (cloud). Người dùng gửi các công việc tính toán (job), chẳng hạn huấn luyện mô hình học máy theo lô. Mỗi job có nhu cầu GPU, CPU và thời gian chạy khác nhau. Khi nhiều job đến cùng lúc, cụm nội bộ có thể hết chỗ dù vẫn có tài nguyên nhàn rỗi ở các thời điểm khác."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bài toán lập lịch là xác định job nào được chạy trên cluster, mỗi job được phép chờ bao lâu và khi nào cần chuyển sang cloud. Starburst phân bổ ngân sách chờ theo policy và kết hợp cơ chế lập lịch để giảm chi phí cloud trong khi hạn chế mức tăng thời gian hoàn thành job (JCT). Các thí nghiệm đánh giá sự đánh đổi này bằng số liệu, thay vì giả định một policy luôn tốt nhất.",
+    "new": "Bài toán lập lịch là xác định job nào chạy trên cụm nội bộ, được chờ bao lâu và khi nào chuyển lên cloud. Starburst gán thời gian chờ tối đa cho từng job theo chính sách chờ (waiting policy), kết hợp với cơ chế chọn job và cấp tài nguyên. Mục tiêu là giảm chi phí cloud trong khi giữ mức tăng thời gian hoàn thành job (Job Completion Time, JCT) ở mức phù hợp."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Trường hợp áp dụng điển hình là phòng nghiên cứu, trường đại học hoặc doanh nghiệp có cluster GPU dùng chung, chạy các job theo lô và có tải biến động. Điều kiện áp dụng là job có thể chờ trong một khoảng thời gian và có thể thực thi trên cả cluster riêng lẫn cloud. Khả năng di chuyển dữ liệu, môi trường phần mềm tương thích và chi phí truyền dữ liệu cũng ảnh hưởng hiệu quả; phần data gravity trong báo cáo khảo sát một giả định về độ trễ dữ liệu.",
+    "new": "Mô hình phù hợp với phòng nghiên cứu, trường đại học hoặc doanh nghiệp có cụm GPU dùng chung, chạy công việc theo lô và có tải biến động. Job cần có khả năng chờ và thực thi trên cả cụm nội bộ lẫn cloud. Hiệu quả còn phụ thuộc vào khả năng di chuyển dữ liệu và môi trường phần mềm tương thích. Thí nghiệm data gravity trong báo cáo khảo sát ảnh hưởng của một mức trễ dữ liệu giả định."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Hình tổng quan. Job được lập lịch trên cluster riêng khi cấp được tài nguyên; nếu chưa có chỗ thì tiếp tục chờ trong ngân sách policy, rồi chuyển lên cloud khi hết hạn. Đây là sơ đồ khái niệm dùng giải thích bài toán, không phải biểu đồ kết quả thí nghiệm.",
+    "new": "Hình tổng quan. Khi đủ tài nguyên, job được chạy trên cụm nội bộ. Nếu chưa đủ chỗ, job ở trong hàng đợi đến khi được cấp tài nguyên hoặc hết thời gian chờ cho phép; trường hợp hết hạn được chuyển lên cloud. Sơ đồ mô tả cách hệ thống xử lý một job."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Mục tiêu của bản tái lập là chạy lại các thí nghiệm bằng dữ liệu, simulator và cấu hình tác giả phát hành, sau đó xác định mức độ tái hiện các kết quả trong bài báo. Đánh giá tập trung vào ba câu hỏi: các chính sách tạo ra mức đánh đổi chi phí–hiệu năng như thế nào; từng cơ chế của Starburst đóng vai trò gì; kết luận thay đổi ra sao khi tải, độ biến động hoặc điều kiện thực thi thay đổi.",
+    "new": "Bản tái lập chạy lại các thí nghiệm bằng dữ liệu, chương trình mô phỏng và cấu hình tác giả phát hành, rồi so sánh với kết quả trong bài báo. Ba nội dung đánh giá chính gồm: sự đánh đổi giữa chi phí và JCT của các chính sách; vai trò của từng cơ chế Starburst; ảnh hưởng của tải, độ biến động và điều kiện thực thi đến kết quả."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Sản phẩm cần đạt là một chuỗi bằng chứng có thể kiểm tra từ dữ liệu đầu vào, cấu hình chạy, checkpoint và metric đến biểu đồ và nhận xét. Việc vẽ được đường cong có hình dáng tương tự là một bước đối chiếu; mức khớp số liệu phải được đánh giá riêng.",
+    "new": "Kết quả báo cáo gồm dữ liệu và cấu hình đầu vào đã xác định, kết quả lưu sau từng lượt chạy (checkpoint), bảng chỉ số đánh giá (metric), biểu đồ và phần phân tích. Mức độ phù hợp với bài báo được đánh giá bằng số liệu và xu hướng trên các biểu đồ."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Báo cáo này tập trung vào các hình mô phỏng 7–16 thuộc kế hoạch local. Dữ liệu gồm trace Philly, Helios Venus và workload được sinh từ các trace đó. Các thí nghiệm triển khai trên cluster thật, đo giá cloud hiện hành hoặc đề xuất thuật toán lập lịch mới nằm ngoài phạm vi kết quả đang báo cáo.",
+    "new": "Phần tái lập mô phỏng tập trung vào Hình 7–16, sử dụng trace Philly, Helios Venus và workload sinh từ hai nguồn này. Trace là lịch sử các job đã ghi nhận; workload là tập job đưa vào một lượt mô phỏng. Kết quả mô phỏng phản ánh mô hình chi phí và tài nguyên của tác giả. Phần triển khai Kind/AWS là một thử nghiệm riêng, được đánh giá theo cấu hình và log thực tế của phần đó."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Số file upstream có thể khác số hình trong PDF. Ví dụ script fig14.sh và notebook fig14_ablate_robustness.ipynb dùng cho phần burstiness được báo cáo tại Hình 15. Mỗi tab hình phải ghi rõ ánh xạ script–notebook–hình bài báo.",
+    "new": "Tên script hoặc notebook phát hành có thể khác số hình trong bài báo. Ví dụ, fig14.sh và fig14_ablate_robustness.ipynb dùng cho thí nghiệm mức độ job đến dồn dập (burstiness), được trình bày tại Hình 15. Mỗi tab ghi rõ script và notebook dùng để tạo hình tương ứng."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bước 1 — Xác định điều kiện thí nghiệm. Đọc script, bộ lọc cấu hình và notebook tương ứng; ghi dataset, seed, số job, tải, tài nguyên cluster, policy và warmup. Mã nguồn và trace được nhận diện bằng hash để kiểm soát sự nhất quán giữa các lần chạy.",
+    "new": "Bước 1 — Xác định cấu hình. Dữ liệu, seed, số job, tải, tài nguyên cụm, chính sách và warmup được lấy từ script, bộ lọc và notebook của tác giả. Hash, tức mã nhận diện nội dung tệp, được lưu để xác định đúng phiên bản dữ liệu và mã nguồn."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bước 2 — Chạy mô phỏng. Dùng simulator tác giả để tạo kết quả mới. Một cấu hình là một tổ hợp giá trị tham số; sweep là toàn bộ tập cấu hình của thí nghiệm. Ralph lần lượt chạy các cấu hình, lưu checkpoint hoàn chỉnh và ghi log để tiếp tục khi bị gián đoạn.",
+    "new": "Bước 2 — Chạy mô phỏng. Mỗi cấu hình là một tổ hợp tham số; toàn bộ tập cấu hình của một thí nghiệm gọi là sweep. Chương trình Ralph lần lượt thực hiện các lượt chạy, lưu checkpoint và log để có thể tiếp tục sau gián đoạn."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bước 3 — Kiểm tra kết quả. Xác nhận đủ cấu hình, không trùng, hash và simulator_spec khớp, metric hữu hạn. Khi giữ được mảng dữ liệu từng job, tính lại JCT để đối chiếu với scalar do simulator ghi. Trường hợp chỉ có scalar, phạm vi kiểm chứng được ghi rõ.",
+    "new": "Bước 3 — Kiểm tra số liệu. Kết quả được kiểm tra về số cấu hình, tính duy nhất, dữ liệu nguồn, tham số đã chạy và tính hữu hạn của metric. Khi có dữ liệu từng job, JCT được tính lại và so với giá trị tổng hợp do simulator lưu. Hình chỉ giữ số liệu tổng hợp được ghi rõ phạm vi kiểm tra."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bước 4 — Dựng và đối chiếu biểu đồ. Dùng đúng công thức trong notebook, kiểm tra đơn vị và chuẩn hóa, rồi so với đúng hình trong PDF. Ảnh diagnostic dùng theo dõi tiến độ được tách khỏi hình kết quả. Nguồn của từng nét vẽ và ý nghĩa nét liền/nét đứt phải được chú thích cụ thể.",
+    "new": "Bước 4 — Vẽ và đối chiếu. Biểu đồ được dựng từ kết quả chạy lại bằng công thức của notebook tương ứng, gồm đúng đơn vị và cách chuẩn hóa. Việc đối chiếu sử dụng đúng hình trong PDF bài báo. Chú thích ghi rõ đường nào là kết quả chạy lại, đường nào là tham chiếu và ý nghĩa của từng kiểu nét."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Bước 5 — Báo cáo và công bố. Lưu ảnh local, bảng metric, kiểm tra và nhận xét; cập nhật đúng tab Docs và các file gọn trên GitHub. Trace và checkpoint lớn được giữ local. Bản báo cáo giải thích cả kết quả phù hợp lẫn điểm khác với bài báo.",
+    "new": "Bước 5 — Lập báo cáo. Ảnh, bảng số liệu, kết quả kiểm tra và nhận xét được lưu vào báo cáo và nhánh phuc. Dữ liệu thô, checkpoint và log lớn được giữ tại máy chạy. Phần phân tích nêu kết quả thu được, mức độ phù hợp với bài báo và các sai khác còn lại."
+  },
+  {
+    "tabIndex": 0,
+    "old": "JCT (Job Completion Time) là thời gian từ lúc job đến đến khi hoàn tất; thường bằng thời gian chờ cộng runtime. Chi phí cloud biểu diễn tài nguyên được đưa lên cloud theo mô hình tác giả. Cluster utilization phản ánh mức sử dụng tài nguyên cluster. Các phân vị P90/P99 mô tả phần đuôi của phân bố thời gian, trong khi giá trị trung bình mô tả toàn bộ tập job được đo.",
+    "new": "JCT là thời gian từ khi job đến đến khi hoàn tất, gồm thời gian chờ và thời gian chạy. Chi phí cloud được tính theo lượng tài nguyên và thời gian chạy theo mô hình của tác giả. Mức sử dụng cụm (cluster utilization) thể hiện phần tài nguyên được sử dụng. Phân vị P90/P99 là ngưỡng mà 90%/99% số job có thời gian không vượt quá ngưỡng đó; chúng phản ánh các job chậm ở phần đuôi phân bố."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Công thức và đơn vị phải được đọc theo từng notebook. Một trục ghi “$” có thể đã được chia cho giá trị lớn nhất; giá trị chuẩn hóa 0–1 không được diễn giải thành USD tuyệt đối. Các chú thích và sai khác loại này được giải thích ở tab tương ứng.",
+    "new": "Đơn vị và cách chuẩn hóa được xác định riêng cho từng hình. Ví dụ, một số notebook ghi ký hiệu “$” nhưng đã chia số liệu cho giá trị lớn nhất của tập kết quả. Khi đó, trục 0–1 biểu thị tỷ lệ chuẩn hóa; giá trị tiền tuyệt đối được đọc từ bảng số liệu gốc."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Thuật toán lập lịch nền tảng thuộc mã tác giả. Công việc của bản tái lập là bổ sung cơ chế điều phối và tiếp tục sweep, kiểm soát nguồn bằng manifest/hash, lưu bằng chứng từng cấu hình, kiểm tra lại metric từ output, ánh xạ đúng notebook với hình bài báo và trình bày kết quả kèm giới hạn. Các phần bổ sung phục vụ tính kiểm tra được của thí nghiệm; không được mô tả như một thuật toán Starburst mới.",
+    "new": "Bản tái lập sử dụng thuật toán lập lịch của tác giả và bổ sung công cụ phục vụ thực nghiệm: điều phối các lượt chạy, tiếp tục từ checkpoint hợp lệ, ghi nguồn dữ liệu và phiên bản mã, kiểm tra lại metric, ánh xạ notebook với hình bài báo và lưu kết quả có thể kiểm tra lại. Đóng góp của phần này nằm ở quy trình tái lập và kiểm tra thực nghiệm."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Snapshot ngày 02/11/2026, theo status Ralph lúc 15:33:26 Asia/Saigon. Bảng này là mốc báo cáo, không tự cập nhật theo tiến trình.",
+    "new": "Trạng thái kiểm tra ngày 03/11/2026: Hình 7 có đủ 160 cấu hình Helios và 160 cấu hình Philly. Hình 9–16 đã hoàn tất các lượt mô phỏng và có biểu đồ local. Hàng đợi Ralph ghi hoàn tất lúc 13:48:16 ngày 03/11/2026 (Asia/Saigon); việc đối chiếu số liệu từng điểm với bài báo còn thiếu ở một số hình."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Helios 160/160; Philly mới có kiểm tra pipeline.",
+    "new": "Helios 160/160; Philly 160/160; đã có biểu đồ và kiểm tra nội bộ."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Hoàn thiện Philly và bằng chứng tương ứng.",
+    "new": "Làm rõ sai khác khoảng thời gian trace Philly và bổ sung đối chiếu số từng điểm."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Đã có một phần kết quả và đối chiếu.",
+    "new": "Bộ chạy lại mới còn thiếu cấu hình; bộ lịch sử đã có đối chiếu một phần."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Kiểm tra provenance checkpoint cũ, hoàn thiện grid và cập nhật đánh giá.",
+    "new": "Hoàn tất bộ mới có manifest đầy đủ, rồi cập nhật hình và đối chiếu."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Tổng rà soát đối chiếu số liệu và giới hạn; chưa coi chạy đủ là khớp mọi điểm PDF.",
+    "new": "Bổ sung đối chiếu số từng điểm với bài báo và tổng hợp giới hạn."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Đã lưu 167/208; đang chạy cấu hình kế tiếp.",
+    "new": "208/208; đã dựng ảnh và kiểm tra nội bộ."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Chạy hết, kiểm tra đầy đủ, dựng ảnh và cập nhật Docs.",
+    "new": "Bổ sung đối chiếu định lượng với bài báo."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Trong hàng đợi: scheduling 51 và bin-packing 34 cấu hình.",
+    "new": "Scheduling 51/51 và bin-packing 34/34; đã dựng hình và kiểm tra nội bộ."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Chạy, kiểm tra, dựng hình và báo cáo.",
+    "new": "Bổ sung đối chiếu định lượng với bài báo."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Thứ tự tiếp theo: giữ sweep burstiness hiện tại → hoàn tất queue/bin-packing → bổ sung phần thiếu Hình 7 Philly/8 → tổng kiểm tra dữ liệu, biểu đồ và báo cáo. Không khởi chạy controller trùng hoặc bỏ qua hash mismatch để tiếp tục.",
+    "new": "Công việc tiếp theo gồm hoàn tất bộ chạy lại Hình 8, làm rõ sai khác thời gian trace ở Hình 7 Philly và bổ sung các phần đối chiếu số liệu với bài báo. Kết quả cập nhật được lưu cùng ảnh, bảng số liệu và log kiểm tra của từng hình."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Mỗi hình chỉ được chốt khi có đủ cấu hình trong phạm vi đã tuyên bố; ảnh sinh từ dữ liệu local; bảng số liệu và kiểm tra; đối chiếu đúng PDF; giải thích kết quả và giới hạn; thời gian chạy có nguồn log; và bản Docs/GitHub đã đồng bộ. Các mục chưa giải quyết phải còn được ghi rõ, kể cả khi simulator đã báo simulation_complete.",
+    "new": "Một hình được báo cáo đầy đủ khi có số cấu hình đúng phạm vi, ảnh vẽ từ kết quả local, bảng metric, kiểm tra số liệu, đối chiếu với bài báo và phân tích kết quả. Các giới hạn còn lại được ghi tại từng tab, cùng nguồn log thời gian và tình trạng lưu tài liệu."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Thời gian được báo cáo theo Asia/Saigon, gồm mốc bắt đầu/kết thúc khi có log và tổng thời lượng các cấu hình thành công. Tổng duration không thay thế elapsed thực của các lượt chạy song song. Gián đoạn, retry và kiểm tra/vẽ được tách riêng khi có phép đo; thiếu số liệu thì ghi chưa có log.",
+    "new": "Thời gian được trình bày theo Asia/Saigon. Khi có log, báo cáo ghi mốc bắt đầu/kết thúc và tổng thời lượng các cấu hình thành công. Với các lượt chạy song song, tổng thời lượng này khác thời gian thực từ lúc bắt đầu đến lúc kết thúc. Thời gian gián đoạn, chạy lại, kiểm tra và vẽ được ghi riêng khi có số đo; phần thiếu log được nêu rõ."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Hoàn thành sweep, chưa đủ để kết luận khớp bài báo.",
+    "new": "Hoàn thành tập cấu hình đã xác định."
+  },
+  {
+    "tabIndex": 0,
+    "old": "Mức lệch tọa độ trong phạm vi phép trích; cần biết tham số từng điểm để kết luận cùng cấu hình.",
+    "new": "Sai lệch so với dữ liệu tham chiếu trích được; kết luận cùng cấu hình còn cần tham số của từng điểm."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Cập nhật: 02/11/2026. Phạm vi: các thí nghiệm mô phỏng Starburst trong bản tái lập local.",
+    "new": "Cập nhật ngày 03/11/2026. Phần này trình bày nguồn dữ liệu và các bước chuẩn bị cho thí nghiệm mô phỏng Starburst."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Bản tái lập sử dụng mã mô phỏng và quy trình xử lý trace do tác giả phát hành. Dữ liệu đầu vào là lịch sử job hoặc workload được sinh từ lịch sử đó; kết quả đầu ra được tạo bằng cách chạy lại simulator trên máy local. PDF bài báo được dùng ở bước đối chiếu sau khi có kết quả.",
+    "new": "Bản tái lập dùng chương trình mô phỏng và quy trình xử lý trace do tác giả phát hành. Dữ liệu đầu vào gồm lịch sử job hoặc workload sinh từ lịch sử đó. Kết quả được tạo bằng cách chạy chương trình trên máy local, sau đó dùng PDF bài báo để đối chiếu."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Nguồn công khai được README tác giả chỉ dẫn: Philly traces, HeliosData và Starburst. Các địa chỉ này ghi lại nguồn của bộ dữ liệu; khả năng tải tại một thời điểm cụ thể cần kiểm tra khi sử dụng.",
+    "new": "README của tác giả chỉ dẫn ba nguồn chính: kho dữ liệu Philly traces, HeliosData và kho mã Starburst. Các nguồn này cung cấp lịch sử job, quy tắc xử lý dữ liệu và mã thực hiện thí nghiệm."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Trong repo tái lập C:\\Starburst, nhánh công bố là phuc; baseline upstream được ghi nhận là 39a380a451619dd99bb03bbab14b8012f3f2bd4b. Bản local bổ sung runner, checkpoint, kiểm tra và báo cáo trong reproduction/. Các thay đổi này được phân biệt với thuật toán mô phỏng trong skyburst/.",
+    "new": "Mã tái lập được lưu tại C:\\Starburst và công bố ở nhánh phuc. Phiên bản mã tác giả làm mốc là commit 39a380a451619dd99bb03bbab14b8012f3f2bd4b. Thư mục reproduction/ bổ sung chương trình chạy thí nghiệm, lưu checkpoint, kiểm tra và lập báo cáo; chương trình mô phỏng của tác giả nằm trong skyburst/."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Trace thực (dataset philly hoặc helios): các job hợp lệ được sắp theo thời điểm gửi. Thời gian đến của job được quy về số giờ kể từ job đầu tiên. Cách này giữ lại diễn biến thời gian đến trong trace đã xử lý, phù hợp khi đánh giá trên lịch sử vận hành.",
+    "new": "Trace thực, với tên dataset philly hoặc helios, gồm các job hợp lệ được sắp theo thời điểm gửi. Thời gian đến được quy về số giờ kể từ job đầu tiên. Cách phát lại này giữ diễn biến job đến trong trace sau xử lý và được dùng để đánh giá trên lịch sử vận hành."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Workload sinh từ trace (philly_gen hoặc helios_gen): chương trình lấy mẫu có hoàn lại các đặc tính job từ tập hợp hợp lệ và tạo lại thời điểm đến. Với hai generator này, khoảng cách giữa hai lần đến được lấy từ phân bố Gamma có shape = 1/CV² và scale = CV²/λ. Vì vậy trung bình khoảng cách là 1/λ và hệ số biến thiên là CV.",
+    "new": "Workload sinh từ trace, với tên dataset philly_gen hoặc helios_gen, được tạo bằng cách lấy mẫu có hoàn lại các đặc tính job và sinh lại thời điểm đến. Khoảng cách giữa hai job đến tuân theo phân bố Gamma có shape = 1/CV² và scale = CV²/λ, tương ứng khoảng cách trung bình 1/λ và hệ số biến thiên CV."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Ví dụ: cấu hình 300.000 job và λ = 32 tạo một workload mới có trung bình 32 job/giờ. Đó không phải 300.000 bản ghi liên tiếp lấy nguyên từ Philly. Các generator khác như gen_gpu có quy tắc riêng; cần đọc đúng dataset trong manifest của thí nghiệm.",
+    "new": "Ví dụ, cấu hình 300.000 job và λ = 32 tạo một tập job mới có tốc độ đến trung bình 32 job/giờ. Các đặc tính job được lấy mẫu từ Philly, còn chuỗi thời điểm đến được sinh lại. Các generator khác, như gen_gpu, có quy tắc riêng và được xác định theo tên dataset trong manifest."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Các lượt Ralph hiện tại chạy bằng Python 3.13. Dependency cho phần tái lập được liệt kê trong reproduction/requirements.txt. Việc cài môi trường mới nên thực hiện ở môi trường riêng và ghi lại phiên bản thư viện, tránh thay đổi môi trường của tiến trình đang chạy.",
+    "new": "Các lượt Ralph đã thực hiện dùng Python 3.13. Thư viện cho phần tái lập được liệt kê trong reproduction/requirements.txt. Môi trường mới được tạo riêng và ghi lại phiên bản thư viện để giữ khả năng lặp lại của các lượt chạy."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Mỗi sweep phải ghi dataset, seed, số job, arrival rate/CV nếu sinh workload, cấu hình cluster, policy, warmup và bộ lọc cấu hình. Không có một bộ tham số mặc định dùng chung cho mọi hình. Chẳng hạn Hình 7 dùng trace thực và seed 1994; Hình 8 dùng workload sinh từ trace với 300.000 job và seed 1337; sweep burstiness hiện tại dùng seed 1000 theo manifest.",
+    "new": "Cấu hình của mỗi thí nghiệm gồm dataset, seed, số job, arrival rate và CV nếu sinh workload, tài nguyên cụm, chính sách, warmup và bộ lọc cấu hình. Hình 7 dùng trace thực với seed 1994; Hình 8 dùng 300.000 job sinh từ trace với seed 1337; Hình 15 khảo sát burstiness với seed 1000. Các tham số này được lưu trong manifest của từng sweep."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Warmup = 5.000 nghĩa là loại vùng đầu và cuối khỏi phép đo theo điều kiện chọn chỉ số trong code. Phải kiểm tra mask thực tế khi đếm job được đo; không tự lấy tổng job trừ 10.000 rồi coi đó là số đếm đã xác minh. Ví dụ mask idx ≥ warmup và idx ≤ N − warmup có thể giữ cả hai biên.",
+    "new": "Warmup = 5.000 loại vùng đầu và cuối khỏi phép đo theo điều kiện chọn chỉ số trong code. Cửa sổ đo được xác định bằng đúng mask của tác giả; chẳng hạn idx ≥ warmup và idx ≤ N − warmup giữ cả cận trên. Số job được đo được đếm từ mask áp dụng trong code."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Kiểm tra cấu hình: đối chiếu script và filter để xác định danh sách cấu hình cuối cùng. Dry-run chỉ xác nhận việc tạo cấu hình; smoke test với ít job xác nhận pipeline hoạt động. Hai bước này chưa chứng minh đã tái lập đủ hình bài báo.",
+    "new": "Kiểm tra cấu hình: script và filter xác định danh sách cấu hình cuối cùng. Lệnh dry-run liệt kê bộ cấu hình; lượt smoke test dùng ít job để kiểm tra đường dẫn dữ liệu và khả năng thực thi trước khi chạy toàn bộ thí nghiệm."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Kiểm tra nguồn: manifest ghi cấu hình cùng hash trace và mã nguồn. Khi resume, chỉ sử dụng checkpoint tương thích với manifest. Nếu hash khác, phải xác định nguyên nhân hoặc tạo thư mục kết quả riêng; không bỏ qua mismatch để ghép kết quả.",
+    "new": "Kiểm tra nguồn: manifest lưu cấu hình cùng hash của trace và mã nguồn. Checkpoint được sử dụng tiếp khi tương thích với manifest. Nếu hash thay đổi, cần xác định nguyên nhân hoặc tách thành một bộ kết quả mới để giữ đúng nguồn gốc của từng lượt chạy."
+  },
+  {
+    "tabIndex": 1,
+    "old": "Nguồn kiểm chứng cho mục này: README.md; reproduction/README.md; skyburst/job_generator.py; skyburst/traces/philly.py; skyburst/traces/helios.py; simulator_scripts/; manifest của từng sweep local. Thời gian chạy mô phỏng được ghi ở từng tab hình. Chưa có log đo riêng thời gian tải và chuẩn bị dữ liệu, nên mục này không công bố một thời lượng ước lượng.",
+    "new": "Nguồn của phần chuẩn bị gồm README.md, reproduction/README.md, skyburst/job_generator.py, skyburst/traces/philly.py, skyburst/traces/helios.py, simulator_scripts/ và manifest của các lượt chạy. Thời gian mô phỏng được trình bày tại từng tab hình. Thời gian tải và chuẩn bị dữ liệu chưa có log đo riêng."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Dry-run chỉ liệt kê cấu hình, không chạy simulator và không tạo kết quả khoa học. Dùng bước này để kiểm tra đúng bộ thí nghiệm trước khi dành thời gian chạy đầy đủ.",
+    "new": "Trước khi chạy, kiểm tra danh sách tham số và số cấu hình của từng thí nghiệm bằng tùy chọn --dry-run."
+  },
+  {
+    "tabIndex": 2,
+    "old": "6. Kiểm tra kết quả có đáng tin hay không",
+    "new": "6. Kiểm tra nguồn, số liệu và biểu đồ"
+  },
+  {
+    "tabIndex": 2,
+    "old": "Cả hai lệnh phải trả True. Với Ralph và các renderer 9–16, mã hiện tại đọc trace từ các vị trí dưới thư mục người dùng: HeliosData/data/Venus và philly-traces/trace-data. Các runner 7–9 cho phép truyền --trace-dir. Không chỉ sửa đường dẫn chạy rồi quên đường dẫn mà renderer dùng để kiểm tra hash.",
+    "new": "Cả hai lệnh cần trả True. Ralph và các chương trình vẽ Hình 9–16 đọc trace từ HeliosData/data/Venus và philly-traces/trace-data dưới thư mục người dùng. Các chương trình chạy Hình 7–9 có tùy chọn --trace-dir; khi đổi đường dẫn, cần đồng bộ vị trí mà chương trình vẽ dùng để kiểm tra hash."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Số cấu hình kỳ vọng: Hình 7 là 160 Helios và 160 Philly; Hình 8 là 73 Helios và 80 Philly; Hình 9 là 156; Hình 10 là 88 + 74; Hình 11 là 224; Hình 12 là 96; Hình 13 là 56 Helios + 53 Philly; Hình 14 là 192; Hình 15 là 208; Hình 16 là 51 scheduling + 34 binpacking. Các số này là tổng lượt cần chạy, không phải số lượt đã hoàn tất.",
+    "new": "Số cấu hình cần chạy: Hình 7 có 160 Helios và 160 Philly; Hình 8 có 73 Helios và 80 Philly; Hình 9 có 156; Hình 10 có 88 + 74; Hình 11 có 224; Hình 12 có 96; Hình 13 có 56 Helios + 53 Philly; Hình 14 có 192; Hình 15 có 208; Hình 16 có 51 cấu hình thuật toán hàng đợi và 34 cấu hình bin-packing."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Riêng Hình 7 dùng 32 kích thước cluster × 5 policy. Giữ nguyên danh sách node của tác giả, kể cả việc không có node 128. Hình 7 phát lại trace thực; Hình 8–10 và một số ablation dùng workload tổng hợp từ phân bố trace. Không dùng cùng một bộ tham số cho mọi hình; seed, arrival rate và cơ chế cần bật được ghi trong tab của từng hình.",
+    "new": "Hình 7 dùng 32 kích thước cụm × 5 chính sách, giữ nguyên danh sách node của tác giả với node 128 được bỏ trống. Hình 7 phát lại trace thực; Hình 8–10 và một số thí nghiệm thành phần dùng workload sinh từ phân bố trace. Seed, tốc độ đến và cơ chế bật/tắt của mỗi thí nghiệm được ghi tại tab tương ứng."
+  },
+  {
+    "tabIndex": 2,
+    "old": "3.1. Chạy thử Hình 7 để kiểm tra khả năng đọc trace và chạy simulator. Lượt này chỉ có 2.000 job và một kích thước cluster; ảnh tạo ra không dùng làm kết quả tái lập bài báo.",
+    "new": "3.1. Chạy thử Hình 7 với 2.000 job và một kích thước cụm để kiểm tra việc đọc trace và thực thi chương trình. Kết quả thử được lưu riêng; thí nghiệm đầy đủ thực hiện ở bước 3.2."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Ralph chạy lần lượt các sweep 10–16, ghi status.json, journal.jsonl và checkpoint. Ralph hiện chưa tự hoàn thành toàn bộ bước dựng hình, đối chiếu và cập nhật Docs; sau mỗi sweep vẫn phải làm mục 5–8. Thông báo simulation_complete chỉ xác nhận bước mô phỏng.",
+    "new": "Ralph thực hiện lần lượt các tập cấu hình Hình 10–16, ghi status.json, journal.jsonl và checkpoint. Sau khi có thông báo simulation_complete, tiếp tục dựng hình, kiểm tra và cập nhật báo cáo theo mục 5–8."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Dùng PID và command line để xác nhận đúng tiến trình; chỉ đọc status cũ không chứng minh chương trình còn chạy. Với Hình 8, đếm checkpoint run_*.pkl đã ghi xong trong đúng thư mục dataset. Dòng START là chỉ số cấu hình trong grid; do runner ưu tiên một số cấu hình, START 70/80 không có nghĩa đã xong 70 lượt.",
+    "new": "Kiểm tra PID cùng command line để xác định tiến trình đang thực thi, rồi đối chiếu với status và log. Với Hình 8, tiến độ hoàn tất được đếm bằng số checkpoint run_*.pkl đã lưu trong thư mục dataset. Dòng START cho biết chỉ số cấu hình trong grid; thứ tự thực hiện được runner sắp lại theo mức ưu tiên."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Hash mismatch nghĩa là dữ liệu hoặc mã nguồn không còn trùng với nguồn đã tạo checkpoint. Không bỏ qua lỗi hoặc sửa manifest để ép khớp. Muốn chạy với nguồn mới thì dùng bộ output mới; muốn tiếp tục bộ cũ thì khôi phục đúng nguồn tương ứng. Giữ nguyên output và log để có thể truy nguyên.",
+    "new": "Hash mismatch cho biết dữ liệu hoặc mã nguồn khác với nguồn đã tạo checkpoint. Cách xử lý là khôi phục đúng nguồn của bộ cũ hoặc tạo bộ output mới cho nguồn mới. Manifest và log gốc được giữ lại để truy nguyên từng kết quả."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Lệnh audit Hình 8 kiểm tra các checkpoint full 300.000 job đang có. Báo all_passed chỉ nói những checkpoint đã đọc đạt kiểm tra; vẫn phải đếm đủ 73/80 để kết luận hoàn tất hai sweep.",
+    "new": "Lệnh audit Hình 8 kiểm tra các checkpoint 300.000 job đang có. Trạng thái all_passed cho biết các checkpoint đã đọc đạt kiểm tra. Số lượng cần đạt cho sweep đầy đủ là 73 Helios và 80 Philly."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Đầu ra trình bày của các renderer nằm dưới reproduction/report/fig09_local, fig10_local, …, fig16_local; các nhánh Hình 13 và 16 có thư mục con riêng. Hình 11–16 hỗ trợ --audit-only để kiểm tra phần đã có; kết quả audit một phần không thay thế hình full. diagnostic_local.png của Ralph là ảnh theo dõi, không phải hình tương ứng trong bài báo.",
+    "new": "Ảnh và bảng tổng hợp được lưu dưới reproduction/report/fig09_local, fig10_local, …, fig16_local; Hình 13 và 16 có thư mục con cho từng phần. Hình 11–16 có tùy chọn --audit-only để kiểm tra checkpoint hiện có trong lúc sweep chưa đủ. Tệp diagnostic_local.png của Ralph được dùng để theo dõi tiến độ."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Hai lưu ý đã phát hiện: Philly Hình 7 có tổng GPU-hours khớp nhưng khoảng thời gian trace chưa khớp hằng số notebook; phải giữ cảnh báo khi diễn giải tải hệ thống. Hình 12 có nhãn 50% trong notebook nhưng phép tính là mean; không gọi đó là median. Mức sai số kiểm tra số học nhỏ chỉ chứng minh phép tính nhất quán, không chứng minh đúng mô hình thực tế hoặc khớp bài báo.",
+    "new": "Hai sai khác cần lưu ý: Hình 7 Philly có tổng GPU-hours khớp nhưng khoảng thời gian trace khác hằng số notebook, nên phần diễn giải tải hệ thống cần nêu sai khác này. Hình 12 có nhãn 50% trong notebook nhưng phép tính là mean; báo cáo dùng tên “trung bình” cho đại lượng đó. Sai lệch nhỏ khi tính lại metric cho thấy kết quả nhất quán về số học; mức phù hợp với bài báo được đánh giá ở bước đối chiếu riêng."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Đường dẫn PDF trên là vị trí cần người chạy đặt file, không khẳng định file đang có sẵn. verify_paper_figure trích trực tiếp Hình 8 trong bài báo; PDF hình riêng trong repo chỉ là nguồn tham khảo và có đường No-TE khác bài báo. Đọc figure8_overlay.png cùng figure8_point_comparison.csv; không kết luận bằng ảnh chồng đường cong đơn thuần.",
+    "new": "Đặt PDF bài báo vào đường dẫn được truyền sau --paper. Chương trình verify_paper_figure trích trực tiếp Hình 8 trong bài báo; bản PDF hình riêng trong repo được giữ làm tham khảo vì có đường No-TE khác bài báo. Kết quả đối chiếu được đọc từ figure8_overlay.png và figure8_point_comparison.csv."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Ghi rõ mức đối chiếu đã đạt: (a) giống xu hướng; (b) gần đường hoặc tọa độ trích từ PDF; (c) khớp metric của cùng một cấu hình, cùng nguồn và cùng chuẩn hóa. Tọa độ gần một đoạn Pareto không chứng minh hai điểm dùng cùng waiting factor. Với các hình chưa có so sánh số từng điểm từ bài báo, ghi “đã dựng từ local, chưa đối chiếu số từng điểm”, dù sweep và kiểm tra nội bộ đã đạt.",
+    "new": "Kết quả đối chiếu được báo cáo theo bằng chứng đã có: xu hướng đường cong, tọa độ trích từ PDF hoặc metric của cùng một cấu hình. Việc ghép cùng cấu hình cần xác định waiting factor của từng điểm. Với hình đang thiếu dữ liệu tham chiếu từng điểm, báo cáo ghi rõ phần đối chiếu này còn cần bổ sung."
+  },
+  {
+    "tabIndex": 2,
+    "old": "Chỉ công bố mức hoàn thành tương ứng bằng chứng: chạy đủ cấu hình → kiểm tra nội bộ đạt → dựng đúng notebook → đối chiếu bài báo → lưu ảnh và báo cáo. Các kết quả cụ thể, thời gian đã đo và giới hạn hiện tại xem tại tab của từng hình; hướng dẫn này mô tả cách thực hiện, không thay thế bảng trạng thái.",
+    "new": "Kết quả của từng hình được trình bày theo các bước đã hoàn thành: đủ cấu hình, kiểm tra nội bộ, dựng đúng notebook, đối chiếu bài báo và lưu báo cáo. Số liệu, thời gian đo và giới hạn cụ thể nằm tại tab của từng hình."
+  },
+  {
+    "tabIndex": 3,
+    "old": "BÁO CÁO TÁI LẬP THÍ NGHIỆM STARBURST",
+    "new": "03. Phương pháp mô phỏng và thực hiện tái lập"
+  },
+  {
+    "tabIndex": 3,
+    "old": "Bản cập nhật ngày 01/11/2026 — số liệu tiến độ là ảnh chụp tại thời điểm biên soạn.",
+    "new": "Cập nhật ngày 03/11/2026. Các số liệu tổng hợp trong mục 9 được đối chiếu với checks và trạng thái đã lưu; kết quả chi tiết trình bày tại từng tab hình."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Công việc này nhằm kiểm tra khả năng tái lập các thí nghiệm của Starburst từ mã nguồn và dữ liệu công khai. Câu hỏi chính là: khi dùng cùng simulator, workload, chính sách lập lịch và cách xử lý số liệu của tác giả, kết quả chạy lại có thể hiện các xu hướng và giá trị tương ứng với bài báo hay không?",
+    "new": "Phần thực nghiệm kiểm tra khả năng tái lập kết quả Starburst từ mã nguồn và dữ liệu công khai. Chương trình mô phỏng, cách tạo workload, chính sách lập lịch và cách xử lý số liệu của tác giả được dùng để tính lại các chỉ số, rồi đánh giá mức độ phù hợp với bài báo."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Phạm vi hiện tại là mô phỏng trên máy local. Đây không phải triển khai cluster GPU thật hay đo hóa đơn cloud thực tế. Đóng góp hiện tại thuộc về tái lập thực nghiệm và kiểm tra kết quả; chưa có thuật toán scheduling mới hay chứng cứ cho thấy hệ thống đã được cải tiến so với tác giả.",
+    "new": "Phần này báo cáo kết quả mô phỏng trên máy local. Chi phí và tài nguyên được tính theo mô hình trong chương trình. Công việc bổ sung tập trung vào chạy thí nghiệm có thể tiếp tục khi gián đoạn, lưu nguồn dữ liệu và tham số, kiểm tra kết quả và dựng biểu đồ."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Cần phân biệt ba loại sản phẩm:",
+    "new": "Các hình trong báo cáo có ba vai trò:"
+  },
+  {
+    "tabIndex": 3,
+    "old": "Việc xuất PDF có sẵn thành PNG chỉ là khôi phục hình, không phải tái lập thí nghiệm. Không dùng mức độ giống nhau về hình thức làm bằng chứng duy nhất cho tính đúng đắn.",
+    "new": "Phần phân tích sử dụng biểu đồ vẽ từ kết quả mô phỏng mới. Ảnh tham chiếu và ảnh đối chiếu hỗ trợ đánh giá sự phù hợp với bài báo; số liệu và cấu hình của từng lượt chạy là cơ sở để kết luận."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Bộ adapter nằm ngoài simulator, giúp chạy trên môi trường local, lưu checkpoint và kiểm tra kết quả. Hash source và dữ liệu trong manifest dùng để truy vết phiên bản đã chạy. Khi kiểm chứng phải đọc manifest của chính lượt chạy, không chỉ nhìn nhánh Git hiện tại.",
+    "new": "Các chương trình chạy thí nghiệm nằm ngoài simulator, phụ trách chọn dữ liệu, quản lý output, lưu checkpoint và kiểm tra kết quả. Manifest ghi cấu hình cùng hash dữ liệu và mã nguồn, giúp xác định phiên bản đã tạo ra mỗi bộ kết quả."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Simulator sử dụng mô phỏng sự kiện rời rạc. Chương trình theo dõi các job và tài nguyên bằng dữ liệu trong bộ nhớ; không thực sự thực thi tác vụ học máy trên GPU.",
+    "new": "Chương trình dùng mô phỏng sự kiện rời rạc: trạng thái job và tài nguyên được cập nhật tại các thời điểm có sự kiện, như job đến hoặc hoàn tất. Thời gian chạy của job được lấy từ dữ liệu đầu vào để tính lịch thực thi và kết quả."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Mỗi job có thời điểm đến, runtime, yêu cầu GPU/CPU, chi phí theo mô hình, trạng thái và thời điểm bắt đầu. Cluster được mô hình hóa bằng nhiều node có tài nguyên giới hạn. Kiểm tra khả năng xếp job diễn ra ở cấp node, nên tổng GPU trống lớn chưa chắc bảo đảm xếp được một job cụ thể.",
+    "new": "Mỗi job được mô tả bằng thời điểm đến, thời gian chạy, yêu cầu GPU/CPU, chi phí theo mô hình, trạng thái và thời điểm bắt đầu. Cụm máy gồm nhiều node có tài nguyên giới hạn. Job được xếp khi thỏa điều kiện tài nguyên ở cấp node; tài nguyên trống rải rác trên nhiều node có thể chưa đủ để chạy một job cụ thể."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Thời điểm tiếp theo là giá trị nhỏ nhất trong: job mới đến, job trên cluster kết thúc, hoặc job đang chờ hết hạn. Vì không cần đi qua từng giây, simulator có thể xử lý workload dài nhanh hơn thời gian thực.",
+    "new": "Sự kiện tiếp theo là sự kiện xảy ra sớm nhất trong ba loại: có job mới đến, có job trên cụm hoàn tất hoặc có job trong hàng đợi hết hạn chờ. Cách xử lý này cho phép bỏ qua khoảng thời gian không có thay đổi trạng thái."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Cloud trong simulator được xử lý thông qua thời gian bắt đầu, runtime và quy tắc chi phí. Không có bước khởi tạo VM cloud thật. Những yếu tố không được mô hình hóa trong mã không được xem là đã kiểm chứng bằng thí nghiệm này.",
+    "new": "Đối với job chuyển lên cloud, chương trình xác định thời điểm bắt đầu, thời gian chạy và chi phí theo quy tắc của mô hình. Kết quả phản ánh các giả định đã được lập trình; các yếu tố hạ tầng thực tế chỉ được xét khi có thành phần mô hình tương ứng."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Công thức khái quát: deadline = arrival + runtime + waiting_budget. Thời điểm hết chờ là deadline − runtime. Hệ số của từng policy lấy từ script/notebook tương ứng; không có một bộ hệ số duy nhất áp dụng cho mọi hình.",
+    "new": "Trong code, deadline = arrival + runtime + waiting_budget; thời điểm hết chờ là deadline − runtime. Arrival là thời điểm đến, runtime là thời gian chạy và waiting_budget là thời gian chờ cho phép. Hệ số của từng chính sách được lấy từ script hoặc notebook tương ứng."
+  },
+  {
+    "tabIndex": 3,
+    "old": "OO (out-of-order): khi job đầu queue không xếp được, simulator tiếp tục xét các job phía sau. Nếu không bật OO, việc xét queue dừng tại job bị chặn. OO có thể tận dụng tài nguyên còn trống nhưng thay đổi thời gian chờ giữa các job.",
+    "new": "Out-of-order (OO) cho phép xét các job phía sau khi job đầu hàng đợi chưa xếp được. Job nhỏ hơn có thể tận dụng phần tài nguyên còn trống, qua đó ảnh hưởng mức sử dụng cụm và thời gian chờ của các job. Khi tắt OO, quá trình xét hàng đợi dừng tại job bị chặn."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Một số biến thể có job-offloading, bộ lọc CPU hoặc cơ chế đưa job dài từ cloud trở lại cluster. Các nhãn Starburst, Star-Wait, Compute-Wait và No-TE phải được đối chiếu với tham số thực tế trong từng hình; không thể suy ra hoàn toàn chỉ từ tên hiển thị.",
+    "new": "Một số cấu hình còn có cơ chế chuyển job, bộ lọc CPU hoặc đưa job dài từ cloud về cụm nội bộ. Các tên Starburst, Star-Wait, Compute-Wait và No-TE được giải thích theo bộ tham số thực tế ở từng hình, vì các cơ chế đi kèm có thể khác nhau."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Ví dụ minh họa, không phải số đo: cluster đang kín lúc 10:00 và sẽ có đủ tài nguyên lúc 10:20. Job A cần chạy 2 giờ. No-Wait có thể đưa A lên cloud ngay; Constant-Wait 30 phút cho phép A chờ rồi chạy cluster lúc 10:20. Trường hợp sau giảm sử dụng cloud nhưng tăng JCT 20 phút. Đây là sự đánh đổi mà các đồ thị khảo sát.",
+    "new": "Ví dụ minh họa: cụm nội bộ kín lúc 10:00 và có đủ tài nguyên lúc 10:20. Job A cần chạy 2 giờ. No-Wait có thể chuyển A lên cloud ngay, còn Constant-Wait 30 phút cho phép A chờ rồi chạy trên cụm lúc 10:20. Trong trường hợp này, lựa chọn thứ hai giảm sử dụng cloud và tăng JCT 20 phút. Các biểu đồ đánh giá sự đánh đổi này trên nhiều job và cấu hình."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 7 sử dụng trace sau xử lý. Với các thí nghiệm helios_gen/philly_gen, chương trình lấy mẫu đặc điểm job từ trace và sinh thời điểm đến theo cấu hình arrival rate, CV và seed. Vì thế workload sinh từ trace không đồng nghĩa phát lại nguyên chuỗi thời điểm đến của trace gốc.",
+    "new": "Hình 7 phát lại trace sau xử lý. Với helios_gen và philly_gen, chương trình lấy mẫu đặc điểm job từ trace rồi sinh lại thời điểm đến theo tốc độ đến, CV và seed. Hai cách tạo đầu vào này được tách rõ khi so sánh các thí nghiệm."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Một configuration là một tổ hợp điều kiện chạy: workload, cluster size, policy, waiting factor, queue, loop, threshold và các cờ bổ sung. Mỗi configuration xử lý nhiều job; 156 configurations không có nghĩa 156 jobs.",
+    "new": "Một cấu hình là một tổ hợp workload, kích thước cụm, chính sách, hệ số chờ, thuật toán hàng đợi, cờ loop, threshold và các lựa chọn bổ sung. Mỗi cấu hình xử lý cả tập job. Ví dụ, 156 cấu hình nghĩa là 156 lượt mô phỏng với điều kiện khác nhau."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Seed được cố định theo script, ví dụ Figure 9 dùng 1994; các sweep Pareto Figure 10 dùng 1337. Seed hỗ trợ khả năng lặp lại nhưng vẫn phải kiểm soát cùng dữ liệu, mã nguồn, bộ tham số và môi trường phần mềm.",
+    "new": "Seed khởi tạo bộ sinh số ngẫu nhiên và được cố định theo script. Hình 9 dùng seed 1994; các sweep Pareto Hình 10 dùng seed 1337. Để tái tạo kết quả, các lượt chạy còn cần dùng cùng dữ liệu, mã nguồn, tham số và môi trường phần mềm."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Warmup thường là 5.000 job mỗi đầu. Khi audit phải giữ đúng điều kiện biên của tác giả: bộ lọc chỉ số job có cận trên inclusive, nên không được tự giả định số job đo luôn bằng N − 10.000. Code giữ nguyên quy tắc để so sánh cùng cách tính.",
+    "new": "Warmup thường đặt 5.000 job ở mỗi đầu. Cửa sổ đo được chọn theo đúng điều kiện chỉ số của tác giả, gồm cả cận trên. Số job được đo được đếm từ mask áp dụng trong code."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Phần được giữ: logic simulator, cấp tài nguyên, waiting policy, filter và công thức metric trong skyburst. Các runner gọi trực tiếp simulator này; không sửa tọa độ kết quả để ép hình khớp.",
+    "new": "Phần mô phỏng được giữ theo mã tác giả, gồm logic cấp tài nguyên, chính sách chờ, bộ lọc cấu hình và công thức metric trong skyburst/. Các chương trình chạy bổ sung gọi trực tiếp simulator để tạo số liệu, sau đó dùng số liệu đó để vẽ hình."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Các sửa lỗi tham số đã xác định: contant-0.25 → constant-0.25; inear_capacity... → linear_capacity...; xử lý dấu nối dòng shell thừa. Các cấu hình trùng hoàn toàn chỉ chạy một lần. Những thay đổi này phải được ghi trong manifest vì chúng làm khác danh sách thực thi so với script lỗi nguyên bản.",
+    "new": "Các lỗi tham số đã sửa gồm contant-0.25 → constant-0.25, inear_capacity... → linear_capacity... và dấu nối dòng shell thừa. Cấu hình trùng hoàn toàn được chạy một lần. Danh sách sửa và số cấu hình sau xử lý được lưu để giải thích khác biệt với script phát hành."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Các lượt smoke giảm số job hoặc node chỉ để kiểm tra pipeline, được lưu riêng. Không dùng chúng để kết luận tái lập đầy đủ. Resume checkpoint cũ thiếu hash source không có mức bảo đảm provenance bằng manifest mới; khi đưa vào kết luận phải nêu hạn chế này.",
+    "new": "Các lượt smoke dùng ít job hoặc ít node để kiểm tra chương trình và được lưu riêng. Kết quả đầy đủ được lấy từ sweep đúng cấu hình. Với checkpoint cũ thiếu hash mã nguồn, khả năng truy nguyên nguồn còn hạn chế; bộ chạy lại có manifest đầy đủ được dùng để bổ sung bằng chứng này."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 7 sử dụng hệ số 2,5 trong notebook để đổi chênh lệch cost sang USD; đây không phải phép đo hóa đơn cloud hay bảng giá hiện tại.",
+    "new": "Hình 7 dùng hệ số 2,5 trong notebook để đổi chênh lệch chi phí sang USD theo mô hình tác giả."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 9 chuẩn hóa chênh lệch tiết kiệm theo giá trị lớn nhất; trục 1,0 không có nghĩa giảm 100% chi phí. Khi sweep còn thiếu, mẫu số lớn nhất có thể thay đổi.",
+    "new": "Hình 9 chia chênh lệch tiết kiệm cho giá trị lớn nhất của tập kết quả. Mốc 1,0 trên trục là mức chuẩn hóa lớn nhất; mẫu số được xác định trên toàn bộ sweep để giữ thang đo nhất quán."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Đường Pareto Figure 10 thể hiện JCT và cloud cost chuẩn hóa khi thay waiting factor. Nhãn Cloud Cost (%) trong notebook hiện hiển thị thang 0–1; phải đọc là tỷ lệ chuẩn hóa thay vì tự hiểu số 1 là 1%.",
+    "new": "Hình 10 biểu diễn JCT và chi phí cloud khi thay đổi hệ số chờ. Chi phí được chuẩn hóa về thang 0–1, dù nhãn notebook ghi Cloud Cost (%). Các điểm thể hiện sự đánh đổi giữa hai chỉ tiêu theo từng cấu hình."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Mỗi cấu hình tạo điểm dữ liệu. Code gom theo policy và sắp theo biến khảo sát trước khi vẽ. Màu, marker và nét chỉ biểu diễn dữ liệu đã tính; chúng không phải nguồn tạo ra kết quả.",
+    "new": "Mỗi cấu hình tạo một điểm dữ liệu. Chương trình nhóm các điểm theo chính sách và sắp xếp theo biến khảo sát rồi nối thành đường cong. Màu, ký hiệu điểm và kiểu nét giúp phân biệt các nhóm kết quả."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Khớp input không chứng minh simulator đúng; metric tự tính lại khớp chỉ xác nhận nhất quán nội bộ. Vẽ gần giống chưa chứng minh trùng kết quả tác giả. Muốn kết luận mạnh hơn cần cùng điều kiện và đối chiếu số theo từng cấu hình.",
+    "new": "Việc kiểm tra có hai mức: kiểm tra nội bộ xác nhận cấu hình và phép tính metric nhất quán; đối chiếu bài báo đánh giá mức phù hợp về xu hướng hoặc số liệu. Kết luận khớp từng điểm cần có điều kiện chạy tương ứng và dữ liệu tham chiếu đủ rõ."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 7 Helios: đã có lượt full 170.384 job, 32 kích thước cluster × 5 policy = 160 cấu hình. Đã kiểm tra đủ cặp policy/node và tổng GPU-hour/arrival span theo notebook. Tại 64 node, Starburst local có mean JCT khoảng 1,5341 giờ, giảm cost khoảng 67,45% so với No-Wait local; JCT tăng khoảng 1,95%. Đây là kết quả local, chưa có log số tác giả để đối chiếu từng điểm. Figure 7 Philly chưa có bằng chứng full trong báo cáo đã công bố.",
+    "new": "Hình 7 Helios đã chạy toàn bộ 170.384 job với 32 kích thước cụm × 5 chính sách, đủ 160 cấu hình. Số cặp chính sách/node và tổng GPU-hours, khoảng thời gian trace đã được kiểm tra với notebook. Tại 64 node, Starburst có JCT trung bình khoảng 1,5341 giờ, giảm chi phí khoảng 67,45% và tăng JCT khoảng 1,95% so với No-Wait local. Philly cũng đủ 160/160 cấu hình trên 83.154 job; tổng GPU-hours khớp nhưng khoảng thời gian trace khác hằng số notebook. Hai nhánh chưa có log số tác giả để đối chiếu từng điểm."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 8: snapshot báo cáo cũ gồm 40/80 Philly và 58/73 Helios. Trong snapshot đó, 90/92 điểm trong khung trùng một đỉnh cùng policy trích từ bài báo trong ngưỡng 1e-7 trên hai tọa độ. Đây là kiểm tra trùng tọa độ sau trích PDF, không chứng minh cùng waiting factor. Các cấu hình mới phát sinh sau snapshot không tự cập nhật bảng này. Không gọi sweep là full khi chưa đủ checkpoint.",
+    "new": "Hình 8 đang được chạy lại trong bộ output có manifest đầy đủ. Tại lần rà soát ngày 03/11/2026, bộ Philly mới có 55/80 checkpoint; bộ Helios cần 73 cấu hình. Bộ kết quả lịch sử đã từng đối chiếu 92 điểm trong khung, trong đó 90 điểm trùng tọa độ một đỉnh cùng chính sách trích từ PDF trong ngưỡng 1e-7. Phép đối chiếu này đánh giá tọa độ đường vẽ; waiting factor của từng đỉnh trong PDF chưa được xác định. Số liệu lịch sử được giữ riêng với bộ chạy lại mới."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 9: lần kiểm tra lúc biên soạn đã có 153/156 cấu hình; full chưa hoàn tất. Grid gồm 26 arrival rate × 6 policy, 300.000 job/cấu hình. Ảnh đang chạy được coi là tạm thời vì chuẩn hóa có thể đổi khi thêm cấu hình.",
+    "new": "Hình 9 đã đủ 156/156 cấu hình, gồm 26 tốc độ đến × 6 chính sách với 300.000 job mỗi cấu hình. Bộ cấu hình, hash dữ liệu và mã nguồn đã được kiểm tra; hình được dựng từ cell 3–4 của notebook gốc. Checkpoint chỉ giữ chỉ số tổng hợp, nên chưa thể tính lại JCT từ từng job. Đối chiếu số từng điểm với bài báo còn cần bổ sung."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 10a waiting-policy Pareto: đã xong 88/88 cấu hình riêng biệt, 300.000 job/cấu hình. Ảnh local đã dựng bằng cells 3 và 4 của notebook gốc. Tính lại mean JCT từ cả 88 checkpoint có sai lệch lớn nhất khoảng 1,823 × 10^−12 giờ so với metric đã lưu. Kiểm tra này chưa phải sai số với bài báo.",
+    "new": "Hình 10a so sánh các chính sách chờ trên đường Pareto đã đủ 88/88 cấu hình, mỗi cấu hình 300.000 job. Biểu đồ được dựng từ cell 3–4 của notebook gốc. Sai lệch lớn nhất giữa JCT tính lại và metric lưu khoảng 1,823 × 10^−12 giờ, cho thấy phép tổng hợp JCT nhất quán với output từng job."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Figure 10b OO/No-OO: lần kiểm tra lúc biên soạn sweep đang chạy tại chỉ số 59/74, chưa hoàn thành toàn bộ. Các hình sau được xếp hàng trong Ralph. Số liệu tiến độ là snapshot, không phải trường cập nhật trực tiếp.",
+    "new": "Hình 10b so sánh bật/tắt OO đã đủ 74/74 cấu hình; hash, cấu hình và metric đã được kiểm tra. Sai lệch JCT tính lại lớn nhất là 5,912 × 10^−12 giờ. Hình 11–16 cũng đã hoàn tất các lượt chạy theo kế hoạch và có biểu đồ local. Ralph ghi hoàn tất hàng đợi lúc 13:48:16 ngày 03/11/2026 (Asia/Saigon); các phần đối chiếu với bài báo được ghi riêng trong từng tab."
+  },
+  {
+    "tabIndex": 3,
+    "old": "ĐÍNH CHÍNH SỐ HÌNH: hai biểu đồ Cost Savings và JCT theo System Load đã ghép trước đây thuộc Figure 9. Figure 10 dùng notebook fig10_ablate_pareto.ipynb, gồm các phân tích Pareto. Ảnh ghép cũ gọi cả ba biểu đồ là Figure 10 không được dùng làm bằng chứng đúng số hình.",
+    "new": "Ánh xạ hình: Hình 9 gồm tiết kiệm chi phí và JCT theo tải hệ thống. Hình 10 dùng notebook fig10_ablate_pareto.ipynb để khảo sát đánh đổi chi phí–JCT giữa các chính sách và giữa hai cấu hình bật/tắt OO."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Từ terminal, clone nhánh phuc và cài dependencies:",
+    "new": "Các lệnh dưới đây minh họa việc chuẩn bị và chạy lại thí nghiệm. Hướng dẫn đầy đủ, bao gồm kiểm tra tiến độ, tiếp tục sau gián đoạn và dựng Hình 7–16, nằm trong tab 02. Với môi trường mới, clone nhánh phuc và cài thư viện:"
+  },
+  {
+    "tabIndex": 3,
+    "old": "Trên Linux/Colab, thay bước activate bằng source .venv/bin/activate nếu dùng venv. Cần đưa trace vào môi trường chạy; notebook của tác giả chỉ đọc log có sẵn sẽ không tự chạy lại simulator.",
+    "new": "Trên Linux/Colab, bước kích hoạt môi trường dùng source .venv/bin/activate. Dữ liệu trace cần được đưa vào môi trường trước khi chạy; notebook đọc log có sẵn được dùng ở bước xử lý và vẽ kết quả."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Ảnh và các file nhỏ phục vụ kiểm tra được đưa vào report/GitHub. Raw trace và checkpoint lớn giữ local. Các ảnh PDF upstream được giữ riêng với nhãn tham chiếu; không thay tên thành local simulation. Đường nét liền/đứt trong ảnh đối chiếu chỉ có ý nghĩa khi caption xác định rõ nguồn từng đường.",
+    "new": "Ảnh, bảng số liệu và báo cáo được lưu trong reproduction/report/ và đưa lên GitHub. Dữ liệu thô, checkpoint và log lớn được giữ ở máy chạy. Chú thích ảnh ghi nguồn local hoặc tham chiếu và ý nghĩa nét liền/nét đứt để người đọc theo dõi đúng phép so sánh."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Đóng góp của bản tái lập là làm rõ đường đi từ script tới simulator và hình, xây dựng quy trình chạy có thể tiếp tục khi ngắt, ghi provenance, khôi phục thí nghiệm trên môi trường local và cung cấp kiểm tra output có thể xem lại. Đây là đóng góp về tái lập và chất lượng bằng chứng, không phải đổi mới thuật toán.",
+    "new": "Bản tái lập cung cấp quy trình có thể kiểm tra từ script đến cấu hình, simulator và biểu đồ. Các công cụ bổ sung giúp tiếp tục sau gián đoạn, lưu dữ liệu nguồn và tham số đã dùng, kiểm tra metric và xem lại kết quả từng cấu hình. Phần thực hiện này đóng góp về khả năng lặp lại và đánh giá thực nghiệm."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Chưa được kết luận: toàn bộ hình đã tái lập; mọi đường đều khớp 100%; chi phí simulator là chi phí cloud thực tế; kết quả một seed chứng minh độ bền vững thống kê; hoặc policy mới tốt hơn tác giả.",
+    "new": "Các giới hạn hiện tại gồm Hình 8 còn thiếu sweep đầy đủ của bộ chạy lại mới, một số hình chưa đối chiếu số từng điểm với bài báo, và kết quả của một seed chưa cho biết độ biến động giữa nhiều lần sinh workload. Chi phí mô phỏng được diễn giải theo mô hình tác giả; kết quả cloud thực cần có phép đo riêng."
+  },
+  {
+    "tabIndex": 3,
+    "old": "Nếu muốn phát triển thành nghiên cứu mới, có thể khảo sát ảnh hưởng của sai số runtime và đề xuất policy ít phụ thuộc dự đoán. Tuy nhiên tác giả đã có time_estimator_error; cần đối chiếu thí nghiệm đã công bố trước khi xác định tính mới. Hướng này hiện chỉ là đề xuất, chưa triển khai và chưa có kết quả cải tiến.",
+    "new": "Một hướng phát triển tiếp theo là khảo sát ảnh hưởng của sai số dự đoán thời gian chạy và đánh giá chính sách ít phụ thuộc thông tin này. Tác giả đã có tham số time_estimator_error, nên cần đối chiếu thí nghiệm đã công bố để xác định phần còn có thể mở rộng. Hướng này mới ở mức đề xuất."
+  },
+  {
+    "tabIndex": 3,
+    "old": "“Em tái lập các thí nghiệm Starburst bằng simulator công khai của tác giả. Hệ thống mô phỏng job đến, chờ, được cấp tài nguyên hoặc chuyển lên cloud. Em giữ logic mô phỏng, bổ sung runner có checkpoint và ghi lại tham số, dữ liệu, phiên bản nguồn. Kết quả được vẽ từ metric local, kiểm tra nội bộ và đối chiếu tham chiếu ở những phần đủ bằng chứng. Đóng góp hiện tại là quy trình tái lập và kiểm chứng; em chưa đề xuất thuật toán scheduling mới và chưa kết luận tất cả các hình đã khớp.”",
+    "new": "“Em chạy lại các thí nghiệm Starburst bằng chương trình mô phỏng công khai của tác giả. Chương trình theo dõi job đến, chờ, được cấp tài nguyên hoặc chuyển lên cloud. Em giữ mô hình của tác giả và bổ sung công cụ quản lý các lượt chạy, lưu checkpoint, ghi nguồn dữ liệu và tham số. Từ kết quả chạy, em tính lại chỉ số, dựng biểu đồ và đối chiếu với bài báo. Phần báo cáo trình bày kết quả đã hoàn thành cùng các sai khác và bước kiểm tra còn lại.”"
+  },
+  {
+    "tabIndex": 3,
+    "old": "1. MỤC TIÊU VÀ PHẠM VI",
+    "new": "1. Mục tiêu và phạm vi"
+  },
+  {
+    "tabIndex": 3,
+    "old": "2. NGUỒN MÃ VÀ TỔ CHỨC DỰ ÁN",
+    "new": "2. Nguồn mã và tổ chức dự án"
+  },
+  {
+    "tabIndex": 3,
+    "old": "3. TÁC GIẢ MÔ PHỎNG HỆ THỐNG NHƯ THẾ NÀO?",
+    "new": "3. Tác giả mô phỏng hệ thống như thế nào?"
+  },
+  {
+    "tabIndex": 3,
+    "old": "4. CÁC POLICY VÀ CƠ CHẾ OUT-OF-ORDER",
+    "new": "4. Các policy và cơ chế Out-of-order"
+  },
+  {
+    "tabIndex": 3,
+    "old": "5. DỮ LIỆU ĐẦU VÀO VÀ KHẢ NĂNG LẶP LẠI",
+    "new": "5. Dữ liệu đầu vào và khả năng lặp lại"
+  },
+  {
+    "tabIndex": 3,
+    "old": "6. ĐÃ ĐIỀU CHỈNH NHỮNG GÌ SO VỚI MÃ BAN ĐẦU?",
+    "new": "6. Đã điều chỉnh những gì so với mã ban đầu?"
+  },
+  {
+    "tabIndex": 3,
+    "old": "7. TỪ METRIC ĐẾN BIỂU ĐỒ",
+    "new": "7. Từ metric đến biểu đồ"
+  },
+  {
+    "tabIndex": 3,
+    "old": "8. QUY TRÌNH CHẠY VÀ KIỂM CHỨNG",
+    "new": "8. Quy trình chạy và kiểm chứng"
+  },
+  {
+    "tabIndex": 3,
+    "old": "9. KẾT QUẢ VÀ PHẠM VI ĐÃ XÁC NHẬN",
+    "new": "9. Kết quả và phạm vi đã xác nhận"
+  },
+  {
+    "tabIndex": 3,
+    "old": "10. HƯỚNG DẪN CHẠY LẠI",
+    "new": "10. Hướng dẫn chạy lại"
+  },
+  {
+    "tabIndex": 3,
+    "old": "11. BẰNG CHỨNG, ẢNH VÀ CÁCH TRUY VẾT",
+    "new": "11. Bằng chứng, ảnh và cách truy vết"
+  },
+  {
+    "tabIndex": 3,
+    "old": "12. ĐÓNG GÓP THỰC TẾ VÀ GIỚI HẠN",
+    "new": "12. Đóng góp thực tế và giới hạn"
+  },
+  {
+    "tabIndex": 3,
+    "old": "13. GỢI Ý TRÌNH BÀY KHI BÁO CÁO",
+    "new": "13. Gợi ý trình bày khi báo cáo"
+  }
+]

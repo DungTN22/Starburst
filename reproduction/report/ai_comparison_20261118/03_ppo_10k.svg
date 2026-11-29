@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="763.2pt" height="522pt" viewBox="0 0 763.2 522" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-18T13:45:40.580400</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 522 
+L 763.2 522 
+L 763.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 118.296 236.377358 
+L 352.133594 236.377358 
+L 352.133594 104.4 
+L 118.296 104.4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="118.296" y="246.715952" transform="rotate(-0 118.296 246.715952)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="196.442918" y="246.715952" transform="rotate(-0 196.442918 246.715952)">100.000</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="274.589836" y="246.715952" transform="rotate(-0 274.589836 246.715952)">200.000</text>
+     </g>
+    </g>
+    <g id="text_4">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="235.214797" y="261.194077" transform="rotate(-0 235.214797 261.194077)">Giờ tài nguyên có trọng số</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4"/>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="134.214769" transform="rotate(-0 114.796 134.214769)">No-Wait</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_5"/>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="174.823187" transform="rotate(-0 114.796 174.823187)">Queue-aware</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_6"/>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="215.431605" transform="rotate(-0 114.796 215.431605)">AI Rich-96</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 118.296 236.377358 
+L 118.296 104.4 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 118.296 236.377358 
+L 352.133594 236.377358 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 118.296 118.612946 
+L 292.285252 118.612946 
+L 292.285252 142.977997 
+L 118.296 142.977997 
+z
+" clip-path="url(#p468ea07b03)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 118.296 159.221364 
+L 292.801667 159.221364 
+L 292.801667 183.586415 
+L 118.296 183.586415 
+z
+" clip-path="url(#p468ea07b03)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 118.296 199.829782 
+L 292.285245 199.829782 
+L 292.285245 224.194833 
+L 118.296 224.194833 
+z
+" clip-path="url(#p468ea07b03)" style="fill: #197d92"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="296.494328" y="133.14094" transform="rotate(-0 296.494328 133.14094)">222.643,77947</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="297.010744" y="173.749358" transform="rotate(-0 297.010744 173.749358)">223.304,60610</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="296.494322" y="214.357776" transform="rotate(-0 296.494322 214.357776)">222.643,77126</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="118.296" y="92.4" transform="rotate(-0 118.296 92.4)">a  Chi phí cloud</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_8">
+    <path d="M 506.466406 236.377358 
+L 740.304 236.377358 
+L 740.304 104.4 
+L 506.466406 104.4 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_7"/>
+     <g id="text_12">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="506.466406" y="246.715952" transform="rotate(-0 506.466406 246.715952)">0</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_8"/>
+     <g id="text_13">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="586.145095" y="246.715952" transform="rotate(-0 586.145095 246.715952)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_9"/>
+     <g id="text_14">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="665.823785" y="246.715952" transform="rotate(-0 665.823785 246.715952)">160</text>
+     </g>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="623.385203" y="260.786265" transform="rotate(-0 623.385203 260.786265)">Phút/job</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_4">
+     <g id="line2d_10"/>
+     <g id="text_16">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="134.214769" transform="rotate(-0 502.966406 134.214769)">No-Wait</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11"/>
+     <g id="text_17">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="174.823187" transform="rotate(-0 502.966406 174.823187)">Queue-aware</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_12"/>
+     <g id="text_18">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="215.431605" transform="rotate(-0 502.966406 215.431605)">AI Rich-96</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_9">
+    <path d="M 506.466406 236.377358 
+L 506.466406 104.4 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 506.466406 236.377358 
+L 740.304 236.377358 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 506.466406 118.612946 
+L 679.694045 118.612946 
+L 679.694045 142.977997 
+L 506.466406 142.977997 
+z
+" clip-path="url(#p0ff4a46eb9)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 506.466406 159.221364 
+L 680.972073 159.221364 
+L 680.972073 183.586415 
+L 506.466406 183.586415 
+z
+" clip-path="url(#p0ff4a46eb9)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 506.466406 199.829782 
+L 679.702254 199.829782 
+L 679.702254 224.194833 
+L 506.466406 224.194833 
+z
+" clip-path="url(#p0ff4a46eb9)" style="fill: #197d92"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="683.903122" y="133.14094" transform="rotate(-0 683.903122 133.14094)">173,9262</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="685.18115" y="173.749358" transform="rotate(-0 685.18115 173.749358)">175,2094</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="683.911331" y="214.357776" transform="rotate(-0 683.911331 214.357776)">173,9344</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="506.466406" y="92.4" transform="rotate(-0 506.466406 92.4)">b  Thời gian hoàn thành trung bình</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_14">
+    <path d="M 118.296 454.14 
+L 352.133594 454.14 
+L 352.133594 322.162642 
+L 118.296 322.162642 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_7">
+     <g id="line2d_13"/>
+     <g id="text_23">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="118.296" y="464.478594" transform="rotate(-0 118.296 464.478594)">0</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_14"/>
+     <g id="text_24">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="199.892708" y="464.478594" transform="rotate(-0 199.892708 464.478594)">6.000</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_15"/>
+     <g id="text_25">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="281.489417" y="464.478594" transform="rotate(-0 281.489417 464.478594)">12.000</text>
+     </g>
+    </g>
+    <g id="text_26">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="235.214797" y="478.548906" transform="rotate(-0 235.214797 478.548906)">Job-phút</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_7">
+     <g id="line2d_16"/>
+     <g id="text_27">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="351.97741" transform="rotate(-0 114.796 351.97741)">No-Wait</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_17"/>
+     <g id="text_28">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="392.585828" transform="rotate(-0 114.796 392.585828)">Queue-aware</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_18"/>
+     <g id="text_29">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="114.796" y="433.194246" transform="rotate(-0 114.796 433.194246)">AI Rich-96</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_15">
+    <path d="M 118.296 454.14 
+L 118.296 322.162642 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 118.296 454.14 
+L 352.133594 454.14 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 118.296 336.375588 
+L 118.296 336.375588 
+L 118.296 360.740639 
+L 118.296 360.740639 
+z
+" clip-path="url(#paff8014e83)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 118.296 376.984006 
+L 292.801667 376.984006 
+L 292.801667 401.349057 
+L 118.296 401.349057 
+z
+" clip-path="url(#paff8014e83)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 118.296 417.592424 
+L 119.416821 417.592424 
+L 119.416821 441.957475 
+L 118.296 441.957475 
+z
+" clip-path="url(#paff8014e83)" style="fill: #197d92"/>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="122.505077" y="350.903582" transform="rotate(-0 122.505077 350.903582)">0,00</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="297.010744" y="391.512" transform="rotate(-0 297.010744 391.512)">12.831,82</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="123.625898" y="432.120418" transform="rotate(-0 123.625898 432.120418)">82,42</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="118.296" y="310.162642" transform="rotate(-0 118.296 310.162642)">c  Tổng thời gian chờ</text>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_20">
+    <path d="M 506.466406 454.14 
+L 740.304 454.14 
+L 740.304 322.162642 
+L 506.466406 322.162642 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_10">
+     <g id="line2d_19"/>
+     <g id="text_34">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="506.466406" y="464.478594" transform="rotate(-0 506.466406 464.478594)">0</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_20"/>
+     <g id="text_35">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="613.861852" y="464.478594" transform="rotate(-0 613.861852 464.478594)">150</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_21"/>
+     <g id="text_36">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="721.257298" y="464.478594" transform="rotate(-0 721.257298 464.478594)">300</text>
+     </g>
+    </g>
+    <g id="text_37">
+     <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="623.385203" y="478.548906" transform="rotate(-0 623.385203 478.548906)">Job-phút</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8">
+    <g id="ytick_10">
+     <g id="line2d_22"/>
+     <g id="text_38">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="351.97741" transform="rotate(-0 502.966406 351.97741)">No-Wait</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_23"/>
+     <g id="text_39">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="392.585828" transform="rotate(-0 502.966406 392.585828)">Queue-aware</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_24"/>
+     <g id="text_40">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end" x="502.966406" y="433.194246" transform="rotate(-0 502.966406 433.194246)">AI Rich-96</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_21">
+    <path d="M 506.466406 454.14 
+L 506.466406 322.162642 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 506.466406 454.14 
+L 740.304 454.14 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 506.466406 336.375588 
+L 506.466406 336.375588 
+L 506.466406 360.740639 
+L 506.466406 360.740639 
+z
+" clip-path="url(#p009b3db070)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 506.466406 376.984006 
+L 680.972073 376.984006 
+L 680.972073 401.349057 
+L 506.466406 401.349057 
+z
+" clip-path="url(#p009b3db070)" style="fill: #a8b2bf"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 506.466406 417.592424 
+L 560.164129 417.592424 
+L 560.164129 441.957475 
+L 506.466406 441.957475 
+z
+" clip-path="url(#p009b3db070)" style="fill: #197d92"/>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="510.675483" y="350.903582" transform="rotate(-0 510.675483 350.903582)">0,00</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="685.18115" y="391.512" transform="rotate(-0 685.18115 391.512)">243,73</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start" x="564.373206" y="432.120418" transform="rotate(-0 564.373206 432.120418)">75,00</text>
+   </g>
+   <g id="text_44">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="506.466406" y="310.162642" transform="rotate(-0 506.466406 310.162642)">d  Chờ rồi vẫn chuyển cloud</text>
+   </g>
+  </g>
+  <g id="text_45">
+   <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start" x="41.976" y="30.267656" transform="rotate(-0 41.976 30.267656)">PPO v2: đánh giá trên 10.000 job liên tục</text>
+  </g>
+  <g id="text_46">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start" x="41.976" y="52.1135" transform="rotate(-0 41.976 52.1135)">Cùng 10.000 job, cụm 4 node; mỗi cột là kết quả của một lượt đánh giá</text>
+  </g>
+  <g id="text_47">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #36546b" x="41.976" y="66.816" transform="rotate(-0 41.976 66.816)">Màu xám: baseline  |  Màu xanh: AI  |  Giá trị thấp hơn là tốt hơn</text>
+  </g>
+  <g id="text_48">
+   <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #3c4650" x="41.976" y="495.594281" transform="rotate(-0 41.976 495.594281)">Chi phí AI gần bằng No-Wait: chênh lệch 0,00821 giờ tài nguyên có trọng số.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p468ea07b03">
+   <rect x="118.296" y="104.4" width="233.837594" height="131.977358"/>
+  </clipPath>
+  <clipPath id="p0ff4a46eb9">
+   <rect x="506.466406" y="104.4" width="233.837594" height="131.977358"/>
+  </clipPath>
+  <clipPath id="paff8014e83">
+   <rect x="118.296" y="322.162642" width="233.837594" height="131.977358"/>
+  </clipPath>
+  <clipPath id="p009b3db070">
+   <rect x="506.466406" y="322.162642" width="233.837594" height="131.977358"/>
+  </clipPath>
+ </defs>
+</svg>

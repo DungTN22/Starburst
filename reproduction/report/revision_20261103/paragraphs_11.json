@@ -1,0 +1,184 @@
+[
+  {
+    "start": 1,
+    "end": 39,
+    "text": "Hình 14 — Data gravity: kết quả local\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 39,
+    "end": 63,
+    "text": "Mô hình tái lập Hình 14\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 63,
+    "end": 65,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 65,
+    "end": 324,
+    "text": "Thiết kế Hình 14: ghép cặp cấu hình cùng trace, node và policy, chỉ thay giả định data gravity: không trễ hoặc cộng 15 phút cho job cloud. Kết quả đo tác động của độ trễ dữ liệu lên cost và JCT; độ trễ này là giả định mô phỏng, không phải đo băng thông mạng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 324,
+    "end": 363,
+    "text": "02/11/2026: hoàn tất 192/192 cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 363,
+    "end": 388,
+    "text": "1. Mục tiêu và khái niệm\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 388,
+    "end": 720,
+    "text": "Data gravity (DG) mô tả việc dữ liệu nằm ở cluster nội bộ, khiến job chuyển lên cloud phải trả thêm thời gian truyền dữ liệu. Thí nghiệm hỏi lợi ích Starburst còn giữ được khi có chi phí này hay không. Mô hình gốc xét trường hợp dữ liệu chưa cache, cộng cố định 0,25 giờ (15 phút) cho job timeout sang cloud; No-DG dùng tham số -1.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 720,
+    "end": 737,
+    "text": "2. Cách đọc hình\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 737,
+    "end": 1091,
+    "text": "Trục X là tải hệ thống từ GPU-hours trace chia khoảng thời gian và dung lượng GPU. Panel trái là tiết kiệm so với No-Wait không DG cùng số node, nhân 2,5 rồi chia max trị tuyệt đối tiết kiệm toàn sweep. Vì vậy nhãn dollar giữ theo notebook nhưng số đã chuẩn hóa; giá trị âm là đắt hơn baseline. Panel phải là JCT trung bình, gồm chờ và chạy, đơn vị giờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1091,
+    "end": 1227,
+    "text": "Xanh No-Wait, cam Constant-Wait, đỏ Starburst. Nét liền = No-DG; nét chấm = DG. Cả hai là kết quả local, không phải một nét từ bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1227,
+    "end": 1249,
+    "text": "3. Dữ liệu và tham số\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1249,
+    "end": 1530,
+    "text": "83.154 job Philly thực/cấu hình; 32 mức node × 3 policy × 2 mức DG = 192. Mỗi node 8 GPU/48 CPU, seed 1994, warmup 5.000, FIFO/first-fit. Grid/filter lấy từ appendix.sh, phần philly_data_gravity. Notebook tương ứng appendix.ipynb cells 15–16, nhưng caption trong PDF là Figure 14.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1530,
+    "end": 1560,
+    "text": "4. Cách thực hiện và chạy lại\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1560,
+    "end": 1805,
+    "text": "Grid → simulator → checkpoint → kiểm tra nguồn/trace/cấu hình → tính lại JCT → vẽ đúng notebook. Mảng runtime được simulator lưu trước bước cộng DG; khi kiểm tra phải cộng 0,25 giờ đúng cho TIMEOUT-CLOUD để tái tạo metric, không sửa output gốc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1805,
+    "end": 1841,
+    "text": "python reproduction/render_fig14.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1841,
+    "end": 1914,
+    "text": "Chạy trong C:\\Starburst để kiểm tra/vẽ checkpoint, không chạy lại sweep.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1914,
+    "end": 1944,
+    "text": "5. Kết quả biểu hiện điều gì?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1944,
+    "end": 2228,
+    "text": "DG làm tăng JCT và giảm tiết kiệm ở nhiều tải. Starburst vẫn có mức tiết kiệm cao hơn các baseline trong vùng thể hiện. Một số đường baseline có tiết kiệm âm vì mốc so sánh là No-Wait không DG. Đây là kết quả dưới mô hình cộng 15 phút cố định, không phải đo truyền dữ liệu mạng thực.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2228,
+    "end": 2254,
+    "text": "6. Bằng chứng và giới hạn\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2254,
+    "end": 2569,
+    "text": "192 cấu hình đủ, hash nguồn/trace khớp, từng cấu hình và metric được kiểm tra. JCT tính lại sau cộng DG có sai lệch lớn nhất 1,288 × 10⁻¹³ giờ. So trực quan Figure 14 trang PDF 13/trang in 48 cho xu hướng tương tự. Chưa xác minh sai số từng điểm bài báo; kiểm tra nội bộ không chứng minh tái lập số liệu chính xác.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2569,
+    "end": 2601,
+    "text": "7. Thời gian chạy — Asia/Saigon\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2601,
+    "end": 2876,
+    "text": "Bắt đầu 04:59:26, hoàn tất 06:17:30 ngày 02/11/2026: khoảng lịch 1:18:04. Tổng thời lượng 192 cấu hình thành công: 4650,942 giây ≈ 1:17:31. Tổng này không gồm setup, vẽ, lượt dở dang/retry hoặc khoảng dừng; chưa đo riêng audit/vẽ. Nguồn là journal và seconds của checkpoint.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2876,
+    "end": 2907,
+    "text": "Ảnh, metrics, audit và checks.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2907,
+    "end": 2931,
+    "text": "8. Ảnh local đủ 192/192\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2931,
+    "end": 2933,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2933,
+    "end": 2934,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

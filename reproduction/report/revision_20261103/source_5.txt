@@ -1,0 +1,83 @@
+Tái lập Hình 8 — Đánh đổi chi phí và thời gian
+Mô hình tái lập Hình 8
+
+Thiết kế Hình 8: tạo hai tập workload riêng Helios/Philly, quét waiting factor và so các điểm cost–JCT trong từng trace. Câu hỏi là mức đánh đổi khi chuyển từ ưu tiên hoàn thành sớm sang ưu tiên tiết kiệm cloud; không so chi phí tuyệt đối giữa hai panel đã chuẩn hóa.
+Mạch trình bày: Mục tiêu → Kết quả cần khôi phục → Tham số → Dữ liệu → Thực hiện → Đánh giá → Kết quả và giới hạn.
+1. Mục tiêu: vì sao cần tái lập Hình 8?
+Mục tiêu là chạy lại các cấu hình tạo ra đường Pareto của Hình 8 và kiểm tra liệu kết quả local có thể hiện cùng sự đánh đổi giữa cloud cost và thời gian hoàn thành job như bài báo hay không.
+Hình 7 thay đổi số node để khảo sát tải. Hình 8 giữ cố định cluster và workload cho mỗi trace, sau đó thay đổi mức chờ của các policy. Câu hỏi là: nếu chấp nhận job hoàn thành chậm hơn một chút, chính sách nào giảm cloud cost tốt hơn?
+Khôi phục ảnh PDF chỉ cung cấp tham chiếu. Tái lập thực nghiệm phải có kết quả simulator mới, metadata cấu hình và phép đối chiếu có thể kiểm tra.
+2. Cần khôi phục kết quả nào? Đường Pareto có ý nghĩa gì?
+2.1. Hiểu khái niệm Pareto trước khi đọc hình
+Vì sao cần Pareto? Ta muốn đồng thời giảm hai đại lượng: tiền thuê cloud và thời gian hoàn thành job. Hai mục tiêu này thường mâu thuẫn: cho job chờ tài nguyên nội bộ có thể tiết kiệm tiền, nhưng làm job hoàn thành muộn hơn. Vì vậy, không thể chỉ nhìn một con số để chọn cấu hình tốt nhất.
+Một cấu hình được gọi là tối ưu Pareto trong tập đang xét nếu không có cấu hình nào khác vừa không tệ hơn ở cả hai mục tiêu, vừa tốt hơn ở ít nhất một mục tiêu. Biên Pareto (Pareto frontier) là tập hợp những cấu hình như vậy. Trên đồ thị hai chiều, nó thường được biểu diễn thành đường biên ở phía dưới bên trái.
+Ví dụ minh họa — các số sau chỉ để giải thích, không phải kết quả mô phỏng:
+A và B là hai lựa chọn Pareto trong ví dụ này: muốn chuyển từ A sang B để giảm chi phí phải chấp nhận JCT tăng. C bị lấn át (dominated) vì có lựa chọn tốt hơn cả về thời gian lẫn chi phí. Do đó, C không thuộc biên Pareto của ba cấu hình.
+Pareto không tự chọn một đáp án duy nhất. Nếu yêu cầu JCT không quá 1,65 giờ thì chọn A trong ví dụ. Nếu giới hạn chi phí không quá 0,30 thì chọn B. Lựa chọn cuối cùng phụ thuộc yêu cầu vận hành.
+2.2. Liên hệ với Hình 8 và các thuật ngữ trên hình
+Job là một tác vụ cần CPU/GPU. Workload là toàn bộ tập job và lịch chúng đến hệ thống. Policy là quy tắc quyết định job chờ tài nguyên nội bộ hay chuyển sang cloud. Waiting budget là mức thời gian chờ được policy cấp cho job trước khi xử lý theo quy tắc chuyển cloud.
+JCT (Job Completion Time) của một job = thời điểm hoàn tất − thời điểm đến; nó gồm cả thời gian chờ và thời gian chạy. Average JCT là trung bình trên tập job được đưa vào phép đo. Cloud cost là chi phí phần job chạy trên cloud. Chuẩn hóa chi phí nghĩa là chia chi phí cho cùng một mẫu số trong mỗi panel để so sánh theo tỷ lệ; công thức và mẫu số được giải thích ở phần thực hiện bên dưới.
+Trong Hình 8, mỗi lần chạy một policy với một mức chờ tạo ra một điểm (JCT, cost). Thay mức chờ tạo ra nhiều điểm; nối các điểm cùng policy giúp thấy sự đánh đổi. Đường của một policy không tự động là biên Pareto toàn cục. Muốn xác định biên Pareto của toàn bộ kết quả phải so sánh tất cả các điểm của mọi policy trên cùng workload và cùng cách đo, rồi loại các điểm bị lấn át. Kết luận này chỉ áp dụng cho những cấu hình đã được khảo sát.
+2.3. Đọc hai trục và so sánh các đường
+Hình gồm hai panel tương ứng Philly và Helios. Mỗi panel biểu diễn các lựa chọn chi phí–thời gian của các policy trên cùng workload.
+Ví dụ cách so: tại cùng mức JCT, đường thấp hơn có chi phí tốt hơn; tại cùng mức chi phí, đường bên trái tốt hơn về thời gian. Nếu một điểm vừa có JCT cao hơn vừa có cost cao hơn điểm khác, nó bị điểm kia lấn át. Không phải mọi đoạn đường nối trên hình đều là biên Pareto tối ưu.
+Thang cost 0–1 là tỷ lệ chuẩn hóa: 0,2 nghĩa là 20% mẫu số của panel, không mặc nhiên là tiết kiệm 80% so với No-Wait. Hai trace dùng mẫu số riêng nên không suy ra chi phí tuyệt đối giữa Philly và Helios chỉ từ độ cao hai đường.
+Bốn đường policy
+Nét liền/chấm trong ảnh đối chiếu là simulator local; nét đứt là đường tham chiếu trích từ PDF bài báo. Nét đứt không phải một lượt mô phỏng thứ hai.
+3. Các tham số thí nghiệm như thế nào?
+3.1. Thiết lập cố định
+3.2. Tham số thay đổi để tạo đường
+Biến chính là waiting factor trong danh sách của simulator_scripts/fig8.sh. Với Constant-Wait, factor quy định thời gian chờ cố định; với policy tuyến tính theo cost hoặc tài nguyên, factor nhân với đại lượng tương ứng. Vì vậy cùng giá trị factor ở hai policy không có nghĩa cùng ngân sách chờ.
+Grid còn có long_job_thres, preempt_cloud_ratio và loop. Filter của tác giả giữ các tổ hợp phù hợp với từng đường. Tổng số cấu hình là kết quả lọc, không phải mọi tổ hợp tùy ý đều được chạy.
+Helios dùng các biến thể filter_cpu; Philly dùng các policy tương ứng theo script. Runner chỉ sửa lỗi gõ inear_capacity... thành linear_capacity... và xử lý dấu nối dòng thừa; các sửa này được ghi lại. Không đổi tham số để đưa điểm về vị trí mong muốn.
+4. Dữ liệu đầu vào là gì?
+Trace gốc là Philly và Helios Venus. Với Figure 8, code lấy mẫu đặc điểm job từ trace và sinh chuỗi thời điểm đến theo arrival rate, CV và seed. Đây không phải phát lại nguyên thời điểm đến của trace gốc như Figure 7.
+Loader đọc dữ liệu runtime và tài nguyên của các job theo cách tác giả.
+Generator sinh 300.000 job với seed 1337.
+Các policy trong cùng trace sử dụng cùng thiết lập workload để so sánh công bằng.
+Manifest ghi cấu hình, hash trace và source; checkpoint giữ output từng lượt.
+CV=1 tương ứng thiết lập thời gian giữa các job của generator trong sweep này. Đổi CV hoặc arrival rate sẽ đổi workload, nên không gộp kết quả đó vào cùng phép so sánh mà không ghi rõ.
+5. Từ dữ liệu đến hình đối chiếu
+Tạo grid: đọc script gốc, sửa lỗi gõ đã xác định và áp dụng filter.
+Mô phỏng: chạy mỗi cấu hình trên 300.000 job; lưu checkpoint khi hoàn tất.
+Tổng hợp: lấy mean JCT và total cloud cost, chuẩn hóa cost trong từng trace.
+Vẽ local: gom các điểm cùng policy thành đường.
+Lấy tham chiếu: trích tọa độ vector trực tiếp từ Figure 8 trong PDF bài báo, xác định hệ trục bằng tick.
+Đối chiếu: vẽ chồng nét liền/nét đứt và lưu bảng sai lệch từng điểm.
+Mẫu số chuẩn hóa local hiện là cloud cost lớn nhất trong các cấu hình đã hoàn thành của từng trace. Nếu sweep chưa đủ, mẫu số có thể thay đổi; mọi thống kê đối chiếu phải gắn với snapshot cụ thể.
+6. Đánh giá kết quả dựa vào đâu?
+6.1. Kiểm tra nội bộ lượt chạy
+6.2. Đối chiếu với bài báo
+Nguồn chính là Figure 8 trong PDF bài báo, trang PDF 11 / trang in 46. PDF figure riêng trong repo chỉ là nguồn phụ: đã phát hiện đường Helios No-TE khác giữa hai nguồn. Không thay nguồn tùy ý để làm kết quả trông khớp.
+Các phép so được ghi riêng:
+Trùng đỉnh: điểm local gần một đỉnh tham chiếu cùng trace/policy dưới ngưỡng 1e-7 trên cả hai tọa độ.
+Khoảng cách tới đường: tính khoảng cách đến hình chiếu gần nhất trên đường tham chiếu, có chuẩn hóa thang trục.
+Ngoài khung: giữ trong CSV và đánh dấu; không xóa để tăng tỷ lệ khớp.
+Giới hạn: PDF không ghi waiting factor tại từng đỉnh và không chứa cloud cost tuyệt đối. Vì vậy trùng tọa độ không chứng minh đã ghép đúng cùng cấu hình. Khoảng cách tới hình chiếu trên đường không phải sai số JCT/cost giữa hai thí nghiệm ghép cặp. Ngưỡng 1e-7 là tiêu chí hình học sau trích PDF, không phải mức ý nghĩa thống kê.
+7. Kết quả hiện có nói lên điều gì?
+7.1. Snapshot đối chiếu đã lưu ngày 27/10/2026
+Quy tắc biên warmup gốc chọn 290.001 job cho phép tính JCT của các checkpoint đã audit. Số checkpoint audit nhỏ hơn số điểm đối chiếu vì đây là hai phép kiểm tra có phạm vi snapshot khác nhau.
+Cách diễn giải đúng: nhiều điểm local có tọa độ rất gần các đỉnh trong bài báo, và metric JCT nhất quán với output từng job. Chưa đủ cơ sở kết luận toàn bộ 153 cấu hình đã tái lập hoặc mọi điểm đều đúng.
+7.2. Các điểm chưa trùng và khác biệt nguồn
+Những điểm này giúp xác định khác biệt giữa script, notebook và bản bài báo. Chúng là điều cần báo cáo, không phải lý do sửa số liệu để ép khớp.
+7.3. Phân biệt tiến độ và bằng chứng
+File status local đọc khi biên soạn ghi Philly 52/80, Helios 58/73. Tuy nhiên ảnh/bảng đối chiếu nêu trên vẫn là snapshot 40/80 và 58/73 ngày 27/10. Không tự nâng số “đã kiểm chứng” theo số checkpoint mới; cần chạy lại tổng hợp, audit và so sánh để có bản kết quả mới. Đây là trạng thái lưu trên đĩa, không phải khẳng định tiến trình Figure 8 đang chạy.
+8. Kết luận và bước còn lại
+Đã có pipeline chạy simulator, checkpoint, hình local và phép đối chiếu vector với bài báo. Bằng chứng hiện tại hỗ trợ tái lập một phần Hình 8. Chưa kết luận tái lập đầy đủ cả hai trace.
+Cần hoàn thành cấu hình còn thiếu, chốt mẫu số chuẩn hóa, audit đầy đủ, cập nhật ảnh và CSV rồi mới kết luận mức khớp cuối cùng. Muốn so sai số theo từng cấu hình cần log số tác giả hoặc ánh xạ tham số từng điểm, không chỉ hình PDF.
+Cách chạy và nguồn bằng chứng
+python reproduction/fig08/run_fig8.py --dataset philly --trace-dir PATH_TO_PHILLY --out reproduction_results/fig08
+python reproduction/fig08/run_fig8.py --dataset helios --trace-dir PATH_TO_VENUS --out reproduction_results/fig08
+Chạy lại cùng lệnh để resume checkpoint tương thích. Khi dùng output tùy chọn, đặt STARBURST_FIG8_RESULTS tới cùng thư mục trước khi chạy các script vẽ/kiểm tra.
+python reproduction/fig08/plot_fig8.py
+python reproduction/fig08/extract_reference_curves.py
+python reproduction/fig08/verify_paper_figure.py --paper PATH_TO_PAPER.pdf
+python reproduction/fig08/audit_raw_results.py
+python reproduction/fig08/compare_fig8.py
+Nguồn: simulator_scripts/fig8.sh; skyburst/filter_config.py; skyburst/notebooks/fig8_pareto_end2end.ipynb. Code và report ở nhánh phuc.
+Báo cáo và ảnh đối chiếu · Bảng từng điểm · Snapshot phạm vi kiểm chứng
+Đoạn trình bày ngắn
+“Hình 8 khảo sát sự đánh đổi giữa mean JCT và cloud cost khi thay ngân sách chờ. Một điểm là một cấu hình chạy trên 300.000 job; điểm càng gần góc dưới trái càng thuận lợi. Nhóm chạy simulator và chồng kết quả với đường trích trực tiếp từ bài báo. Trong snapshot đã kiểm tra, 90/92 điểm trong khung gần một đỉnh cùng policy, nhưng PDF không ghi tham số từng đỉnh và sweep còn thiếu. Vì vậy nhóm báo cáo đây là tái lập một phần, chưa khẳng định khớp đầy đủ.”
+
+
+

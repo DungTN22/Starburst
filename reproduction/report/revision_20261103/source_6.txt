@@ -1,0 +1,61 @@
+Thời gian chạy — cập nhật 02/11/2026
+Mô hình tái lập Hình 9
+
+Thiết kế Hình 9: tại mỗi mức tải, cùng workload được chạy với sáu policy chờ. Biến thay đổi là cách cấp ngân sách chờ; kết quả so là tiết kiệm cloud và JCT ở cùng tải. Mục tiêu là tách ảnh hưởng của policy, không phải khảo sát marker ngân sách P như Hình 13.
+Đã hoàn tất 156/156 cấu hình. Tổng thời lượng ghi trong checkpoint thành công: 23.996,20 giây (6 giờ 39 phút 56,20 giây). Đây là tổng thời lượng các lượt chạy; không coi là thời gian lịch của toàn sweep.
+Chưa có bản ghi bắt đầu/kết thúc đủ tin cậy để công bố thời gian lịch theo Asia/Saigon. Chưa có số đo riêng cho gián đoạn, retry và kiểm tra/vẽ; không suy ra các số này từ tổng trên. Nguồn: trường seconds trong checkpoint local Figure 9.
+Hình 9 — Kết quả chạy local đã hoàn tất
+Cập nhật ngày 01/11/2026: 156/156 cấu hình, mỗi cấu hình 300.000 job.
+Mục tiêu và cách đọc
+Thí nghiệm so sánh cách phân bổ ngân sách chờ cho job: cố định, theo thời gian chạy, theo tài nguyên, theo lượng tính toán và Star-Wait. Mục tiêu là xem chính sách nào tiết kiệm cloud hơn và phải tăng thời gian hoàn thành bao nhiêu khi tải tăng. Các cấu hình dùng Out-of-Order theo script tác giả.
+Trục X là tải hệ thống: arrival rate × trung bình GPU-runtime / 512 GPU. Panel trái thể hiện tiết kiệm chi phí so với No-Wait tại cùng tải. Giá trị đã chia cho mức tiết kiệm lớn nhất của cả sweep, nên 1 là mức tiết kiệm lớn nhất trong thí nghiệm. Nhãn “Cost Savings ($)” được giữ theo notebook nhưng số 0–1 không phải USD tuyệt đối. Panel phải là JCT trung bình, tính bằng giờ; càng thấp càng nhanh.
+Dữ liệu và tham số
+Helios synthetic; 26 mức arrival × 6 policy = 156 cấu hình. Mỗi cấu hình 300.000 job, seed 1994, 64 node × 8 GPU, 48 CPU/node, warmup 5.000. Grid được dựng từ fig9.sh và filter gốc. Giữ nguyên simulator, không chỉnh metric để ép hình khớp bài báo.
+Ảnh kết quả local
+Ảnh dưới được vẽ từ số liệu mới bằng đúng cells 3–4 của notebook Figure 9, không phải ảnh trích PDF.
+
+Mở ảnh local trên GitHub
+Kết quả biểu hiện điều gì?
+Mức tiết kiệm đạt đỉnh gần tải 1. Compute-Wait có mức tiết kiệm cao nhất, sau đó Star-Wait. Constant-Wait tiết kiệm ít hơn và có JCT gần No-Wait. Kết quả thể hiện sự đánh đổi: tăng chờ có thể giảm chi phí nhưng khiến job hoàn thành muộn hơn.
+Tại arrival 48, tải s = 0,995837: No-Wait có JCT 1,590438 giờ; Compute-Wait có JCT 1,668177 giờ, tăng 4,8879%. Văn bản bài báo nêu khoảng 6% tại s = 1. Sai khác này được giữ lại để đánh giá, không sửa số liệu cho khớp.
+Đã kiểm tra đến đâu?
+Đã kiểm tra đủ 156 cấu hình, index/policy/arrival/job count, metric hữu hạn và hash trace cùng năm file nguồn khớp manifest. Đã đối chiếu trực quan với Figure 9 ở trang PDF 12/trang in 47: xu hướng tiết kiệm và đánh đổi JCT tương tự.
+Chưa kiểm chứng: sai số từng điểm so với bài báo. Checkpoint Figure 9 chỉ giữ metric scalar, nên chưa tính lại độc lập JCT từ mảng từng job. Đủ cấu hình và hash khớp không thay thế bước kiểm tra này.
+Cách vẽ và xem bằng chứng
+Chạy tại thư mục C:\Starburst:
+python reproduction/render_fig09.py
+Lệnh này kiểm tra checkpoint đã có và vẽ lại, không chạy thêm sweep.
+Số liệu từng cấu hình · Kết quả kiểm tra · Báo cáo tái lập. Commit cập nhật: d966b27 trên nhánh phuc.
+Phần bên dưới là ghi chú trước cập nhật; trạng thái mới nhất là phần có ngày 01/11/2026 ở trên.
+
+HƯỚNG DẪN TÁI LẬP HÌNH 9 — ABLATION CHÍNH SÁCH CHỜ
+
+Mục tiêu: đo ảnh hưởng của các waiting policy trên Helios_gen với 300.000 job.
+
+NGUỒN
+- Script: C:\Starburst\check\upstream\simulator_scripts\fig9.sh.
+- Notebook: skyburst\notebooks\fig9_ablate_waiting_policy.ipynb.
+- Mã chạy: run_simulator_sweep.py.
+
+DỮ LIỆU VÀ THAM SỐ
+Dùng Helios_gen và đúng arrival grid trong script. Ghi seed, total_jobs, arrival, cluster size, scheduler, waiting policy, waiting factor và OO vào manifest. Kiểm tra argparse: tham số --arrival trong script phải ánh xạ đúng --arrival_rate của runner; không tự đổi tên rồi bỏ qua giá trị.
+
+QUY TRÌNH
+1. Đọc script và cell lọc dữ liệu trong notebook gốc.
+2. Chạy smoke test nhỏ để kiểm tra parser và schema log; không dùng smoke test làm kết quả bài báo.
+3. Chạy full sweep bằng Bash/WSL, giữ nguyên simulator và filter.
+4. Lưu log gốc, manifest, summary.csv và thời lượng.
+5. Chạy notebook với log mới và xuất bảng/hình.
+
+KIỂM CHỨNG
+Đối chiếu từng policy trên cùng workload và cùng OO. Kiểm tra số job, arrival, seed, đơn vị JCT và bộ lọc. Ghi riêng sai lệch; không tuning waiting factor để ép khớp đồ thị. Chưa có lượt chạy mới hoàn tất cho hình này.
+
+
+
+KẾT QUẢ CHẠY KIỂM TRA — 25/10/2026
+
+Đã chạy smoke trên Helios_gen với 10.000 job, cluster 64 node, arrival 8, seed 1994, 5 waiting policy. Log: C:\Starburst\recovery result paper\04_fig09_waiting_policy\results\smoke_waiting_policy.log.
+
+Log đọc được 5 cấu hình. Các metric smoke có avg JCT khoảng 237,426; chi phí và utilization trong run này bằng 0 do workload ngắn sau warmup, nên không dùng để kết luận khoa học. Full sweep 300.000 job chưa chạy.
+
+

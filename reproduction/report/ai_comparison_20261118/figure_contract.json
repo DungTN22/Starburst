@@ -1,0 +1,22 @@
+{
+  "question": "AI thay đổi chi phí, JCT và thời gian chờ so với baseline trong từng bộ test như thế nào?",
+  "claim": "Lợi ích phụ thuộc baseline và chỉ số; không có xếp hạng chung giữa các harness.",
+  "archetype": "quantitative grid",
+  "backend": "python",
+  "panels": [
+    "chi phí tài nguyên",
+    "JCT trung bình",
+    "tổng thời gian chờ",
+    "chờ lãng phí hoặc P95"
+  ],
+  "bar_origin": 0,
+  "uncertainty": "Stored selected-policy aggregate evaluations; no inferred confidence intervals.",
+  "exports": [
+    "png",
+    "pdf",
+    "svg",
+    "csv"
+  ],
+  "new_training_or_simulation": false,
+  "roundoff_rule": "Absolute wait below 1e-8 job-minutes is displayed as zero; original CSV is retained."
+}

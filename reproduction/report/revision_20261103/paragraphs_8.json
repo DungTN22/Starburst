@@ -1,0 +1,324 @@
+[
+  {
+    "start": 1,
+    "end": 38,
+    "text": "Thời gian chạy — cập nhật 02/11/2026\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 38,
+    "end": 62,
+    "text": "Mô hình tái lập Hình 11\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 62,
+    "end": 64,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 64,
+    "end": 314,
+    "text": "Thiết kế Hình 11: trên trace Philly thực, so cùng quy mô cluster và policy khi có/không OO. Ví dụ job đầu chưa đủ tài nguyên minh họa cơ chế chặn đầu hàng; kết quả đo là chi phí và JCT qua nhiều kích thước cluster, không phải số liệu từ ví dụ A/B/C.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 314,
+    "end": 464,
+    "text": "Đã hoàn tất 224/224 cấu hình. Theo Asia/Saigon: bắt đầu 01/11/2026 19:17:19, hoàn tất 21:22:30 cùng ngày; khoảng thời gian lịch 2 giờ 5 phút 11 giây.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 464,
+    "end": 663,
+    "text": "Tổng seconds của checkpoint thành công: 7.456,23 giây (2 giờ 4 phút 16,23 giây). Đây là tổng thời lượng ghi cho các cấu hình, không thay thế thời gian lịch. Nguồn: journal Ralph và checkpoint local.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 663,
+    "end": 860,
+    "text": "Chưa có số đo riêng cho thời gian gián đoạn/retry và kiểm tra/vẽ. Phần chênh giữa hai loại thời gian còn có bước ghi dữ liệu, chẩn đoán và chuyển cấu hình; không quy toàn bộ thành thời gian retry.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 860,
+    "end": 896,
+    "text": "Hình 11 — Tác động của Out-of-Order\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 896,
+    "end": 948,
+    "text": "Kết quả local ngày 01/11/2026: đủ 224/224 cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 948,
+    "end": 973,
+    "text": "1. Mục tiêu và khái niệm\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 973,
+    "end": 1225,
+    "text": "Out-of-Order (OO) cho phép xét job phía sau khi job đầu hàng chưa được cấp tài nguyên, theo cơ chế simulator. Hình kiểm tra OO thay đổi mức tiết kiệm cloud và thời gian hoàn thành job như thế nào. So sánh từng policy có và không có OO trên cùng trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1225,
+    "end": 1242,
+    "text": "2. Cách đọc hình\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1242,
+    "end": 1685,
+    "text": "Trục X là tải hệ thống, tính từ GPU-hours của trace chia cho khoảng thời gian và số GPU cluster. Nét liền là OO, nét chấm là No-OO; cả hai đều là kết quả local. Panel trái: tiết kiệm so với No-Wait cùng số node, nhân 2,5 rồi chia cho trị tuyệt đối mức tiết kiệm lớn nhất toàn sweep. Nhãn dollar của notebook được giữ nhưng số 0–1 đã chuẩn hóa. Panel phải: JCT trung bình từ lúc job đến đến khi hoàn tất, gồm chờ và chạy; càng thấp càng nhanh.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1685,
+    "end": 1707,
+    "text": "3. Dữ liệu và tham số\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1707,
+    "end": 1922,
+    "text": "Trace Philly thực có 83.154 job. Grid 32 mức node × 7 tổ hợp policy/OO = 224. Mỗi node 8 GPU, 48 CPU; seed 1994; warmup 5.000. Giữ grid/filter fig11.sh, FIFO và first-fit; không phải workload 300.000 job synthetic.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1922,
+    "end": 1944,
+    "text": "4. Kết quả và ý nghĩa\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1944,
+    "end": 2331,
+    "text": "OO tăng tiết kiệm rõ ở Compute-Wait và Star-Wait, mức lợi ích thay đổi theo tải. Không phải mọi policy đều có lợi giống nhau. Tại 64 node: Compute-Wait No-OO có cost 213498,089167, OO còn 171574,055556; JCT tương ứng 3,968578 và 3,969213 giờ (tăng nhẹ). Constant-Wait OO có cost cao hơn No-OO tại điểm này: 249197,217778 so với 243469,308611, dù JCT giảm từ 4,111219 xuống 4,028625 giờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2331,
+    "end": 2355,
+    "text": "5. Đánh giá và giới hạn\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2355,
+    "end": 2761,
+    "text": "Đã kiểm tra hash trace/nguồn, cấu hình từng checkpoint, đủ số job, metric hữu hạn và scalar khớp mảng output. Tính lại JCT của 224 cấu hình cho sai lệch lớn nhất 1,430 × 10⁻¹³ giờ. Ảnh dùng đúng cells 3–4 notebook Figure 11. So trực quan Figure 11 trang PDF 12/trang in 47 cho xu hướng tương tự; chưa trích tọa độ để xác minh sai số từng điểm bài báo. Kiểm tra nội bộ không thay thế đối chiếu số liệu gốc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2761,
+    "end": 2788,
+    "text": "6. Cách chạy và bằng chứng\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2788,
+    "end": 2932,
+    "text": "Tại C:\\Starburst: python reproduction/render_fig11.py kiểm tra lại checkpoint và dựng ảnh, không chạy lại sweep. Ảnh, metrics, audit và checks.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2932,
+    "end": 2957,
+    "text": "7. Ảnh local đã kiểm tra\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2957,
+    "end": 3008,
+    "text": "HƯỚNG DẪN TÁI LẬP HÌNH 11 — TÁC ĐỘNG OUT-OF-ORDER\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3008,
+    "end": 3009,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3009,
+    "end": 3015,
+    "text": "NGUỒN\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3015,
+    "end": 3081,
+    "text": "- Script: C:\\Starburst\\check\\upstream\\simulator_scripts\\fig11.sh.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3081,
+    "end": 3145,
+    "text": "- Notebook: skyburst\\notebooks\\fig11_ablate_out_of_order.ipynb.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3145,
+    "end": 3146,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3146,
+    "end": 3247,
+    "text": "Mục tiêu: đo ảnh hưởng của loop, max_queue_length và ngưỡng preemption theo đúng filter của tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3247,
+    "end": 3248,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3248,
+    "end": 3258,
+    "text": "QUY TRÌNH\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3258,
+    "end": 3326,
+    "text": "1. Đọc script và notebook, lập bảng cấu hình đầy đủ trước khi chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3326,
+    "end": 3395,
+    "text": "2. Chạy smoke test để xác nhận policy và loop được ghi đúng vào log.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3395,
+    "end": 3499,
+    "text": "3. Chạy full sweep bằng simulator upstream; không thay scheduler hoặc bộ lọc để làm đường cong đẹp hơn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3499,
+    "end": 3633,
+    "text": "4. Dùng utils.load_logs_as_dataframe trong notebook để đọc log. Xuất các metric mà notebook dùng, không tự thay P90/P99 hay baseline.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3633,
+    "end": 3716,
+    "text": "5. Đối chiếu từng tổ hợp policy/OO/queue; ghi thiếu hoặc sai khác vào checks.json.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3716,
+    "end": 3717,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3717,
+    "end": 3728,
+    "text": "BẰNG CHỨNG\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3728,
+    "end": 3848,
+    "text": "Cần có commit, seed, số job, manifest, log, bảng số và hình. Chưa có lượt chạy mới hoàn tất được xác nhận cho hình này.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3848,
+    "end": 3849,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3849,
+    "end": 3850,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3850,
+    "end": 3851,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3851,
+    "end": 3877,
+    "text": "KẾT QUẢ CHẠY — 25/10/2026\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3877,
+    "end": 3878,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3878,
+    "end": 4012,
+    "text": "Chưa có kết quả mới. Hình này dùng Philly trace gốc; trace hiện có chưa vượt qua kiểm tra SHA256 nên full run chưa được phép bắt đầu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4012,
+    "end": 4013,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

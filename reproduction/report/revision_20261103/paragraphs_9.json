@@ -1,0 +1,352 @@
+[
+  {
+    "start": 1,
+    "end": 38,
+    "text": "Thời gian chạy — cập nhật 02/11/2026\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 38,
+    "end": 62,
+    "text": "Mô hình tái lập Hình 12\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 62,
+    "end": 64,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 64,
+    "end": 304,
+    "text": "Thiết kế Hình 12: chuyển output từng job thành phân bố waiting và JCT, rồi đo mean/P90/P99. Thí nghiệm kiểm tra các job ở phần đuôi có bị ảnh hưởng khác giá trị trung bình hay không; đây là phân tích phân bố, không phải quét ngân sách chờ.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 304,
+    "end": 453,
+    "text": "Đã hoàn tất 96/96 cấu hình. Theo Asia/Saigon: bắt đầu 01/11/2026 21:22:43, hoàn tất 23:17:42 cùng ngày; khoảng thời gian lịch 1 giờ 54 phút 59 giây.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 453,
+    "end": 656,
+    "text": "Tổng seconds của checkpoint thành công: 6.873,77 giây (1 giờ 54 phút 33,77 giây). Nguồn: journal Ralph và checkpoint local. Tổng này là thời lượng các cấu hình, không phải toàn bộ khoảng thời gian lịch.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 656,
+    "end": 826,
+    "text": "Chưa có số đo riêng cho gián đoạn/retry và kiểm tra/vẽ. Chênh lệch hai loại thời gian còn bao gồm ghi kết quả, chẩn đoán và chuyển cấu hình; không gán toàn bộ cho retry.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 826,
+    "end": 872,
+    "text": "Hình 12 — Phân vị thời gian chờ và hoàn thành\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 872,
+    "end": 919,
+    "text": "Local hoàn tất 96/96 cấu hình ngày 01/11/2026.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 919,
+    "end": 944,
+    "text": "1. Mục tiêu và khái niệm\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 944,
+    "end": 1204,
+    "text": "Trung bình có thể che khuất các job chậm nhất. Hình 12 kiểm tra tác động của policy lên phần lớn job và nhóm đuôi chậm. P90 là giá trị mà khoảng 90% job không vượt quá; P99 tương tự cho 99%. Đây là phân vị trong một tập job, không phải khoảng tin cậy 90%/99%.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1204,
+    "end": 1356,
+    "text": "Waiting time = lúc bắt đầu − lúc đến. JCT = waiting time + runtime. Một policy có thể làm đa số job chờ ít nhưng tăng thời gian chờ cho một số job dài.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1356,
+    "end": 1386,
+    "text": "2. Cách đọc và điểm cần chú ý\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1386,
+    "end": 1614,
+    "text": "Trục X là tải GPU-hours/(khoảng thời gian × số node × 8 GPU), dùng hằng số trace của notebook. Trục Y là giờ. Bốn panel theo thứ tự: chờ/P90, chờ/P99, JCT/P90, JCT/P99. Màu xanh là Constant-Wait, cam Star-Wait, đỏ Compute-Wait.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1614,
+    "end": 1949,
+    "text": "Phát hiện khi đọc code: notebook ghi nét liền “50%”, nhưng thực tế vẽ avg_waiting hoặc avg_jct (trung bình), không tính median/P50. Ảnh giữ nguyên notebook để truy nguyên, còn diễn giải ở đây gọi đúng là trung bình. Nét chấm là P90 hoặc P99. Simulator giới hạn metric 99_wait ở 24 giờ; giữ nguyên và không gọi đó là P99 chưa giới hạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1949,
+    "end": 1971,
+    "text": "3. Dữ liệu và tham số\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1971,
+    "end": 2298,
+    "text": "Trace Helios thực, 170.384 job mỗi cấu hình; 32 mức node × 3 policy = 96. Mỗi node 8 GPU, 48 CPU; seed 1994, FIFO/first-fit; warmup 5.000 với biên inclusive gốc. Không phải 300.000 job synthetic. Các policy, loop và tham số lấy đúng fig12.sh/filter; chúng là cấu hình hệ thống tác giả công bố, không chỉ thay một nút duy nhất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2298,
+    "end": 2328,
+    "text": "4. Cách thực hiện và chạy lại\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2328,
+    "end": 2562,
+    "text": "Grid gốc → simulator → checkpoint → kiểm tra hash/cấu hình/số job → tính lại mean và P90/P99 từ mảng job bằng nearest, giữ cap 24 giờ → dataframe → notebook cells 3–6 và 8–11 → bốn ảnh local. Ảnh ghép dưới giữ thứ tự 2×2 của bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2562,
+    "end": 2598,
+    "text": "python reproduction/render_fig12.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2598,
+    "end": 2683,
+    "text": "Chạy ở C:\\Starburst; lệnh kiểm tra và vẽ từ checkpoint, không khởi chạy sweep trùng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2683,
+    "end": 2700,
+    "text": "5. Kết quả local\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2700,
+    "end": 2910,
+    "text": "Star-Wait và Compute-Wait giữ P90 chờ gần 0 ở nhiều mức tải, trong khi P99 chờ tăng rõ cho nhóm đuôi. Điều này cho thấy lợi ích phân bố không đồng đều giữa các job. JCT P99 vẫn cao vì chứa runtime của job dài.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2910,
+    "end": 2931,
+    "text": "Ví dụ 64 node (giờ):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2934,
+    "end": 2941,
+    "text": "Policy\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2942,
+    "end": 2952,
+    "text": "Mean wait\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2953,
+    "end": 2962,
+    "text": "P90 wait\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2963,
+    "end": 2972,
+    "text": "P99 wait\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2973,
+    "end": 2981,
+    "text": "P99 JCT\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2983,
+    "end": 2992,
+    "text": "Constant\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2993,
+    "end": 3002,
+    "text": "0,019044\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3003,
+    "end": 3012,
+    "text": "0,024444\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3013,
+    "end": 3022,
+    "text": "0,446944\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3023,
+    "end": 3033,
+    "text": "38,768722\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3035,
+    "end": 3043,
+    "text": "Compute\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3044,
+    "end": 3053,
+    "text": "0,036718\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3054,
+    "end": 3056,
+    "text": "0\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3057,
+    "end": 3066,
+    "text": "0,416919\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3067,
+    "end": 3077,
+    "text": "39,903889\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3079,
+    "end": 3084,
+    "text": "Star\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3085,
+    "end": 3094,
+    "text": "0,026470\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3095,
+    "end": 3097,
+    "text": "0\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3098,
+    "end": 3103,
+    "text": "0,25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3104,
+    "end": 3114,
+    "text": "39,143333\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3115,
+    "end": 3141,
+    "text": "6. Bằng chứng và giới hạn\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 3141,
+    "end": 3508,
+    "text": "Đã kiểm tra đủ 96 cấu hình, hash nguồn/trace, cấu hình từng output, scalar và mảng kết quả. Tính lại mean JCT, mean wait, P90/P99 chờ và JCT có sai lệch tối đa 9,004 × 10⁻¹³ giờ. Đối chiếu trực quan Figure 12 trang PDF 12/trang in 47 cho xu hướng tương tự; chưa xác minh sai số từng điểm bài báo. Sai lệch trên là nhất quán nội bộ, không phải sai số tái lập bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3508,
+    "end": 3638,
+    "text": "Ảnh, metrics, audit và checks. Nguồn: fig12.sh và fig12_ablate_jct_percentile.ipynb. Không dùng PDF tham chiếu làm kết quả local.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3638,
+    "end": 3666,
+    "text": "7. Bốn panel mô phỏng local\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 3666,
+    "end": 3668,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3668,
+    "end": 3669,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "trace": "C:\\Users\\hongp\\philly-traces\\trace-data\\cluster_job_log",
+  "sha256": "aedddbb94523e7ddf454284ce3f3211ce7175f16dd189e5f00195603c65472c6",
+  "full_processed_jobs": 83154,
+  "jobs": 83154,
+  "limit": 0,
+  "warmup": 5000,
+  "nodes": [
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64,
+    68,
+    72,
+    76,
+    80,
+    84,
+    88,
+    92,
+    96,
+    100,
+    104,
+    108,
+    112,
+    116,
+    120,
+    124,
+    132,
+    136,
+    140,
+    144
+  ],
+  "seed": 1994,
+  "gpu_hours": 1155998.7727777779,
+  "arrival_span_hours": 2613.525,
+  "git_commit": "1a7e2ce7a2a79a784f6b172c0c81a1956cabe7cf",
+  "source_files": [
+    "simulator_scripts/fig7.sh",
+    "skyburst/filter_config.py",
+    "skyburst/notebooks/fig7_simulator_end2end.ipynb"
+  ],
+  "caveats": [
+    "Only Philly panel is run; Helios results are stored separately.",
+    "Node grid may be smaller than paper; default full-trace load uses notebook constants.",
+    "GPU/CPU weighted cost and $2.5 multiplier copied from released code, not current prices.",
+    "Original warmup boundary and accounting are intentionally unchanged."
+  ],
+  "source_sha256": {
+    "skyburst/simulator.py": "a4474f4a10bb9a7e71cd9398b88df2b05db57afc0647630e4f04f47efeb6f5c6",
+    "skyburst/cluster.py": "8e839a8cf0d156c22dbc268224bcab5ead6f0c8a8156545c3d0ff617c2ee2436",
+    "skyburst/job_generator.py": "7e4b32a8de09fe4c2ca38706e0d06e33e70692e63cd3fb02c3898123e2f31206",
+    "skyburst/waiting_policy.py": "540a6098c27f0b4975cad74edc679d5a64c2c82248c9819511d7fd911c313414",
+    "skyburst/filter_config.py": "90bd340799e39d15916fb5b72d9faf6cbd98ed9282c947b271e344deaba44968"
+  },
+  "adapter_sha256": "9b33984a4d40fbf0ef74734d7796053e77cc101cfbc0cc4e1dab047e6665de87",
+  "paper_notebook_trace_check": {
+    "gpu_hours_reference": 1155998.77277777,
+    "arrival_span_hours_reference": 2559.3205555555555,
+    "gpu_hours_match": true,
+    "arrival_span_match": false
+  },
+  "runs": 160
+}

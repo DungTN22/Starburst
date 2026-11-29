@@ -1,0 +1,96 @@
+{
+  "pdf": "C:\\Starburst\\reproduction\\report\\ai_comparison_20261118\\03_ppo_10k.pdf",
+  "auditable": true,
+  "verdict": "REVIEW REQUIRED",
+  "page_count": 1,
+  "visible_text_box_count": 48,
+  "text_trace_count": 48,
+  "stroke_path_count": 8,
+  "filled_region_count": 17,
+  "image_region_count": 0,
+  "summary": {
+    "fail": 0,
+    "warn": 3,
+    "contained_fill_overlays": 9,
+    "contained_image_overlays": 0
+  },
+  "thresholds": {
+    "text_inset_pt": 0.6,
+    "min_overlap_ratio": 0.05,
+    "clipping_tolerance_pt": 0.5
+  },
+  "findings": [
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "222.643,77947",
+      "text_bbox": [
+        296.49432373046875,
+        126.5017318725586,
+        361.3682861328125,
+        135.00173950195312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        118.2959976196289,
+        104.39999389648438,
+        352.13360595703125,
+        236.37734985351562
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "222.643,77126",
+      "text_bbox": [
+        296.49432373046875,
+        207.71856689453125,
+        361.3682861328125,
+        216.21856689453125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        118.2959976196289,
+        104.39999389648438,
+        352.13360595703125,
+        236.37734985351562
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "223.304,60610",
+      "text_bbox": [
+        297.0107421875,
+        167.11016845703125,
+        361.88470458984375,
+        175.61016845703125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        118.2959976196289,
+        104.39999389648438,
+        352.13360595703125,
+        236.37734985351562
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    }
+  ]
+}

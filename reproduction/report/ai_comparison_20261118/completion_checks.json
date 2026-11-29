@@ -1,0 +1,11 @@
+{
+  "figures": 5,
+  "panels": 20,
+  "new_simulation": false,
+  "docs_status": "pending_connection",
+  "docs_reason": "Google Drive connector returned USER_NOT_LOGGED_IN, then became unavailable; Browser returned No browser is available; document control has no sessions.",
+  "visual_review": "All five figures inspected. 10k PDF has three text-fill-edge warnings: numeric labels are outside bar ends, visually separated and readable; no true overlap. Other four collision audits PASS.",
+  "glyph_floor_pt": 8.5,
+  "alignment": "All five strict alignment audits passed.",
+  "source_preflight": "No failures; PNG at 300 dpi for report, no TIFF needed; report width is not journal submission width."
+}

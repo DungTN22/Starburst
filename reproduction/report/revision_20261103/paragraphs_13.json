@@ -1,0 +1,268 @@
+[
+  {
+    "start": 1,
+    "end": 46,
+    "text": "HÌNH 16 — THUẬT TOÁN HÀNG ĐỢI VÀ BIN-PACKING\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 46,
+    "end": 70,
+    "text": "Mô hình tái lập Hình 16\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 70,
+    "end": 72,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 72,
+    "end": 317,
+    "text": "Thiết kế Hình 16 tách hai quyết định: scheduling chọn job nào xét trước (FIFO/SJF/EDF), còn bin-packing chọn chỗ đặt job (first-fit/best-fit). Hai sweep dùng cùng kiểu workload nhưng thay từng nhóm thuật toán, đo cost–JCT qua 17 waiting factor.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 317,
+    "end": 416,
+    "text": "Cập nhật 03/11/2026: scheduling 51/51 và bin-packing 34/34 đã chạy đủ, kiểm tra và dựng ảnh local.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 416,
+    "end": 417,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 417,
+    "end": 441,
+    "text": "1. Mục tiêu và cách đọc\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 441,
+    "end": 806,
+    "text": "So sánh đánh đổi cloud cost–JCT khi thay đổi FIFO/FCFS, SJF, EDF hoặc cách cấp chỗ first-fit/best-fit. JCT là thời gian từ lúc job đến đến khi hoàn tất. Trục X là JCT trung bình (giờ); trục Y là chi phí cloud chia cho giá trị lớn nhất của dữ liệu vẽ. Nhãn notebook ghi % nhưng số dùng thang 0–1. Marker đánh dấu waiting factor 0,08. Các đường đều là kết quả local.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 806,
+    "end": 807,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 807,
+    "end": 830,
+    "text": "2. Dữ liệu và cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 830,
+    "end": 1204,
+    "text": "Philly_gen, 300.000 job mỗi lượt, arrival rate 32 job/giờ, cluster 64 node, seed 1337, loop=1. Scheduling có 3 thuật toán × 17 waiting factor = 51 cấu hình. Bin-packing có 2 thuật toán × 17 factor = 34 cấu hình. Nguồn cấu hình simulator_scripts/fig15.sh; notebook skyburst/notebooks/fig15_ablate_queue_binpack.ipynb, cells 3–4 và 7–8. Số file upstream khác số hình báo cáo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1204,
+    "end": 1205,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1205,
+    "end": 1218,
+    "text": "3. Cách chạy\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1218,
+    "end": 1235,
+    "text": "Từ C:\\Starburst:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1235,
+    "end": 1290,
+    "text": "python reproduction/render_fig16.py --panel scheduling\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1290,
+    "end": 1345,
+    "text": "python reproduction/render_fig16.py --panel binpacking\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1345,
+    "end": 1454,
+    "text": "Các lệnh đọc checkpoint đã có, kiểm tra hash/spec và tính lại JCT trước khi dựng hình; không chạy lại sweep.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1454,
+    "end": 1455,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1455,
+    "end": 1490,
+    "text": "4. Kết quả tại waiting factor 0,08\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1490,
+    "end": 1543,
+    "text": "FIFO: JCT 4,105550 giờ, raw cloud cost 35739,578889.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1543,
+    "end": 1595,
+    "text": "SJF: JCT 4,109108 giờ, raw cloud cost 34037,589722.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1595,
+    "end": 1647,
+    "text": "EDF: JCT 4,108033 giờ, raw cloud cost 30662,115278.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1647,
+    "end": 1705,
+    "text": "First-fit: JCT 4,105550 giờ, raw cloud cost 35739,578889.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1705,
+    "end": 1762,
+    "text": "Best-fit: JCT 4,105175 giờ, raw cloud cost 37024,890833.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1762,
+    "end": 1956,
+    "text": "Tại điểm này EDF dùng ít cloud hơn FIFO nhưng JCT cao hơn một ít; best-fit có JCT thấp hơn first-fit nhưng cloud cost cao hơn. Không suy rộng một thuật toán tốt nhất trên mọi tải hoặc workload.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1956,
+    "end": 1957,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1957,
+    "end": 1983,
+    "text": "5. Bằng chứng và giới hạn\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1983,
+    "end": 2373,
+    "text": "Đã kiểm tra 51+34 checkpoint, source/trace hash và simulator_spec khớp; mỗi lượt 300.000 job. Sai số JCT tính lại lớn nhất 1,5543122344752192e-13 giờ ở cả hai sweep. PNG/PDF được dựng từ notebook và đã xem local. Chưa đối chiếu trực tiếp với PDF bài báo trong lượt này vì ổ J: chứa tệp tham chiếu chưa khả dụng; chưa công bố sai số từng điểm PDF. PDF standalone upstream chỉ là tham chiếu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2373,
+    "end": 2374,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2374,
+    "end": 2406,
+    "text": "6. Thời gian chạy (Asia/Saigon)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2406,
+    "end": 2589,
+    "text": "Scheduling: bắt đầu 02/11/2026 22:12:07; hoàn tất 03/11/2026 10:35:21. Khoảng lịch 12 giờ 23 phút 14 giây; tổng seconds 51 checkpoint thành công 8625,1185 (2 giờ 23 phút 45,12 giây).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2589,
+    "end": 2770,
+    "text": "Bin-packing: bắt đầu 03/11/2026 10:35:27; hoàn tất 13:48:16 cùng ngày. Khoảng lịch 3 giờ 12 phút 49 giây; tổng seconds 34 checkpoint thành công 7511,4911 (2 giờ 5 phút 11,49 giây).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2770,
+    "end": 2924,
+    "text": "Có gián đoạn và resume. Chưa đo riêng thời gian retry/gián đoạn/kiểm tra/vẽ; không coi tổng duration là elapsed hoặc gán toàn bộ phần chênh cho downtime.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2924,
+    "end": 2925,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2925,
+    "end": 2960,
+    "text": "7. Ảnh local và trạng thái đồng bộ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2960,
+    "end": 3157,
+    "text": "Ảnh và CSV/checks nằm tại reproduction/report/fig16_local/scheduling/ và binpacking/. Nội dung văn bản đã cập nhật qua Google Docs API; việc chèn ảnh và kiểm tra trực quan bố cục còn cần hoàn tất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3157,
+    "end": 3159,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3159,
+    "end": 3161,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  }
+]

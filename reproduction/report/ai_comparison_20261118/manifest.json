@@ -1,0 +1,169 @@
+[
+  {
+    "id": "01_event_reward",
+    "title": "Học ngân sách chờ: PPO và REINFORCE",
+    "subtitle": "Ba kịch bản test × 250 job; mỗi cột là trung bình của ba kịch bản",
+    "path": "C:/Starburst_ppo_trial/results/summary.csv",
+    "policies": [
+      [
+        "constant_0",
+        "No-Wait"
+      ],
+      [
+        "constant_15",
+        "Constant-15"
+      ],
+      [
+        "queue_aware",
+        "Queue-aware"
+      ],
+      [
+        "ppo_w10.0_s42",
+        "PPO"
+      ],
+      [
+        "reinforce_w0.1_s43",
+        "REINFORCE"
+      ]
+    ],
+    "note": "PPO và REINFORCE là các ứng viên được chọn riêng trên validation, khác hệ số phạt cloud.",
+    "caption": "Hình AI-1. PPO và REINFORCE được so với ba baseline trên cùng bộ test. REINFORCE giảm chi phí và JCT so Queue-aware, nhưng tăng chờ lãng phí. Hai ứng viên khác hệ số phạt cloud nên hình không cô lập tác động của riêng thuật toán.",
+    "source_sha256": "d286e442e591208ec5a3621a33090b48ed754d8792dbda9ffc7c7bd3d710bb3f",
+    "rows": 5,
+    "excluded_rows": 0,
+    "new_simulation": false,
+    "cost_unit": "GPU-hours + CPU-hours/53"
+  },
+  {
+    "id": "02_ppo_v2",
+    "title": "PPO v2: thay đổi thời lượng học và đầu vào",
+    "subtitle": "Ba kịch bản test × 250 job; mỗi cột là trung bình của ba kịch bản",
+    "path": "C:/Starburst_ppo_v2/results/summary.csv",
+    "policies": [
+      [
+        "constant_0",
+        "No-Wait"
+      ],
+      [
+        "constant_15",
+        "Constant-15"
+      ],
+      [
+        "queue_aware",
+        "Queue-aware"
+      ],
+      [
+        "simple24_w1.0_s42",
+        "PPO: 16 đặc trưng\n24 lượt huấn luyện"
+      ],
+      [
+        "simple96_w1.0_s42",
+        "PPO: 16 đặc trưng\n96 lượt huấn luyện"
+      ],
+      [
+        "rich96_w1.0_s42",
+        "PPO: 240 đặc trưng\n96 lượt huấn luyện"
+      ]
+    ],
+    "note": "",
+    "caption": "Hình AI-2. So sánh ba cấu hình PPO v2 với No-Wait, Constant-15 và Queue-aware.",
+    "source_sha256": "9b467553875eafd15c3f30c8571ee996678e7d4ee1b8cf62f671ad7b9b0e7a57",
+    "rows": 6,
+    "excluded_rows": 0,
+    "new_simulation": false,
+    "cost_unit": "GPU-hours + CPU-hours/53"
+  },
+  {
+    "id": "03_ppo_10k",
+    "title": "PPO v2: đánh giá trên 10.000 job liên tục",
+    "subtitle": "Cùng 10.000 job, cụm 4 node; mỗi cột là kết quả của một lượt đánh giá",
+    "path": "C:/Starburst_ppo_v2/results_10k/summary.csv",
+    "policies": [
+      [
+        "direct_cloud",
+        "No-Wait"
+      ],
+      [
+        "queue_aware",
+        "Queue-aware"
+      ],
+      [
+        "ai_rich96",
+        "AI Rich-96"
+      ]
+    ],
+    "note": "Chi phí AI gần bằng No-Wait: chênh lệch 0,00821 giờ tài nguyên có trọng số.",
+    "caption": "Hình AI-3. Trên 10.000 job, Rich-96 giảm cả tổng chờ và chờ lãng phí so Queue-aware. So No-Wait, chi phí gần như bằng nhau và JCT tăng khoảng 0,495 giây/job. Đây là một lượt đánh giá, chưa phải bằng chứng ổn định qua nhiều seed.",
+    "source_sha256": "5fa06df8e4f89a461a7df11a2eea42f00e1818e495fa3ebcf65e6af116cf0178",
+    "rows": 3,
+    "excluded_rows": 0,
+    "new_simulation": false,
+    "cost_unit": "GPU-hours + CPU-hours/53"
+  },
+  {
+    "id": "04_pcn",
+    "title": "PCN-inspired: đánh đổi chi phí và thời gian",
+    "subtitle": "Tám kịch bản test × 256 job; chi phí và tổng chờ cộng trên cả tám lượt",
+    "path": "C:/Starburst_placement_ai/pcn_wait_pilot/results/test_summary.csv",
+    "policies": [
+      [
+        "no_wait",
+        "No-Wait"
+      ],
+      [
+        "constant",
+        "Constant-15"
+      ],
+      [
+        "compute",
+        "Compute-Wait"
+      ],
+      [
+        "pcn",
+        "PCN-inspired"
+      ]
+    ],
+    "note": "JCT và P95 là trung bình chỉ số từng kịch bản; P95 không phải phân vị của dữ liệu gộp.",
+    "caption": "Hình AI-4. Biến thể PCN-inspired tiết kiệm chi phí so No-Wait và Constant-15 nhưng chưa vượt Compute-Wait. So Compute-Wait, chi phí, JCT và P95 đều tăng. Tổng chờ được đổi từ job-giờ sang job-phút; không có chỉ số chờ lãng phí trong CSV tổng hợp này.",
+    "source_sha256": "08bfccd7f7fc672dfd5fdc557de069652597f548d9bf47ea601e5cd93aaaff1e",
+    "rows": 4,
+    "excluded_rows": 0,
+    "new_simulation": false,
+    "cost_unit": "GPU-hours + CPU-hours/53"
+  },
+  {
+    "id": "05_placement",
+    "title": "PPO chọn cách đặt job lên node — kết quả lịch sử",
+    "subtitle": "Cùng 10.000 job test; simulator lịch sử, trước bản sửa stable-v2",
+    "path": "C:/Starburst_placement_ai/placement_100k/comparison_longer/summary.csv",
+    "policies": [
+      [
+        "first-fit",
+        "First-fit"
+      ],
+      [
+        "best-fit",
+        "Best-fit"
+      ],
+      [
+        "worst-fit",
+        "Worst-fit"
+      ],
+      [
+        "ppo_old",
+        "PPO cũ"
+      ],
+      [
+        "ppo_longer",
+        "PPO học dài"
+      ]
+    ],
+    "note": "Hai checkpoint PPO khác cả seed và số episode; cần đánh giá lại trên engine đã sửa.",
+    "caption": "Hình AI-5. PPO học dài cải thiện JCT và thời gian chờ so PPO cũ, nhưng chưa vượt Best-fit. Các số liệu này được tạo trên simulator lịch sử có vấn đề đã ghi nhận về sự kiện và tài nguyên đa node; chỉ dùng làm kết quả khảo sát, chưa làm bằng chứng cải thiện chính.",
+    "source_sha256": "685da7cad50f19c240bbd22cf0aeca5fe5015392ef83660c7e1b9ee6002f4e1a",
+    "rows": 5,
+    "excluded_rows": 0,
+    "new_simulation": false,
+    "cost_unit": "GPU-hours + CPU-hours/53"
+  }
+]

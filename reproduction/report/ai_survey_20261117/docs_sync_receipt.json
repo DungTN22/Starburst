@@ -1,0 +1,21 @@
+{
+  "status": "synced_and_verified",
+  "date": "2026-11-17",
+  "document_url": "https://docs.google.com/document/d/1rjhOPMoRO0BcVyg7dYwuV8q6wrOW15Fqd60DylP-9yA",
+  "tab_id": "t.9lfjo1hclqgg",
+  "tab_title": "04 Khảo sát AI trong lập lịch",
+  "native_tables": 8,
+  "verified_table_cells": 170,
+  "coverage": [
+    "archived dynamic workload",
+    "REINFORCE",
+    "PPO vs REINFORCE",
+    "PPO v2 and 10k evaluation",
+    "Random Forest forecast",
+    "historical PPO placement and stable-engine caveat",
+    "PCN-inspired",
+    "lookahead"
+  ],
+  "verification": "CSV cross-check, claim audit, native Docs readback and PDF table layout; all eight tables fit without splitting rows",
+  "new_training_performed": false
+}

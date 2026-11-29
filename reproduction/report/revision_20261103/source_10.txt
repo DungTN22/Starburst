@@ -1,0 +1,47 @@
+Hình 13 — Ảnh hưởng của ngân sách chờ
+Mô hình tái lập Hình 13
+
+Thiết kế Hình 13: giữ workload và tốc độ đến của từng trace, tăng ngân sách chờ theo policy và quan sát sự dịch chuyển trên đường cost–JCT. Marker P thể hiện các mức được notebook chọn/quy đổi; cần so trong từng panel Helios hoặc Philly.
+Kết quả local đã hoàn tất: Helios 56/56 và Philly 53/53, tổng 109 cấu hình. Cập nhật tài liệu ngày 03/11/2026.
+
+1. Mục tiêu thí nghiệm
+Hình 13 khảo sát cách thay đổi ngân sách chờ làm dịch chuyển kết quả trên mặt phẳng chi phí cloud–thời gian hoàn thành job. Mục tiêu là xác định mỗi policy có thể giảm chi phí đến mức nào và phải tăng JCT bao nhiêu khi cho phép job chờ lâu hơn.
+
+2. Khái niệm và cách đọc
+Ngân sách chờ là khoảng thời gian policy cho phép một job chờ trước khi xử lý việc chuyển lên cloud. Waiting factor là hệ số trong cấu hình; marker P = 0, 10, 25, 50, 100, 200 được notebook chọn/quy đổi theo policy, không mặc nhiên bằng giá trị waiting factor.
+JCT là thời gian từ lúc job đến đến khi hoàn tất, gồm thời gian chờ và thực thi. Trục X là JCT trung bình (giờ); càng trái càng nhanh. Trục Y là cloud cost chia cho giá trị lớn nhất trong dữ liệu của từng panel; càng thấp càng rẻ. Giá trị 0,2 tương ứng 20% mẫu số, không phải 0,2%. Hai panel có mẫu số riêng nên không so trực tiếp chi phí tuyệt đối từ trục chuẩn hóa.
+Một điểm Pareto là lựa chọn mà không có lựa chọn khác vừa không tệ hơn ở cả hai mục tiêu vừa tốt hơn ở ít nhất một mục tiêu. Đường nối các cấu hình của một policy không tự động là biên Pareto của toàn bộ tập kết quả.
+Trong hai ảnh local: Constant-Wait là nét xanh đứt; Starburst (No-TE) là nét xanh lá chấm; Starburst là nét cam liền. Tất cả đường đều là kết quả mô phỏng local; không có đường PDF chồng lên. Các marker P đánh dấu cấu hình, không phải khoảng tin cậy.
+
+3. Dữ liệu và tham số
+Cả hai sweep dùng 300.000 job/cấu hình, seed 1337, CV = 1, cluster 64 node × 8 GPU, 48 CPU/node, FIFO, first-fit và warmup 5.000 mỗi đầu theo mask simulator.
+Helios dùng helios_gen với arrival rate 36 job/giờ, gồm 56 cấu hình. Philly dùng philly_gen với arrival rate 32 job/giờ, gồm 53 cấu hình. Đây là workload lấy mẫu từ trace và sinh lại thời điểm job đến; không phải phát lại nguyên lịch gửi trong trace thực.
+Grid và filter được lấy từ simulator_scripts/fig13.sh. Công thức và lựa chọn marker lấy từ skyburst/notebooks/fig13_ablate_waiting_budget.ipynb.
+
+4. Phương pháp và cách chạy lại
+Quy trình: đọc grid/filter → chạy simulator → lưu checkpoint → kiểm tra hash và cấu hình → tính lại JCT từ dữ liệu từng job → tạo dataframe → chạy cell vẽ gốc.
+Tại C:\Starburst:
+python reproduction/render_fig13.py --dataset helios
+python reproduction/render_fig13.py --dataset philly
+Hai lệnh sử dụng checkpoint đã lưu, không khởi chạy sweep mới. Renderer dùng cells 3–4 cho Helios và 7–8 cho Philly. Không điều chỉnh số đo để ép khớp hình.
+
+5. Kết quả và căn cứ đánh giá
+Hai panel cho thấy ngân sách chờ tạo ra các mức đánh đổi khác nhau giữa chi phí và JCT. Trong vùng hiển thị, Starburst giảm cost nhanh ở đoạn JCT tăng nhẹ; Constant-Wait cần dịch sang phải nhiều hơn để đạt mức cost thấp. Các policy không nhất thiết đi qua cùng tọa độ tại cùng marker P.
+Đã kiểm tra đủ 56 checkpoint Helios và 53 checkpoint Philly: hash nguồn/trace khớp, cấu hình khớp, mỗi lượt 300.000 job và metric hữu hạn. Sai số JCT tính lại tối đa là 1,822542117224657e-12 giờ với Helios và 1,5631940186722204e-13 giờ với Philly.
+Đối chiếu trực quan trước đây với Hình 13 tại PDF trang 13/trang in 48 cho xu hướng đường và marker tương tự. Chưa xác minh sai số từng điểm so với bài báo. Kiểm tra JCT ở trên xác nhận tính nhất quán nội bộ của output, không thay thế phép so với số liệu tham chiếu.
+
+6. Thời gian chạy — Asia/Saigon
+Philly: bắt đầu 01/11/2026 23:17:49; hoàn tất 02/11/2026 03:17:47. Khoảng thời gian lịch 3 giờ 59 phút 58 giây. Tổng seconds của 53 cấu hình thành công: 10.565,462646 giây, tương đương 2 giờ 56 phút 05,46 giây.
+Helios: bắt đầu 02/11/2026 03:17:58; hoàn tất 04:59:21 cùng ngày. Khoảng thời gian lịch 1 giờ 41 phút 23 giây. Tổng seconds của 56 cấu hình thành công: 6.058,511258 giây, tương đương 1 giờ 40 phút 58,51 giây.
+Nguồn: journal Ralph và trường seconds trong checkpoint. Tổng duration cấu hình không thay thế thời gian lịch, không gồm đầy đủ setup, lượt dở dang/retry và hậu xử lý. Chưa có số đo riêng thời gian gián đoạn, kiểm tra và vẽ; không quy toàn bộ chênh lệch thành downtime.
+
+7. Bằng chứng và giới hạn
+Ảnh, metrics.csv, audit.csv và checks.json được lưu riêng tại reproduction/report/fig13_local/helios/ và philly/. Cả hai sweep đã hoàn tất và có ảnh local. Mức khớp định lượng từng điểm với PDF còn chờ xác minh; kết luận hiện giới hạn trong các cấu hình và workload đã đo.
+
+8. Biểu đồ local
+(a) Helios — 56/56 cấu hình
+
+(b) Philly — 53/53 cấu hình
+
+
+

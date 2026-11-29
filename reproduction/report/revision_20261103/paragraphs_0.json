@@ -1,0 +1,618 @@
+[
+  {
+    "start": 1,
+    "end": 53,
+    "text": "00. Tổng quan và kế hoạch tái lập kết quả Starburst\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 53,
+    "end": 161,
+    "text": "Báo cáo thực nghiệm — cập nhật ngày 02/11/2026. Mã và kết quả công bố tại nhánh phuc của repo C:\\Starburst.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 161,
+    "end": 193,
+    "text": "1. Bài toán và mục tiêu tái lập\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 193,
+    "end": 224,
+    "text": "Bối cảnh và trường hợp áp dụng\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 224,
+    "end": 622,
+    "text": "Starburst được đặt trong môi trường tính toán lai: một tổ chức sở hữu cluster riêng có năng lực hữu hạn và có thể thuê thêm tài nguyên cloud khi cần. Các job tính toán, chẳng hạn huấn luyện mô hình học máy theo lô, được nhiều người dùng gửi tới và có nhu cầu GPU, CPU, thời gian thực thi khác nhau. Khi job đến dồn dập, cluster có thể hết chỗ dù về dài hạn vẫn có những khoảng tài nguyên nhàn rỗi.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 622,
+    "end": 1021,
+    "text": "Trong tình huống này, job mới đến có hai lựa chọn: chờ tài nguyên trên cluster riêng hoặc chuyển lên cloud. Chờ có thể tận dụng tài nguyên đã đầu tư và giảm tiền thuê cloud, nhưng làm tăng thời gian hoàn thành. Chuyển sớm lên cloud có thể giảm thời gian chờ, đồng thời phát sinh chi phí. Cloud bursting là việc dùng cloud để bổ sung năng lực xử lý cho cluster riêng trong những giai đoạn cần thiết.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1021,
+    "end": 1396,
+    "text": "Bài toán lập lịch là xác định job nào được chạy trên cluster, mỗi job được phép chờ bao lâu và khi nào cần chuyển sang cloud. Starburst phân bổ ngân sách chờ theo policy và kết hợp cơ chế lập lịch để giảm chi phí cloud trong khi hạn chế mức tăng thời gian hoàn thành job (JCT). Các thí nghiệm đánh giá sự đánh đổi này bằng số liệu, thay vì giả định một policy luôn tốt nhất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1396,
+    "end": 1847,
+    "text": "Trường hợp áp dụng điển hình là phòng nghiên cứu, trường đại học hoặc doanh nghiệp có cluster GPU dùng chung, chạy các job theo lô và có tải biến động. Điều kiện áp dụng là job có thể chờ trong một khoảng thời gian và có thể thực thi trên cả cluster riêng lẫn cloud. Khả năng di chuyển dữ liệu, môi trường phần mềm tương thích và chi phí truyền dữ liệu cũng ảnh hưởng hiệu quả; phần data gravity trong báo cáo khảo sát một giả định về độ trễ dữ liệu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1847,
+    "end": 2255,
+    "text": "Ví dụ minh họa: một phòng nghiên cứu có cluster 64 node. Khi tài nguyên đang được sử dụng hết, job mới phải chờ hoặc thuê cloud. Một job có thể hoàn tất sớm và giải phóng chỗ cho job đang chờ, nên việc chuyển ngay mọi job lên cloud có thể làm tăng chi phí. Ngược lại, cho mọi job chờ quá lâu có thể kéo dài JCT. Con số 64 node trong ví dụ chỉ minh họa một cấu hình; Hình 7 khảo sát nhiều kích thước cluster.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2255,
+    "end": 2272,
+    "text": "Mô hình hệ thống\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 2272,
+    "end": 2274,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2274,
+    "end": 2531,
+    "text": "Hình tổng quan. Job được lập lịch trên cluster riêng khi cấp được tài nguyên; nếu chưa có chỗ thì tiếp tục chờ trong ngân sách policy, rồi chuyển lên cloud khi hết hạn. Đây là sơ đồ khái niệm dùng giải thích bài toán, không phải biểu đồ kết quả thí nghiệm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2531,
+    "end": 2556,
+    "text": "Mục tiêu của bản tái lập\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 2556,
+    "end": 2947,
+    "text": "Mục tiêu của bản tái lập là chạy lại các thí nghiệm bằng dữ liệu, simulator và cấu hình tác giả phát hành, sau đó xác định mức độ tái hiện các kết quả trong bài báo. Đánh giá tập trung vào ba câu hỏi: các chính sách tạo ra mức đánh đổi chi phí–hiệu năng như thế nào; từng cơ chế của Starburst đóng vai trò gì; kết luận thay đổi ra sao khi tải, độ biến động hoặc điều kiện thực thi thay đổi.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2947,
+    "end": 3197,
+    "text": "Sản phẩm cần đạt là một chuỗi bằng chứng có thể kiểm tra từ dữ liệu đầu vào, cấu hình chạy, checkpoint và metric đến biểu đồ và nhận xét. Việc vẽ được đường cong có hình dáng tương tự là một bước đối chiếu; mức khớp số liệu phải được đánh giá riêng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3197,
+    "end": 3220,
+    "text": "2. Phạm vi thực nghiệm\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 3220,
+    "end": 3514,
+    "text": "Báo cáo này tập trung vào các hình mô phỏng 7–16 thuộc kế hoạch local. Dữ liệu gồm trace Philly, Helios Venus và workload được sinh từ các trace đó. Các thí nghiệm triển khai trên cluster thật, đo giá cloud hiện hành hoặc đề xuất thuật toán lập lịch mới nằm ngoài phạm vi kết quả đang báo cáo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3517,
+    "end": 3527,
+    "text": "Nhóm hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3528,
+    "end": 3546,
+    "text": "Nội dung đánh giá\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3548,
+    "end": 3552,
+    "text": "7–8\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3553,
+    "end": 3632,
+    "text": "Hiệu quả tổng thể: chi phí, JCT, mức sử dụng cluster và đường đánh đổi Pareto.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3634,
+    "end": 3639,
+    "text": "9–11\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3640,
+    "end": 3697,
+    "text": "Tác động của chính sách chờ và cơ chế Out-of-Order (OO).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3699,
+    "end": 3705,
+    "text": "12–13\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3706,
+    "end": 3770,
+    "text": "Thời gian chờ/JCT ở các phân vị và ảnh hưởng của ngân sách chờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3772,
+    "end": 3778,
+    "text": "14–16\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3779,
+    "end": 3865,
+    "text": "Ảnh hưởng của data gravity, độ biến động job đến, thuật toán hàng đợi và bin-packing.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3866,
+    "end": 4091,
+    "text": "Số file upstream có thể khác số hình trong PDF. Ví dụ script fig14.sh và notebook fig14_ablate_robustness.ipynb dùng cho phần burstiness được báo cáo tại Hình 15. Mỗi tab hình phải ghi rõ ánh xạ script–notebook–hình bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4091,
+    "end": 4114,
+    "text": "3. Phương pháp tái lập\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 4114,
+    "end": 4363,
+    "text": "Bước 1 — Xác định điều kiện thí nghiệm. Đọc script, bộ lọc cấu hình và notebook tương ứng; ghi dataset, seed, số job, tải, tài nguyên cluster, policy và warmup. Mã nguồn và trace được nhận diện bằng hash để kiểm soát sự nhất quán giữa các lần chạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4363,
+    "end": 4621,
+    "text": "Bước 2 — Chạy mô phỏng. Dùng simulator tác giả để tạo kết quả mới. Một cấu hình là một tổ hợp giá trị tham số; sweep là toàn bộ tập cấu hình của thí nghiệm. Ralph lần lượt chạy các cấu hình, lưu checkpoint hoàn chỉnh và ghi log để tiếp tục khi bị gián đoạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4621,
+    "end": 4877,
+    "text": "Bước 3 — Kiểm tra kết quả. Xác nhận đủ cấu hình, không trùng, hash và simulator_spec khớp, metric hữu hạn. Khi giữ được mảng dữ liệu từng job, tính lại JCT để đối chiếu với scalar do simulator ghi. Trường hợp chỉ có scalar, phạm vi kiểm chứng được ghi rõ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4877,
+    "end": 5155,
+    "text": "Bước 4 — Dựng và đối chiếu biểu đồ. Dùng đúng công thức trong notebook, kiểm tra đơn vị và chuẩn hóa, rồi so với đúng hình trong PDF. Ảnh diagnostic dùng theo dõi tiến độ được tách khỏi hình kết quả. Nguồn của từng nét vẽ và ý nghĩa nét liền/nét đứt phải được chú thích cụ thể.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5155,
+    "end": 5395,
+    "text": "Bước 5 — Báo cáo và công bố. Lưu ảnh local, bảng metric, kiểm tra và nhận xét; cập nhật đúng tab Docs và các file gọn trên GitHub. Trace và checkpoint lớn được giữ local. Bản báo cáo giải thích cả kết quả phù hợp lẫn điểm khác với bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5395,
+    "end": 5428,
+    "text": "4. Chỉ tiêu và mức độ kiểm chứng\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 5428,
+    "end": 5796,
+    "text": "JCT (Job Completion Time) là thời gian từ lúc job đến đến khi hoàn tất; thường bằng thời gian chờ cộng runtime. Chi phí cloud biểu diễn tài nguyên được đưa lên cloud theo mô hình tác giả. Cluster utilization phản ánh mức sử dụng tài nguyên cluster. Các phân vị P90/P99 mô tả phần đuôi của phân bố thời gian, trong khi giá trị trung bình mô tả toàn bộ tập job được đo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5796,
+    "end": 6041,
+    "text": "Công thức và đơn vị phải được đọc theo từng notebook. Một trục ghi “$” có thể đã được chia cho giá trị lớn nhất; giá trị chuẩn hóa 0–1 không được diễn giải thành USD tuyệt đối. Các chú thích và sai khác loại này được giải thích ở tab tương ứng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6044,
+    "end": 6057,
+    "text": "Mức đánh giá\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6058,
+    "end": 6069,
+    "text": "Bằng chứng\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6070,
+    "end": 6088,
+    "text": "Kết luận cho phép\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6090,
+    "end": 6107,
+    "text": "Chạy đủ cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6108,
+    "end": 6134,
+    "text": "Grid và checkpoint đầy đủ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6135,
+    "end": 6187,
+    "text": "Hoàn thành sweep, chưa đủ để kết luận khớp bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6189,
+    "end": 6205,
+    "text": "Kiểm tra nội bộ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6206,
+    "end": 6246,
+    "text": "Hash, cấu hình, số job, metric tính lại\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6247,
+    "end": 6309,
+    "text": "Kết quả local nhất quán với đầu vào và phép tính đã kiểm tra.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6311,
+    "end": 6323,
+    "text": "So xu hướng\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6324,
+    "end": 6358,
+    "text": "Đường cong local và đúng hình PDF\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6359,
+    "end": 6391,
+    "text": "Nhận xét về xu hướng định tính.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6393,
+    "end": 6403,
+    "text": "So tọa độ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6404,
+    "end": 6457,
+    "text": "Giá trị tham chiếu trích từ PDF hoặc dữ liệu tác giả\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6458,
+    "end": 6554,
+    "text": "Mức lệch tọa độ trong phạm vi phép trích; cần biết tham số từng điểm để kết luận cùng cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6555,
+    "end": 6591,
+    "text": "5. Phần thực hiện trong bản tái lập\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 6591,
+    "end": 6992,
+    "text": "Thuật toán lập lịch nền tảng thuộc mã tác giả. Công việc của bản tái lập là bổ sung cơ chế điều phối và tiếp tục sweep, kiểm soát nguồn bằng manifest/hash, lưu bằng chứng từng cấu hình, kiểm tra lại metric từ output, ánh xạ đúng notebook với hình bài báo và trình bày kết quả kèm giới hạn. Các phần bổ sung phục vụ tính kiểm tra được của thí nghiệm; không được mô tả như một thuật toán Starburst mới.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6992,
+    "end": 7029,
+    "text": "6. Trạng thái và công việc tiếp theo\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 7029,
+    "end": 7159,
+    "text": "Snapshot ngày 02/11/2026, theo status Ralph lúc 15:33:26 Asia/Saigon. Bảng này là mốc báo cáo, không tự cập nhật theo tiến trình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7162,
+    "end": 7167,
+    "text": "Hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7168,
+    "end": 7185,
+    "text": "Trạng thái local\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7186,
+    "end": 7199,
+    "text": "Việc còn lại\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7201,
+    "end": 7203,
+    "text": "7\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7204,
+    "end": 7253,
+    "text": "Helios 160/160; Philly mới có kiểm tra pipeline.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7254,
+    "end": 7297,
+    "text": "Hoàn thiện Philly và bằng chứng tương ứng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7299,
+    "end": 7301,
+    "text": "8\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7302,
+    "end": 7339,
+    "text": "Đã có một phần kết quả và đối chiếu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7340,
+    "end": 7413,
+    "text": "Kiểm tra provenance checkpoint cũ, hoàn thiện grid và cập nhật đánh giá.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7415,
+    "end": 7420,
+    "text": "9–12\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7421,
+    "end": 7502,
+    "text": "Các sweep đã đủ: 156; 88+74; 224; 96 cấu hình. Đã dựng ảnh local và ghi báo cáo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7503,
+    "end": 7586,
+    "text": "Tổng rà soát đối chiếu số liệu và giới hạn; chưa coi chạy đủ là khớp mọi điểm PDF.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7588,
+    "end": 7591,
+    "text": "13\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7592,
+    "end": 7652,
+    "text": "Philly 53/53, Helios 56/56; đã dựng ảnh và kiểm tra nội bộ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7653,
+    "end": 7700,
+    "text": "Hoàn thiện mức so sánh định lượng với bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7702,
+    "end": 7705,
+    "text": "14\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7706,
+    "end": 7747,
+    "text": "192/192; đã dựng ảnh và kiểm tra nội bộ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7748,
+    "end": 7795,
+    "text": "Hoàn thiện mức so sánh định lượng với bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7797,
+    "end": 7800,
+    "text": "15\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7801,
+    "end": 7845,
+    "text": "Đã lưu 167/208; đang chạy cấu hình kế tiếp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7846,
+    "end": 7900,
+    "text": "Chạy hết, kiểm tra đầy đủ, dựng ảnh và cập nhật Docs.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7902,
+    "end": 7905,
+    "text": "16\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7906,
+    "end": 7964,
+    "text": "Trong hàng đợi: scheduling 51 và bin-packing 34 cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7965,
+    "end": 8003,
+    "text": "Chạy, kiểm tra, dựng hình và báo cáo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8004,
+    "end": 8235,
+    "text": "Thứ tự tiếp theo: giữ sweep burstiness hiện tại → hoàn tất queue/bin-packing → bổ sung phần thiếu Hình 7 Philly/8 → tổng kiểm tra dữ liệu, biểu đồ và báo cáo. Không khởi chạy controller trùng hoặc bỏ qua hash mismatch để tiếp tục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8235,
+    "end": 8278,
+    "text": "7. Tiêu chí hoàn thành và tổ chức tài liệu\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 8278,
+    "end": 8606,
+    "text": "Mỗi hình chỉ được chốt khi có đủ cấu hình trong phạm vi đã tuyên bố; ảnh sinh từ dữ liệu local; bảng số liệu và kiểm tra; đối chiếu đúng PDF; giải thích kết quả và giới hạn; thời gian chạy có nguồn log; và bản Docs/GitHub đã đồng bộ. Các mục chưa giải quyết phải còn được ghi rõ, kể cả khi simulator đã báo simulation_complete.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8606,
+    "end": 8897,
+    "text": "Thời gian được báo cáo theo Asia/Saigon, gồm mốc bắt đầu/kết thúc khi có log và tổng thời lượng các cấu hình thành công. Tổng duration không thay thế elapsed thực của các lượt chạy song song. Gián đoạn, retry và kiểm tra/vẽ được tách riêng khi có phép đo; thiếu số liệu thì ghi chưa có log.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8897,
+    "end": 9154,
+    "text": "Tab 01 mô tả nguồn và chuẩn bị dữ liệu; tab 02 trình bày cách chạy và kiểm tra; tab 03 giải thích cơ chế mô phỏng; tab 07–16 báo cáo từng thí nghiệm theo thứ tự: mục tiêu → khái niệm/cách đọc → dữ liệu/tham số → cách chạy → kết quả → bằng chứng → giới hạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9154,
+    "end": 9398,
+    "text": "Nguồn theo dõi tiến độ: reproduction_results/ralph/status.json, journal.jsonl và log tiến trình. Kế hoạch vận hành đầy đủ được lưu trong reproduction/RALPH_PLAN_VI.md. Việc kết thúc hàng đợi và việc hoàn thành toàn bộ báo cáo là hai mốc riêng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9398,
+    "end": 9399,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9399,
+    "end": 9400,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

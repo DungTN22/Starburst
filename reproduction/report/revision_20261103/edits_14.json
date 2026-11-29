@@ -1,0 +1,232 @@
+[
+  {
+    "tabIndex": 14,
+    "old": "I. TỔNG QUAN VỀ HỆ THỐNG VÀ 4 PHƯƠNG ÁN CHÍNH SÁCH CHỜ (WAITING POLICIES)",
+    "new": "THỬ NGHIỆM STARBURST TRÊN MÁY TRẠM\n1. Mục tiêu và chính sách chờ"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Starburst là hệ sinh thái điều phối tài nguyên hỗn hợp (Hybrid Cloud Bursting). Hệ thống ưu tiên khai thác tối đa năng lực xử lý của cụm máy chủ nội bộ On-premise (được triển khai thực tế bằng cụm Kubernetes Kind trên môi trường máy trạm/WSL2). Khi cụm nội bộ rơi vào tình trạng quá tải (hết CPU), hệ thống sẽ tự động kích hoạt cơ chế tràn tải (Cloud Bursting) để chuyển tiếp các tác vụ sang hạ tầng đám mây công cộng (Public Cloud - AWS EC2).",
+    "new": "Thử nghiệm này sử dụng bộ lập lịch Starburst trên cụm Kubernetes Kind để quan sát cách công việc được chạy tại cụm nội bộ hoặc chuyển sang cloud. Cấu hình thu gọn phù hợp với máy trạm. Các thí nghiệm Hình 7–16 sử dụng bộ mô phỏng skyburst với dữ liệu và cấu hình riêng."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Bản chất vận hành: Khi cụm Kind nội bộ hết chỗ, tác vụ chỉ được phép chờ tối đa 5 giây. Nếu sau 5 giây vẫn không có tài nguyên trống, tác vụ lập tức bị đẩy sang Cloud. Mục tiêu là tối ưu hóa tốc độ hoàn thành tác vụ (JCT nhanh nhất), chấp nhận chi phí Cloud cao nhất.",
+    "new": "No-Wait cấp thời gian chờ 5 giây theo hàm ZeroWaitingPolicy. Nếu cụm chưa có chỗ khi hết ngân sách này, bộ lập lịch có thể chuyển công việc sang cloud. Chính sách này hạn chế thời gian chờ tại cụm nội bộ và thường tăng lượng công việc chạy trên cloud."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Bản chất vận hành: Đây là đóng góp cốt lõi của bài báo khoa học. Thời gian chờ tỷ lệ thuận với năng lực tính toán. Tác vụ lớn (nhiều CPU, chạy lâu) sẽ tốn rất nhiều tiền nếu đẩy lên Cloud, do đó thuật toán bắt tác vụ này phải kiên nhẫn chờ ở On-premise. Ngược lại, tác vụ nhỏ (chạy nhanh, ít CPU) tốn ít tiền nên được đẩy sang Cloud sớm để giải phóng hàng đợi. Khi một tác vụ lớn đang chờ, thuật toán Backfilling sẽ tự động tìm các tác vụ nhỏ phía sau để lấp vào khoảng trống CPU còn thừa trên On-premise.",
+    "new": "Compute-Wait cấp ngân sách chờ theo tích tài nguyên yêu cầu và thời gian chạy dự kiến. Công việc có tích này lớn được phép chờ lâu hơn để có cơ hội chạy tại cụm nội bộ. Khi bật loop, bộ lập lịch có thể xét các công việc phía sau nếu công việc đầu hàng đợi chưa được cấp tài nguyên."
+  },
+  {
+    "tabIndex": 14,
+    "old": "II. THỰC NGHIỆM KẾT NỐI VÀ ĐẨY TẢI THÀNH CÔNG LÊN AWS THẬT (PROOF OF CONCEPT)",
+    "new": "2. Ghi nhận thử nghiệm kết nối cloud"
+  },
+  {
+    "tabIndex": 14,
+    "old": "III. VẤN ĐỀ TRONG LOGIC BẢN GỐC VÀ PHƯƠNG ÁN TỐI ƯU HÓA (SCALE-DOWN)",
+    "new": "3. Điều chỉnh cấu hình cho máy trạm"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Lỗi thiếu hụt CPU nghiêm trọng (Insufficient cpu): Bản gốc sử dụng phân phối kích cỡ GPU gồm [1, 2, 4, 8] và công thức quy đổi CPU = 3 x GPU. Khi thuật toán sinh ra một tác vụ 8 GPU, tác vụ đó yêu cầu tới 3 x 8 = 24 vCPUs. Trong khi đó, worker node của cụm Kind máy tính chỉ có tối đa 14 vCPUs khả dụng. Kubernetes không thể lập lịch cho một tác vụ đòi 24 vCPUs vào node 14 vCPUs, dẫn đến việc tác vụ bị kẹt vĩnh viễn ở trạng thái chờ (Pending) và toàn bộ tiến trình sweep bị tê liệt.",
+    "new": "Với quy đổi CPU = 3 × GPU, công việc 8 GPU cần 24 vCPU, vượt mức 14 vCPU khả dụng của worker được mô tả. Công việc đó không thể được xếp lên worker này. Tập kích thước công việc được thu gọn để phù hợp với tài nguyên máy trạm."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Thời gian chạy quá lớn: Bản gốc thiết lập thời gian nạp tác vụ kéo dài 10800 giây (3 giờ) và thời gian thực thi trung bình của mỗi tác vụ là 2700 giây (45 phút đến gần 3 tiếng). Để chạy kiểm thử cả 4 chính sách cần từ 12 đến 16 tiếng, không khả thi cho việc debug và kiểm nghiệm nhanh.",
+    "new": "Cấu hình phát hành nạp công việc trong 10.800 giây và đặt thời gian chạy trung bình 2.700 giây. Bản thử nghiệm thu gọn rút ngắn các khoảng này để thuận tiện quan sát và kiểm tra bộ lập lịch."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Tác vụ 4 GPU tương ứng: 12 vCPUs (chiếm 86% sức chứa của cụm Kind, vẫn nhỏ hơn 14 vCPUs). => Triệt tiêu 100% lỗi Insufficient cpu, đồng thời giữ được sự đa dạng về kích cỡ tài nguyên để các chính sách tính toán timeout phân hóa rõ rệt. Cụm Kind chỉ cần 1 đến 2 tác vụ là bão hòa, kích hoạt cơ chế tràn tải rất nhạy.",
+    "new": "Công việc cỡ 4 GPU quy đổi thành 12 vCPU, khoảng 86% mức 14 vCPU khả dụng. Giới hạn kích thước [1, 2, 4] giúp từng công việc vừa với worker theo phép quy đổi đang dùng."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Thu gọn thang đo thời gian: Rút ngắn thời gian chạy của mỗi tác vụ xuống trung bình 50 giây (dao động từ 35s đến 65s). Thời gian nạp tác vụ đặt là 75 giây với tốc độ đến đều đặn cứ 3 giây một tác vụ. => Sinh ra đúng 25 tác vụ, mỗi đợt chạy chỉ mất khoảng 3 đến 4 phút.",
+    "new": "Cấu hình thu gọn được ghi trong báo cáo đặt thời gian chạy trung bình 50 giây, giới hạn 35–65 giây, nạp công việc trong 75 giây và khoảng đến 3 giây. Số công việc và thời gian hoàn tất thực tế cần lấy từ log từng lượt."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Đồng bộ hóa ngẫu nhiên: Cố định thông số random_seed = 42 cho cả 4 tập tin cấu hình. Nhờ vậy, cả 4 chính sách đều nhận được chính xác 25 tác vụ giống hệt nhau về thời điểm đến, thời lượng chạy và số lượng CPU. Mọi sự khác biệt về hiệu năng và biểu đồ đều phản ánh trung thực bản chất của thuật toán điều phối.",
+    "new": "Bốn cấu hình được mô tả cùng dùng random_seed = 42 để tạo workload có thể so sánh. Khi đánh giá chênh lệch giữa các chính sách, cần đối chiếu danh sách công việc và tài nguyên cụm của từng lượt."
+  },
+  {
+    "tabIndex": 14,
+    "old": "IV. CƠ CHẾ TÍNH TOÁN CHI PHÍ (CLOUD COST) VÀ THỜI GIAN HOÀN THÀNH (JCT)",
+    "new": "4. Chỉ số đánh giá và cách xử lý log"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Bộ lọc làm ấm (Warm-up filter): Tác giả cài đặt bộ lọc warmup_jobs = 5 để tự động loại bỏ 5 tác vụ đầu tiên (giai đoạn khởi động làm ấm cụm) và 5 tác vụ cuối cùng (giai đoạn xả cụm). Hệ thống chỉ thu thập số liệu đánh giá trên 15 tác vụ ở giai đoạn trạng thái ổn định (steady-state).",
+    "new": "Hàm compute_stats trong plot_utils.py mặc định dùng warmup_jobs = 5. Điều kiện lọc giữ chỉ số job từ w đến n − w, gồm cả hai đầu. Với 25 job đánh số 0–24 và w = 5, cửa sổ này có 16 job, từ 5 đến 20. Số job đưa vào tính metric phải được xác nhận từ output thực tế."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Khẳng định tính tương đương giữa chế độ Log và SkyPilot (Cloud thật): Việc sử dụng chế độ ghi log giả lập (cluster_type: log) và việc đẩy lên máy ảo AWS EC2 thật (cluster_type: skypilot) cho ra kết quả chi phí và thời gian JCT hoàn toàn giống nhau:",
+    "new": "Phạm vi đo của chế độ log và SkyPilot"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Về nguyên lý hoạt động: Khi một tác vụ bị quá thời gian chờ quy định tại hàng đợi, bộ điều phối Starburst Scheduler sẽ đánh dấu trạng thái tác vụ là TIMEOUT-CLOUD.",
+    "new": "Chế độ log ghi nhận các công việc được chuyển sang cloud để phân tích quyết định của bộ lập lịch. Chế độ SkyPilot gửi yêu cầu khởi tạo và chạy công việc trên hạ tầng cloud."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Thời điểm bắt đầu chạy Cloud được xác định chính xác bằng: Start Time = Arrival Time + Timeout.",
+    "new": "Thời điểm cloud tiếp nhận công việc được đọc từ log. Thời gian hoàn thành thực tế còn chịu ảnh hưởng của quá trình khởi tạo máy, chuẩn bị môi trường và thực thi."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Dù tác vụ được nạp lên máy ảo AWS thật hay ghi nhận vào file sự kiện events/0.log, thuật toán phân tích đều sử dụng chung một công thức tính toán dựa trên mức tài nguyên và thời lượng runtime của tác vụ đó.",
+    "new": "Hàm phân tích log dựng thời gian chạy cloud từ các trường sự kiện và thời lượng đã khai báo. Metric tính theo cách này cần được phân biệt với thời gian và chi phí đo trực tiếp trên dịch vụ cloud."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Do đó, việc sử dụng chế độ log mô phỏng hoàn hảo hành vi điện toán đám mây với độ chính xác 100%, bảo đảm tính tin cậy khoa học của kết quả thực nghiệm mà không làm phát sinh chi phí hạ tầng.",
+    "new": "Để so sánh log với SkyPilot, cần chạy cùng workload và tài nguyên, thu thời điểm bắt đầu/kết thúc cùng số liệu chi phí của từng lượt. Báo cáo hiện chưa có bảng đo ghép cặp cho so sánh này."
+  },
+  {
+    "tabIndex": 14,
+    "old": "V. KẾT QUẢ THỰC NGHIỆM VÀ PHÂN TÍCH 4 BIỂU ĐỒ SPACETIME GANTT CHART",
+    "new": "5. Cách đọc các biểu đồ lịch chạy"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Phân tích kết quả: Cụm nội bộ thiết lập cấu hình 2 node với đường ranh giới nâu cao nhất ở mốc Y = 17. Ngay khi cụm On-premise được lấp đầy bởi các tác vụ ban đầu, các tác vụ đến sau chỉ chờ đúng 5 giây là lập tức bị chuyển lên Cloud. Trên biểu đồ xuất hiện 3 tác vụ tràn lên Cloud rất sớm (các khối màu vàng và xanh lục xếp chồng phía trên vạch nâu 17, từ mốc Y = 17 đến Y = 20). Kết quả này phản ánh đúng bản chất của No-Wait: Thời gian hoàn thành tác vụ (JCT) rất nhanh do không phải xếp hàng chờ đợi, nhưng chi phí Cloud Cost là cao nhất trong các phương án.\u000b",
+    "new": "Biểu đồ No-Wait được mô tả với ranh giới cụm ở Y = 17, tương ứng 2 node, và 3 công việc chuyển sang cloud. Các lượt phía dưới được mô tả với 4 node, nên chênh lệch số công việc lên cloud còn chịu ảnh hưởng của kích thước cụm."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Phân tích kết quả: Cụm nội bộ thiết lập cấu hình 4 node với đường ranh giới nâu cao nhất ở mốc Y = 33. Mọi tác vụ đến cụm đều phải chờ cố định khoảng 12.5 giây trước khi xem xét đẩy đi. Trong khoảng thời gian chờ này, các tác vụ chạy trước trên On-premise đã kịp hoàn thành và giải phóng tài nguyên. Nhờ đó, các tác vụ đang chờ được xếp lịch chạy tiếp nối ngay trên cụm nội bộ. Trên biểu đồ, toàn bộ các tác vụ nằm gọn hoàn toàn phía dưới vạch 33 (không có tác vụ nào tràn lên Cloud, Cloud Cost = 0). Tuy nhiên, nhược điểm là thời gian chờ trung bình của các tác vụ nhỏ bị kéo dài không cần thiết.\u000b",
+    "new": "Biểu đồ Constant-Wait được mô tả với 4 node, ranh giới Y = 33 và các công việc nằm trong vùng cụm nội bộ. Ngân sách 12,5 giây là thời gian chờ tối đa; công việc có thể chạy sớm hơn khi có chỗ. JCT trung bình và chi phí cần được đọc từ bảng metric của lượt này."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Phân tích kết quả: Đây là chính sách tối ưu nhất của bài báo. Thời gian chờ được tính dựa trên cả mức độ chiếm dụng tài nguyên và thời gian chạy. Các tác vụ lớn đòi hỏi nhiều CPU kiên nhẫn xếp hàng chờ ở On-premise để tránh tốn tiền Cloud. Trong khi đó, hệ thống chỉ đẩy có chọn lọc đúng 1 tác vụ phù hợp lên Cloud (thể hiện bằng khối màu xanh lục duy nhất vượt lên trên vạch nâu 33, từ mốc Y = 33 đến Y = 34). Các khoảng trống tài nguyên nhỏ trên cụm Kind được lấp kín hoàn hảo nhờ cơ chế Backfilling (loop: True). Kết quả tạo ra sự cân bằng vượt trội: Tiết kiệm tối đa chi phí Cloud mà vẫn giữ thời gian hoàn thành tác vụ ở mức rất tốt.\u000b",
+    "new": "Biểu đồ Compute-Wait được mô tả với 4 node và 1 công việc chuyển sang cloud. Ngân sách chờ phụ thuộc vào tài nguyên và thời gian chạy dự kiến; cơ chế loop cho phép xét tiếp các công việc phía sau. Mức tiết kiệm và mức tăng JCT cần được so trên cùng workload và kích thước cụm."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Phân tích kết quả: Chính sách này xác định thời gian chờ chỉ phụ thuộc vào số lượng CPU của tác vụ. Các tác vụ lớn (12 vCPUs) tính toán ra mức timeout rất dài nên ở lại chờ trong cụm nội bộ. Ngược lại, các tác vụ nhỏ (3 vCPUs) có timeout ngắn hơn nên nhanh chóng được đẩy sang Cloud để làm thông thoáng hàng đợi. Trên biểu đồ thể hiện rõ 3 tác vụ màu xanh lục và vàng tràn lên phía trên vạch ranh giới 33 (từ mốc Y = 33 đến Y = 36). Thuật toán phân loại tác vụ cực kỳ rõ nét dựa trên kích thước tài nguyên phần cứng.",
+    "new": "Biểu đồ Star-Wait được mô tả với 4 node và 3 công việc chuyển sang cloud. Với công việc CPU đã được preempt, ngân sách chờ tỷ lệ với số CPU. Những công việc chưa được preempt dùng thời gian chờ 5 giây theo mã nguồn hiện tại."
+  },
+  {
+    "tabIndex": 14,
+    "old": "VI. ĐÁNH GIÁ TRIỂN KHAI VÀ ĐỊNH HƯỚNG MÔI TRƯỜNG CHUẨN TÁC GIẢ",
+    "new": "6. Đánh giá và công việc cần bổ sung"
+  },
+  {
+    "tabIndex": 14,
+    "old": "7.1. Kết luận về tính đúng đắn của phương pháp thực nghiệm",
+    "new": "6.1. Phạm vi kết quả"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Thực nghiệm đã chứng minh toàn diện tính khả thi và độ chính xác của cơ chế điều phối Starburst:",
+    "new": "Các biểu đồ giúp quan sát công việc chạy ở đâu, chờ trong bao lâu và khi nào được chuyển sang cloud. Kết luận so sánh hiệu quả cần dựa vào metric của các lượt có cùng workload và tài nguyên."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Đã kết nối thành công hạ tầng thực tế (AWS EC2) chứng minh cơ chế Cloud Bursting hoạt động thật sự.",
+    "new": "Phần kết nối AWS cần kèm log SkyPilot, thông tin tài nguyên và thời điểm thực thi để xác nhận quá trình gửi, chạy và kết thúc công việc."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Đã giải quyết triệt để lỗi logic quá tải CPU của bản gốc để chạy mượt mà trên môi trường hạn chế tài nguyên.",
+    "new": "Điều chỉnh kích thước công việc giúp cấu hình phù hợp với worker máy trạm. Đây là thay đổi điều kiện thử nghiệm, cần được ghi riêng khi so với cấu hình phát hành."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Cả 4 biểu đồ Spacetime Gantt chart thu được thể hiện các hình thái điều phối lý thuyết của tác giả.",
+    "new": "Bốn biểu đồ minh họa hành vi của các chính sách trên những lượt được mô tả. Cần thống nhất số node trước khi quy chênh lệch kết quả cho chính sách chờ."
+  },
+  {
+    "tabIndex": 14,
+    "old": "7.2. Yêu cầu nếu muốn triển khai ở quy mô chuẩn tuyệt đối của bài báo",
+    "new": "6.2. Điều kiện đánh giá trên hạ tầng thực"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Để tái lập quy mô thử nghiệm lớn nguyên bản như trong bài báo công bố (Full Production Scale):",
+    "new": "Một lượt đánh giá trên hạ tầng thực cần xác định rõ cấu hình máy, loại công việc, chính sách chờ và cách đo thời gian, chi phí."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Cần cụm máy chủ Cloud mạnh: Thuê các cụm máy ảo GPU chuyên dụng trên AWS/GCP (ví dụ: các node g4dn.12xlarge hoặc p3.8xlarge với 32 đến 64 GPUs A100/V100).",
+    "new": "Chọn loại máy và tài nguyên dựa trên yêu cầu thực thi của workload; lưu cấu hình thực tế của từng lượt để đối chiếu."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Khối lượng công việc (Workload): Chạy tập dữ liệu đào tạo mô hình học sâu thực tế (HuggingFace Transformers, PyTorch ResNet/CIFAR) kéo dài nhiều giờ liên tục.",
+    "new": "Dùng cùng danh sách công việc, thời điểm đến và nhu cầu tài nguyên khi so các chính sách. Xác định rõ phạm vi đo có gồm khởi tạo máy và truyền dữ liệu hay không."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Chi phí dự kiến: Quy mô lớn này tiêu tốn hàng trăm đến hàng nghìn USD chi phí điện toán đám mây.",
+    "new": "Chi phí triển khai cần lấy từ tài nguyên thực sử dụng và số liệu tính cước của lượt chạy. Phần này chưa có số đo chi phí cloud thực tế để tổng hợp."
+  },
+  {
+    "tabIndex": 14,
+    "old": "  ⟹  \\implies⟹ Kết luận: Việc thực hiện Scale-down mô phỏng và kiểm thử trên máy trạm cá nhân kết hợp đẩy thử nghiệm một phần lên AWS thật như đã hoàn thành ở trên là phương pháp nghiên cứu tối ưu, chuẩn mực và tiết kiệm nhất, hoàn toàn đáp ứng đầy đủ yêu cầu học thuật và báo cáo kỹ thuật.",
+    "new": "Thử nghiệm thu gọn hỗ trợ kiểm tra quá trình điều phối trên máy trạm. Đánh giá hiệu quả trên quy mô lớn được trình bày riêng trong các thí nghiệm mô phỏng Hình 7–16."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Bản chất vận hành: Mọi tác vụ dù lớn hay nhỏ đều phải xếp hàng chờ đúng một khoảng thời gian cố định tại cụm nội bộ. Nếu sau thời gian chờ mà cụm vẫn bận thì mới chuyển lên Cloud.",
+    "new": "Constant-Wait đặt cùng một ngân sách chờ cho mọi công việc. Công việc được chạy trên cụm ngay khi có đủ tài nguyên; nếu hết ngân sách chờ mà chưa chạy được thì được xem xét chuyển sang cloud."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Chính sách Starburst-Note (Ký hiệu: star):",
+    "new": "Chính sách Star-Wait (tệp starburst-note.yaml, ký hiệu star)"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Công thức thời gian chờ tối đa: w(j) = 1.8 x hệ số beta x CPU yêu cầu.",
+    "new": "Với công việc CPU đã được preempt: w(j) = 1,8 × beta × CPU yêu cầu. Với công việc GPU đã được preempt: w(j) = 3 × beta × GPU yêu cầu. Công việc chưa được preempt dùng ngân sách 5 giây."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Bản chất vận hành: Thời gian chờ tỷ lệ thuận trực tiếp với độ lớn tài nguyên CPU của tác vụ và độc lập với thời gian chạy. Tác vụ càng chiếm nhiều CPU thì thời gian chờ ở local càng lâu để bảo vệ ngân sách.",
+    "new": "Star-Wait dùng trạng thái preempt và nhu cầu tài nguyên để xác định ngân sách chờ. Ở nhánh đã được preempt, công thức không cần thời gian chạy dự kiến."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Trước khi thực hiện đo đạc benchmark, hệ thống đã được thử nghiệm và kết nối thành công với đám mây công cộng Amazon Web Services (AWS):",
+    "new": "Ghi chép thử nghiệm mô tả việc gửi công việc lên AWS EC2 ở Sydney. Trong checkout được rà soát, SkyPilotManager cấu hình sky.GCP(); YAML phát hành dùng seed 13 và thời gian nạp 10.800 giây. Cấu hình AWS và cấu hình thu gọn dưới đây cần được lưu cùng log của đúng lượt triển khai."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Kết quả này chứng minh cơ chế Hybrid Cloud Bursting hoạt động chính xác trong môi trường điện toán đám mây thực tế.",
+    "new": "Ghi nhận kết nối này cần được đối chiếu với log khởi tạo, thực thi và hủy máy của lượt AWS tương ứng."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Phương án điều chỉnh và tối ưu hóa thông số: Hệ thống đã thu gọn quy mô (Scale-down) một cách khoa học để vừa khớp với cấu hình máy tính cá nhân, vừa bảo toàn trọn vẹn bản chất thuật toán:",
+    "new": "Cấu hình thu gọn được mô tả trong phần này gồm các thay đổi sau:"
+  },
+  {
+    "tabIndex": 14,
+    "old": "Cơ chế hàng đợi: FIFO kết hợp thuật toán lấp chỗ trống (Backfilling out-of-order, loop: True).",
+    "new": "Cơ chế hàng đợi: FIFO, bật loop để xét các công việc phía sau khi công việc đầu hàng chưa được cấp tài nguyên."
+  },
+  {
+    "tabIndex": 14,
+    "old": "Cơ chế hàng đợi: FIFO kết hợp thuật toán lấp chỗ trống (loop: True).",
+    "new": "Cơ chế hàng đợi: FIFO, bật loop để xét các công việc phía sau khi công việc đầu hàng chưa được cấp tài nguyên."
+  },
+  {
+    "tabIndex": 14,
+    "old": "loop: True (kích hoạt thuật toán Backfilling tự động lấp đầy khoảng trống tài nguyên)",
+    "new": "loop: True (cho phép xét tiếp công việc phía sau trong hàng đợi)"
+  },
+  {
+    "tabIndex": 14,
+    "old": "loop: True (kích hoạt thuật toán Backfilling)",
+    "new": "loop: True (cho phép xét tiếp công việc phía sau trong hàng đợi)"
+  }
+]

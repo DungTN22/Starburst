@@ -1,0 +1,17 @@
+[
+  {
+    "tabIndex": 4,
+    "old": "Chỉ resume khi không còn lượt đang chạy và manifest/hash khớp.",
+    "new": "Thời gian chạy Hình 7 (Asia/Saigon)\nHelios đã hoàn tất 160/160 cấu hình. Các tệp progress.csv và summary.csv hiện không có elapsed_seconds đầy đủ cho các lượt đã dùng lại checkpoint; chưa xác định được tổng thời lượng thành công hoặc timestamp bắt đầu/kết thúc đủ tin cậy. Thời gian kiểm tra và vẽ chưa được đo riêng.\nPhilly đã hoàn tất 160/160 cấu hình; thời lượng được tổng hợp dưới đây."
+  },
+  {
+    "tabIndex": 4,
+    "old": "Thí nghiệm giữ workload và giảm số node để tăng tải. s < 1 là nhu cầu trung bình dưới năng lực danh nghĩa; s > 1 là vượt năng lực. Dù s < 1 vẫn có job chuyển cloud do tải dồn cục bộ, phân mảnh hoặc chặn đầu hàng đợi.",
+    "new": "Thí nghiệm giữ cùng bộ công việc và giảm số node để tăng tải. s < 1 biểu thị nhu cầu trung bình dưới năng lực danh nghĩa; s > 1 biểu thị nhu cầu vượt năng lực. Khi s < 1, một số job vẫn có thể chuyển lên cloud do tải đến dồn cục bộ, tài nguyên bị phân mảnh hoặc job đầu hàng chưa được cấp đủ tài nguyên. Để dựng lại hình theo notebook, mẫu số thời gian dùng các hằng số 4651,911388888889 giờ cho Helios và 2559,3205555555555 giờ cho Philly. Giá trị thứ hai khác khoảng thời gian đo từ trace Philly local là 2613,525 giờ; sai khác này được giữ trong phần giới hạn."
+  },
+  {
+    "tabIndex": 5,
+    "old": "8. Kết luận và bước còn lại",
+    "new": "8. Thời gian chạy (Asia/Saigon)\nKhi rà soát ngày 03/11/2026, bộ chạy mới Philly có 55/80 checkpoint hoàn tất; bộ mới Helios chưa hoàn tất. Nhật ký ghi thời lượng từng cấu hình nhưng chưa đủ mốc bắt đầu/kết thúc có timestamp để xác định thời gian lịch của toàn bộ Hình 8. Tổng thời lượng cấu hình thành công của bộ mới chưa được tổng hợp. Các đợt bị ngắt và chạy tiếp chưa được tách riêng thời gian; thời gian kiểm tra, đối chiếu và vẽ hình cũng chưa được đo riêng.\n9. Kết luận và bước còn lại"
+  }
+]

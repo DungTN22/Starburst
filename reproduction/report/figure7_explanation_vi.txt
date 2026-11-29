@@ -1,0 +1,106 @@
+A. FIGURE 7 TRẢ LỜI CÂU HỎI GÌ?
+
+Figure 7 đánh giá hệ thống khi thay đổi mức tải: Starburst tiết kiệm chi phí cloud được bao nhiêu, phải đánh đổi bao nhiêu thời gian hoàn thành job và sử dụng GPU cluster ra sao so với các baseline? Cần đọc đồng thời cả bốn biểu đồ; chỉ nhìn chi phí sẽ bỏ qua tác động tới JCT.
+
+Phần giải thích dưới đây bám vào ảnh Figure 7 Helios local, dữ liệu ở reproduction/report/evidence/figure7_helios_summary.csv. Paper còn có Philly; chưa lấy kết quả Helios để kết luận thay cho Philly.
+
+B. THÍ NGHIỆM TẠO RA CÁC ĐIỂM TRÊN HÌNH NHƯ THẾ NÀO?
+
+Giữ nguyên workload Helios Venus sau xử lý: 170.384 job. Thay đổi 32 kích thước cluster từ 16 tới 144 node theo danh sách script gốc, mỗi node có 8 GPU và 48 CPU. Với mỗi kích thước, chạy 5 cấu hình policy sau filter; tổng 160 lượt simulator. Seed 1994; warmup 5.000 job mỗi đầu theo điều kiện biên của mã tác giả.
+
+Mỗi lượt chạy tạo một hàng số liệu, gồm cloud cost, mean JCT, utilization và node count. Code vẽ ghép các hàng cùng policy thành một đường. Mỗi marker trên đường tương ứng với một kích thước cluster, không phải một job, một bước thời gian hoặc một lượt animation.
+
+Trong Figure 7 này, mức tải tăng bằng cách giảm tài nguyên cluster trong khi giữ workload; không phải tăng arrival rate như Figure 9.
+
+C. TRỤC X CHUNG — SYSTEM LOAD (s)
+
+s = tổng GPU-hour của workload / (khoảng thời gian arrival × số node × 8 GPU/node).
+
+GPU-hour là số GPU yêu cầu nhân runtime, cộng trên các job. Với Helios full, notebook dùng tổng GPU-hour 1.853.756,1241666232 và arrival span 4.651,911388888889 giờ. Ở 64 node, s ≈ 0,7783.
+
+Đọc từ trái sang phải là tải trên mỗi đơn vị năng lực cluster tăng lên. s < 1 nghĩa là tổng nhu cầu GPU trung bình thấp hơn năng lực danh nghĩa; s > 1 nghĩa là nhu cầu trung bình vượt năng lực danh nghĩa. s không phải số giây và không phải phần trăm GPU đang bận. Dù s < 1 vẫn có job chuyển cloud do burst, yêu cầu tài nguyên theo node, phân mảnh và thứ tự hàng đợi.
+
+D. CÁC ĐƯỜNG POLICY CÓ Ý NGHĨA GÌ?
+
+Xanh dương — No-Wait: baseline gần như không chờ để dùng cluster; job không được cấp tài nguyên theo cơ chế mô phỏng sẽ chuyển cloud. Trong cấu hình Helios Figure 7: loop=0, queue limit rất lớn, không offload theo ngưỡng job ngắn.
+
+Cam — Constant-Wait: job được chờ một khoảng cố định 0,454 giờ, khoảng 27,24 phút, trước khi hết hạn. Cấu hình vẫn có loop=0.
+
+Xanh lá — Constant-Wait + No-SJ: thêm quy tắc đưa job ngắn dưới ngưỡng 0,25 giờ (15 phút) lên cloud. No-SJ ở đây không có nghĩa xóa job ngắn khỏi workload; chúng vẫn được tính trong kết quả.
+
+Đỏ — Starburst: Helios sử dụng linear_cost_filter_cpu-0.04, bật OO (loop=1) và giới hạn queue 10 job. Ngân sách chờ liên quan đến job.cost theo mô hình; không được diễn giải 0,04 thành thời gian chờ cố định 0,04 giờ cho mọi job. Biến thể filter_cpu xử lý riêng job không yêu cầu GPU.
+
+Tím — Starburst (No-TE): dùng linear_capacity_filter_cpu-0.234 với loop=1, queue limit 10, ngưỡng 0,25 giờ và preempt_cloud_ratio=3. Đây là cấu hình được tác giả chọn để giảm phụ thuộc time estimator, có cơ chế xử lý job cloud rồi đưa job dài về cluster; không chỉ là tắt một công tắc trong đường đỏ.
+
+Vì các cấu hình còn khác cả OO, queue limit và offloading, Figure 7 là so sánh các hệ thống/cấu hình hoàn chỉnh. Không quy toàn bộ chênh lệch đường đỏ–cam cho riêng công thức waiting budget. Các hình ablation mới giúp tách tác động từng thành phần.
+
+E. BIỂU ĐỒ 1 — COST SAVINGS ($)
+
+Trục Y là số tiền tiết kiệm tuyệt đối so với No-Wait ở cùng kích thước cluster:
+Savings_USD = 2,5 × (Cost_No-Wait − Cost_policy).
+
+Giá trị càng cao càng tiết kiệm; bằng 0 là ngang baseline; âm nghĩa là tốn cloud hơn No-Wait. Hệ số 2,5 lấy từ notebook, không phải hóa đơn hay bảng giá cloud hiện tại. Đường No-Wait bằng 0 theo định nghĩa, nên bản vẽ có thể bỏ đường này ở hai biểu đồ tiết kiệm để giảm rối.
+
+Cách đọc: chọn một vị trí s và so độ cao các đường tại cùng vị trí đó. Không so chênh lệch USD của các vị trí khác nhau rồi xem như cùng điều kiện tài nguyên.
+
+F. BIỂU ĐỒ 2 — COST SAVINGS (%)
+
+Savings_pct = 100 × (1 − Cost_policy / Cost_No-Wait).
+
+Đây là mức giảm tương đối so với No-Wait. Ví dụ giảm 67,45% nghĩa là cost policy còn khoảng 32,55% baseline. Nó không có nghĩa cluster miễn phí hoặc tổng chi phí vận hành toàn hệ thống giảm 67,45%.
+
+Notebook áp dụng quy ước đặt tỷ lệ tiết kiệm bằng 0 khi cost No-Wait ≤ 10.000 đơn vị. Vì thế ở tải thấp, đồ thị có thể hiện 0% dù chênh lệch cost thô khác 0. Đây là quy tắc hiển thị; CSV vẫn giữ tỷ lệ thô. Giá trị tiết kiệm USD ở biểu đồ 1 và tỷ lệ hiển thị ở biểu đồ 2 vì vậy cần đọc với cùng quy ước.
+
+Không nhầm đồ thị này với Figure 9: Figure 9 có chuẩn hóa theo mức tiết kiệm lớn nhất; Figure 7 ở đây dùng phần trăm so với baseline.
+
+G. BIỂU ĐỒ 3 — AVERAGE JCT (HOURS)
+
+JCT_i = start_i − arrival_i + runtime_i.
+
+Trục Y là trung bình JCT trên tập job đo. Giá trị càng thấp càng tốt về thời gian hoàn thành. Chờ thêm để có tài nguyên local có thể tăng JCT nhưng giảm cloud cost. Đường No-Wait là baseline thời gian tham khảo.
+
+Mean JCT nhỏ không chứng minh mọi job đều ít chờ: một nhóm nhỏ có thể chịu độ trễ lớn. Vì vậy cần thêm percentile ở các thí nghiệm khác nếu muốn đánh giá đuôi phân phối.
+
+H. BIỂU ĐỒ 4 — GPU CLUSTER UTILIZATION
+
+Trục Y là tỷ lệ GPU được sử dụng trên cluster theo phép tính trong simulator. Ví dụ 0,781 tương đương khoảng 78,1%. Cao hơn thường cho thấy tận dụng tài nguyên cluster tốt hơn, nhưng không tự động tốt hơn về JCT hay cloud cost.
+
+Phân biệt với trục X: system load là nhu cầu được đưa vào so với năng lực danh nghĩa; cluster utilization là phần năng lực thực tế được sử dụng tại cluster trong cửa sổ đo. Job chạy trên cloud không phải GPU đang bận trên cluster.
+
+I. ĐỌC MỘT ĐIỂM CỤ THỂ — HELIOS, 64 NODE
+
+Tại s ≈ 0,7783, bảng local ghi:
+• No-Wait: mean JCT 1,504864 giờ; utilization 70,824%; giảm chi phí 0% theo định nghĩa.
+• Constant-Wait: mean JCT 1,523908 giờ; utilization 71,413%; giảm cost 4,8517%.
+• Constant-Wait + No-SJ: mean JCT 1,508741 giờ; utilization 70,731%; giảm cost −2,3329%, tức tăng cost 2,3329% so với baseline.
+• Starburst: mean JCT 1,534148 giờ; utilization 78,112%; giảm cost 67,4473%.
+• Starburst (No-TE): mean JCT 1,534669 giờ; utilization 77,523%; giảm cost 59,5798%.
+
+Với đường đỏ: cost No-Wait là 246.885,141494 đơn vị, cost Starburst là 80.367,754371 đơn vị. Chênh lệch là 166.517,387123; nhân 2,5 được khoảng 416.293,47 USD theo cách quy đổi notebook. JCT tăng khoảng 1,946%, tương ứng khoảng 1,76 phút. Utilization tăng khoảng 7,29 điểm phần trăm, từ 70,82% lên 78,11%.
+
+Kết luận phù hợp tại điểm này: Starburst local giảm cloud cost đáng kể so với No-Wait, đồng thời JCT tăng nhẹ và tận dụng cluster cao hơn. Không suy rộng tỷ lệ 67,45% sang mọi mức tải hoặc cả trace Philly.
+
+J. VÌ SAO CÁC ĐƯỜNG CÓ DẠNG NHƯ VẬY?
+
+Ở tải thấp, cluster tương đối dư tài nguyên nên cơ hội tiết kiệm cloud có thể nhỏ; tỷ lệ hiển thị còn chịu ngưỡng baseline cost. Ở tải trung gian, việc chờ và vượt job bị chặn có thể giúp giữ thêm job trên cluster, làm mức tiết kiệm tăng. Khi tải cao, một phần công việc phải chạy cloud vì cluster thiếu năng lực; cơ hội tiết kiệm có thể giảm và thời gian chờ có thể tăng.
+
+Đây là diễn giải cơ chế phù hợp với hình, chưa phải chứng minh nguyên nhân độc lập. Để xác nhận vai trò riêng của OO, queue limit hay offloading cần xem thí nghiệm ablation. Các đường không bắt buộc đơn điệu vì workload có burst, job khác kích thước và việc xếp tài nguyên thay đổi theo số node. Không làm mượt hay bỏ điểm âm chỉ để hình đẹp.
+
+K. CÁCH LIÊN HỆ HÌNH VỚI VÒNG MÔ PHỎNG
+
+Vòng sự kiện quyết định thời điểm job chạy hoặc chuyển cloud. Từ quyết định đó, simulator tính cost, start time và GPU-hour local. Những metric này mới đi vào 4 biểu đồ. Bởi vậy Figure 7 là kết quả tổng hợp của toàn lượt chạy, không phải ảnh chụp một thời điểm trong simulator. Muốn xem từng bước phải dùng demo sự kiện riêng; demo nhỏ không thay thế lượt full trace.
+
+L. ĐÃ KIỂM TRA ĐƯỢC GÌ VÀ CHƯA KIỂM TRA ĐƯỢC GÌ?
+
+Đã kiểm tra Figure 7 Helios đủ 160 cấu hình, không thiếu cặp node/policy, metric hữu hạn và tổng workload phù hợp hằng số notebook. Ảnh local được vẽ từ summary của lượt mô phỏng, không lấy ảnh PDF gốc làm kết quả local.
+
+Chưa có đối chiếu số từng cấu hình Figure 7 với log gốc tác giả. Vì vậy chưa gọi là trùng hoàn toàn hoặc tái lập đầy đủ cả Helios và Philly. “Có hình”, “chạy đủ grid”, “kiểm tra metric” và “khớp số bài báo” là bốn mức bằng chứng khác nhau.
+
+Ảnh local: reproduction/report/figures/figure7_helios_local.png.
+Bảng: reproduction/report/evidence/figure7_helios_summary.csv.
+Manifest/checks: cùng thư mục evidence, tên figure7_helios_manifest.json và figure7_helios_checks.json.
+Report trên GitHub: https://github.com/DungTN22/Starburst/blob/phuc/reproduction/report/REPORT_VI.md
+
+M. ĐOẠN THUYẾT TRÌNH MẪU CHO FIGURE 7
+
+“Figure 7 xem xét sự đánh đổi giữa chi phí và thời gian khi tải hệ thống tăng. Trục ngang là nhu cầu GPU trung bình chia năng lực cluster; trong thí nghiệm này tải tăng do giảm số node với cùng workload. Hai đồ thị đầu đo tiết kiệm cloud so với No-Wait; đồ thị thứ ba đo mean JCT và đồ thị thứ tư đo mức sử dụng cluster. Ở 64 node trên Helios, kết quả local cho thấy Starburst giảm cost khoảng 67,45%, JCT tăng khoảng 1,95%, còn utilization tăng từ 70,82% lên 78,11%. Đây là kết quả của cấu hình Starburst gồm nhiều cơ chế phối hợp; chưa thể quy lợi ích cho riêng một thành phần. Em đã kiểm tra đủ grid và dữ liệu đầu vào, nhưng chưa có log gốc để kết luận trùng số hoàn toàn với tác giả.”

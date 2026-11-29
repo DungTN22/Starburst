@@ -1,0 +1,548 @@
+[
+  {
+    "start": 1,
+    "end": 38,
+    "text": "Thời gian chạy — cập nhật 02/11/2026\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 38,
+    "end": 62,
+    "text": "Mô hình tái lập Hình 10\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 62,
+    "end": 64,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 64,
+    "end": 292,
+    "text": "Thiết kế Hình 10 gồm hai phép so riêng: panel a thay policy chờ trên Helios; panel b bật/tắt OO trên Philly và quét waiting factor. Đầu ra là đường cost–JCT, giúp phân biệt tác động của cách chờ với tác động của thứ tự xét job.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 292,
+    "end": 525,
+    "text": "Múi giờ Asia/Saigon. Hình 10a: 88/88 cấu hình; bắt đầu 01/11/2026 10:15:59, hoàn tất 13:03:26 cùng ngày; khoảng thời gian lịch 2 giờ 47 phút 27 giây. Tổng seconds của checkpoint thành công: 10.004,46 giây (2 giờ 46 phút 44,46 giây).\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 525,
+    "end": 737,
+    "text": "Hình 10b: 74/74 cấu hình; bắt đầu 01/11/2026 13:03:32, hoàn tất 19:17:14 cùng ngày; khoảng thời gian lịch 6 giờ 13 phút 42 giây. Tổng seconds của checkpoint thành công: 22.397,91 giây (6 giờ 13 phút 17,91 giây).\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 737,
+    "end": 976,
+    "text": "Nguồn: journal Ralph và trường seconds của checkpoint local. Tổng seconds không bao gồm mọi khoảng nghỉ và bước hậu xử lý; không gọi phần chênh với thời gian lịch là retry. Chưa có phép đo riêng thời gian gián đoạn/retry hoặc kiểm tra/vẽ.\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 976,
+    "end": 1025,
+    "text": "Tái lập Hình 10 — Chính sách chờ và Out-of-Order\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 1025,
+    "end": 1166,
+    "text": "Cập nhật 01/11/2026: đã chạy đủ hai sweep local, 88/88 và 74/74 cấu hình. Đã kiểm tra nội bộ output; chưa xác minh sai số từng điểm bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1166,
+    "end": 1205,
+    "text": "1. Mục tiêu: hình này trả lời điều gì?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1205,
+    "end": 1460,
+    "text": "Hình 9 chọn một mức ngân sách chờ rồi so sánh các policy. Hình 10 thay đổi mức chờ để xem cả đường đánh đổi giữa chi phí cloud và thời gian hoàn thành. Nhờ đó có thể phân biệt lợi ích do cách chia thời gian chờ với lợi ích do cơ chế xét job ngoài thứ tự.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1460,
+    "end": 1711,
+    "text": "Panel (a) hỏi: khi đều bật OO, các policy có những lựa chọn chi phí–thời gian nào? Panel (b) hỏi: cùng một policy và workload, bật OO làm đường đánh đổi thay đổi ra sao? Hai panel dùng hai workload khác nhau, nên không so trực tiếp tọa độ giữa chúng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1711,
+    "end": 1747,
+    "text": "2. Khái niệm cần hiểu trước khi đọc\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 1747,
+    "end": 2025,
+    "text": "Job là tác vụ cần CPU/GPU. JCT = thời điểm hoàn tất − thời điểm đến, gồm cả chờ và chạy. Waiting policy là quy tắc cấp ngân sách chờ trước khi xử lý việc chuyển cloud. OO (Out-of-Order) cho phép xét job phía sau khi job đầu hàng chưa được cấp tài nguyên, theo cơ chế simulator.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2025,
+    "end": 2484,
+    "text": "Pareto: ta muốn vừa rẻ vừa nhanh. Một điểm thuộc biên Pareto của tập cấu hình khảo sát nếu không có điểm khác không tệ hơn ở cả hai mục tiêu và tốt hơn ở ít nhất một mục tiêu. Ví dụ A có JCT 1,6 giờ và cost 0,4; B có JCT 1,7 và cost 0,25: A nhanh hơn nhưng B rẻ hơn. C có JCT 1,8 và cost 0,45 bị cả A và B lấn át. Đây là số minh họa, không phải kết quả chạy. Đường nối các điểm cùng policy giúp nhìn xu hướng; không phải mọi đoạn đều là biên Pareto toàn cục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2484,
+    "end": 2504,
+    "text": "3. Cách đọc Hình 10\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 2504,
+    "end": 2813,
+    "text": "Trục X là Average JCT (giờ), càng sang trái càng nhanh. Trục Y là cloud cost chia cho chi phí lớn nhất trong tập cấu hình được notebook dùng, càng xuống thấp càng rẻ. Vị trí dưới bên trái là tốt hơn. Nhãn “Cloud Cost (%)” giữ theo notebook, nhưng số 0–1 là tỷ lệ: 0,25 tương ứng 25% mẫu số, không phải 0,25%.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2813,
+    "end": 3135,
+    "text": "Mỗi điểm là một cấu hình chạy trên toàn workload. Thay waiting factor tạo ra các điểm tiếp theo. Với panel (b), nét liền = OO, nét đứt = No-OO; cả hai đều là kết quả mô phỏng local. Nét đứt ở đây không phải ảnh tham chiếu bài báo. Marker sao và X đánh dấu factor được notebook chọn, không phải sai số hoặc khoảng tin cậy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3135,
+    "end": 3157,
+    "text": "4. Dữ liệu và tham số\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 3160,
+    "end": 3170,
+    "text": "Thiết lập\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3171,
+    "end": 3181,
+    "text": "Panel (a)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3182,
+    "end": 3192,
+    "text": "Panel (b)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3194,
+    "end": 3217,
+    "text": "Workload sinh từ trace\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3218,
+    "end": 3235,
+    "text": "Helios synthetic\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3236,
+    "end": 3253,
+    "text": "Philly synthetic\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3255,
+    "end": 3268,
+    "text": "Arrival rate\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3269,
+    "end": 3280,
+    "text": "36 job/giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3281,
+    "end": 3292,
+    "text": "32 job/giờ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3294,
+    "end": 3314,
+    "text": "Số job mỗi cấu hình\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3315,
+    "end": 3323,
+    "text": "300.000\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3324,
+    "end": 3332,
+    "text": "300.000\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3334,
+    "end": 3348,
+    "text": "Seed; cluster\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3349,
+    "end": 3384,
+    "text": "1337; 64 node × 8 GPU, 48 CPU/node\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3385,
+    "end": 3420,
+    "text": "1337; 64 node × 8 GPU, 48 CPU/node\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3422,
+    "end": 3445,
+    "text": "Scheduler; bin-packing\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3446,
+    "end": 3462,
+    "text": "FIFO; first-fit\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3463,
+    "end": 3479,
+    "text": "FIFO; first-fit\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3481,
+    "end": 3488,
+    "text": "Warmup\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3489,
+    "end": 3519,
+    "text": "5.000; giữ biên inclusive gốc\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3520,
+    "end": 3550,
+    "text": "5.000; giữ biên inclusive gốc\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3552,
+    "end": 3575,
+    "text": "Số cấu hình riêng biệt\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3576,
+    "end": 3582,
+    "text": "88/88\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3583,
+    "end": 3589,
+    "text": "74/74\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3591,
+    "end": 3608,
+    "text": "Tham số thay đổi\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3609,
+    "end": 3640,
+    "text": "Policy, waiting factor; bật OO\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3641,
+    "end": 3680,
+    "text": "Compute-/Star-Wait, factor và OO/No-OO\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3681,
+    "end": 3986,
+    "text": "Workload lấy đặc tính job từ trace rồi sinh lịch đến theo cấu hình tác giả; không phát lại nguyên lịch đến của trace. Runner lấy grid từ fig10.sh và filter gốc. Đã sửa lỗi gõ contant-0.25 thành constant-0.25 và bỏ hai cấu hình trùng hoàn toàn; có ghi trong manifest. Không chỉnh simulator để ép ảnh khớp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3986,
+    "end": 4002,
+    "text": "5. Cách tái lập\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 4002,
+    "end": 4285,
+    "text": "Script gốc → grid sau filter → simulator → checkpoint từng cấu hình → kiểm tra mảng output → dataframe → chạy cell vẽ của notebook. Panel (a) dùng cells 3–4, panel (b) dùng cells 7–8 trong fig10_ablate_pareto.ipynb. Các PDF upstream chỉ là tham chiếu, không dùng để tạo số đo local.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4285,
+    "end": 4467,
+    "text": "Panel (b) chuẩn hóa cost bằng max của đủ 74 cấu hình: 257219,459722 simulator units. Mẫu số hai panel là riêng. Không suy ra panel nào tốn USD tuyệt đối hơn chỉ từ độ cao của đường.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4467,
+    "end": 4495,
+    "text": "6. Kết quả local và ý nghĩa\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 4495,
+    "end": 4685,
+    "text": "Panel (a) cho thấy mỗi policy có nhiều lựa chọn theo mức chờ. Không thể kết luận policy tốt nhất chỉ từ một marker: phải xét chi phí tại cùng yêu cầu JCT hoặc JCT tại cùng giới hạn chi phí.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4685,
+    "end": 4772,
+    "text": "Panel (b) cho thấy ở các marker được chọn, OO vừa giảm cost vừa giảm JCT so với No-OO:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4775,
+    "end": 4791,
+    "text": "Policy / factor\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4792,
+    "end": 4809,
+    "text": "No-OO: JCT; cost\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4810,
+    "end": 4824,
+    "text": "OO: JCT; cost\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4826,
+    "end": 4846,
+    "text": "Compute-Wait / 0,08\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4847,
+    "end": 4875,
+    "text": "4,141421 giờ; 114709,201667\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4876,
+    "end": 4903,
+    "text": "4,105550 giờ; 35739,578889\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4905,
+    "end": 4921,
+    "text": "Star-Wait / 0,8\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4922,
+    "end": 4950,
+    "text": "4,306546 giờ; 175342,326944\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4951,
+    "end": 4978,
+    "text": "4,129397 giờ; 39740,501111\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4979,
+    "end": 5171,
+    "text": "Cost trong bảng là simulator units trước chuẩn hóa. Các con số này chứng minh tác động ở đúng hai cặp cấu hình marker; không tự mở rộng thành khẳng định mọi cấu hình đều cải thiện giống nhau.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5171,
+    "end": 5196,
+    "text": "7. Đánh giá dựa vào đâu?\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 5196,
+    "end": 5476,
+    "text": "Đã có đủ 88 và 74 checkpoint. Tính lại JCT từ start − arrival + runtime, theo mask warmup của simulator: sai lệch lớn nhất panel (a) 1,823 × 10⁻¹² giờ, panel (b) 5,912 × 10⁻¹² giờ. Panel (b) còn kiểm tra hash nguồn/trace, danh tính cấu hình từng output, số job và metric hữu hạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5476,
+    "end": 5803,
+    "text": "Đã đối chiếu trực quan với Figure 10 trang PDF 12/trang in 47: xu hướng OO kéo đường chi phí–JCT xuống và sang trái tương tự. Chưa có kiểm chứng sai số từng điểm với bài báo. Sai số tính lại JCT là kiểm tra nhất quán nội bộ, không phải sai số tái lập bài báo. Chạy đủ sweep cũng chưa chứng minh toàn bộ kết quả khớp chính xác.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5803,
+    "end": 5838,
+    "text": "8. Cách chạy lại và tệp bằng chứng\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 5838,
+    "end": 5888,
+    "text": "Trong C:\\Starburst, vẽ/kiểm tra checkpoint đã có:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5888,
+    "end": 5932,
+    "text": "python reproduction/render_fig10_waiting.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5932,
+    "end": 5971,
+    "text": "python reproduction/render_fig10_oo.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5971,
+    "end": 6187,
+    "text": "Để chạy phần mô phỏng theo hàng đợi: python reproduction/ralph_figures.py. Chỉ gọi khi xác nhận không có controller đang chạy và manifest hợp lệ; tiến trình hiện tại vẫn chạy các hình kế tiếp nên không cần gọi thêm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6187,
+    "end": 6352,
+    "text": "Thư mục ảnh, metrics CSV, audit và checks. Nguồn: simulator_scripts/fig10.sh; skyburst/notebooks/fig10_ablate_pareto.ipynb. Code và kết quả công bố trên nhánh phuc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6352,
+    "end": 6394,
+    "text": "9. Ảnh Hình 10a — waiting policies, local\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 6394,
+    "end": 6396,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6396,
+    "end": 6397,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6397,
+    "end": 6432,
+    "text": "10. Ảnh Hình 10b — OO/No-OO, local\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 6432,
+    "end": 6510,
+    "text": "Nét liền và nét đứt đều được vẽ từ checkpoint local; lần lượt là OO và No-OO.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6510,
+    "end": 6512,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  }
+]

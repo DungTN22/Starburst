@@ -1,0 +1,73 @@
+Tái lập Hình 7 — Starburst
+Mạch trình bày: Mục tiêu → Kết quả cần khôi phục → Tham số → Dữ liệu → Cách thực hiện → Căn cứ đánh giá → Kết quả và giới hạn.
+Mô hình tái lập Hình 7
+
+Sơ đồ quy trình thực nghiệm: mỗi trace chạy riêng 160 cấu hình; simulator tạo dữ liệu local để tính metric và dựng bốn biểu đồ. Đây là mô hình phương pháp, không phải bằng chứng các điểm đã khớp PDF. Riêng Philly còn sai khác arrival span giữa trace local và hằng notebook, được nêu trong phần giới hạn.
+“Thiết kế sweep” là lập danh sách các cấu hình để chạy thử mô phỏng một cách có hệ thống. Sweep nghĩa là quét qua các tổ hợp tham số.
+
+1. Mục tiêu: vì sao cần tái lập Hình 7?
+Mục tiêu là chạy lại thí nghiệm tạo ra Hình 7 của bài báo bằng mã nguồn và dữ liệu công khai, rồi kiểm tra xem kết quả local có thể hiện đúng sự đánh đổi giữa chi phí cloud, thời gian hoàn thành job và mức sử dụng GPU hay không.
+Việc này giúp kiểm tra khả năng lặp lại của phương pháp đã công bố, hiểu cách Starburst vận hành và tạo một bộ kết quả có thể truy vết. Đây là bước xây dựng nền thực nghiệm trước khi nghiên cứu cải tiến; bản tái lập hiện tại chưa đề xuất thuật toán mới.
+Hình 7 được tái lập bằng cách chạy lại chương trình mô phỏng của tác giả với dữ liệu Helios và Philly. Từ kết quả chạy, tính chi phí sử dụng cloud, thời gian hoàn thành công việc và mức sử dụng GPU, sau đó vẽ biểu đồ để so sánh với kết quả trong bài báo.
+2. Cần khôi phục kết quả nào, và kết quả đó biểu hiện điều gì?
+Hình 7 so sánh năm cấu hình khi tải hệ thống thay đổi. Câu hỏi cần kiểm tra là: Starburst giảm sử dụng cloud được bao nhiêu, phải chờ thêm bao lâu và có tận dụng cluster tốt hơn baseline không?
+Ý nghĩa của cả hình: một chính sách có lợi khi tiết kiệm cloud cost mà mức tăng JCT vẫn phù hợp với mục tiêu sử dụng. Utilization giúp giải thích mức độ tận dụng cluster. Không kết luận chỉ từ một biểu đồ chi phí.
+Trục X chung — System load: s = tổng GPU-hour / (khoảng thời gian arrival × số node × 8). GPU-hour được tính từ số GPU yêu cầu nhân runtime. s là tỷ lệ không có đơn vị, không phải giây hay tỷ lệ GPU đang bận.
+Thí nghiệm giữ workload và giảm số node để tăng tải. s < 1 là nhu cầu trung bình dưới năng lực danh nghĩa; s > 1 là vượt năng lực. Dù s < 1 vẫn có job chuyển cloud do tải dồn cục bộ, phân mảnh hoặc chặn đầu hàng đợi.
+3. Các tham số thí nghiệm được chọn như thế nào?
+3.1. Tham số giữ nguyên và biến khảo sát
+3.2. Tham số của từng policy
+loop=1 cho phép xét tiếp job phía sau khi job đầu chưa xếp được. Hệ số 0,04 và 0,234 nhân với đại lượng khác nhau; không phải thời gian chờ cố định có thể so trực tiếp. Các cấu hình lấy từ tác giả, không điều chỉnh để ép đường cong khớp.
+Lưu ý so sánh: Figure 7 so các cấu hình hệ thống hoàn chỉnh, khác cả waiting policy, OO, queue limit và offloading. Muốn tách đóng góp riêng từng cơ chế phải xem thí nghiệm ablation.
+4. Dữ liệu đầu vào là gì và được kiểm tra ra sao?
+Phần đã tái lập dùng Helios Venus, đọc file cluster_log.csv bằng loader của tác giả. Sau xử lý có 170.384 job. Mỗi job cung cấp thời điểm đến, runtime và yêu cầu GPU/CPU; simulator dùng các trường này để tính khả năng chạy local, thời gian chờ và cloud cost.
+Đây là trace replay sau xử lý; không phải workload 300.000 job sinh mới như một số sweep Figure 9/10. Vì paper còn đánh giá Philly, kết quả Helios không đại diện cho toàn bộ Hình 7.
+Đối chiếu số job sau xử lý và hash trace để nhận diện đầu vào.
+Kiểm tra tổng GPU-hour ≈ 1.853.756,1242 và arrival span ≈ 4.651,9114 giờ theo notebook Helios.
+Giữ cùng workload giữa các policy ở cùng node count để so sánh công bằng.
+5. Từ dữ liệu đầu vào đến hình vẽ
+Chuẩn bị: đọc trace, tạo đủ grid bằng script/filter của tác giả.
+Mô phỏng: xử lý job đến, cấp tài nguyên, hoàn tất hoặc hết ngân sách chờ rồi chuyển cloud.
+Ghi kết quả: lưu metric từng cấu hình, manifest, log và checkpoint.
+Tổng hợp: ghép từng policy với No-Wait cùng số node, tính load và cost savings.
+Vẽ: mỗi cấu hình tạo một điểm; các điểm cùng policy được nối thành đường.
+Nhóm giữ logic simulator; runner bổ sung việc chọn đường dẫn, lưu checkpoint, resume và kiểm tra output. Hình là tổng hợp của cả lượt chạy, không phải ảnh chụp một thời điểm mô phỏng.
+6. Đánh giá kết quả dựa vào đâu?
+6.1. Chỉ số đo và baseline
+Baseline là No-Wait cùng workload và cùng số node. Không so một policy ở 64 node với baseline ở 80 node.
+Cost savings (%): 100 × (1 − Cost_policy / Cost_No-Wait). Dương là tiết kiệm, âm là tăng cost.
+Cost savings ($): 2,5 × (Cost_No-Wait − Cost_policy), theo quy đổi notebook.
+JCT: start − arrival + runtime; lấy trung bình trên tập job đo.
+Utilization: phần năng lực GPU cluster được sử dụng trong cửa sổ đo theo simulator.
+Notebook đặt tỷ lệ tiết kiệm hiển thị bằng 0 khi cost No-Wait ≤ 10.000; CSV vẫn lưu tỷ lệ thô. Hệ số 2,5 không phải hóa đơn cloud hiện tại. Mean JCT không phản ánh đầy đủ job chậm ở đuôi phân phối.
+6.2. Tiêu chí để gọi là tái lập thành công
+Nếu có số tham chiếu, cần báo cáo độ lệch tuyệt đối và tương đối theo từng cấu hình. Khi giá trị tham chiếu bằng 0, không dùng tỷ lệ phần trăm chia cho 0. Không tự đặt ngưỡng rồi khẳng định đạt mà chưa đo. Nhìn giống hình chỉ là kiểm tra trực quan.
+7. Kết quả local hiện biểu hiện điều gì?
+Ví dụ tại 64 node, s ≈ 0,7783:
+Diễn giải điểm 64 node: Starburst giảm cost khoảng 67,45%, JCT tăng khoảng 1,95% (1,76 phút), utilization tăng từ 70,82% lên 78,11%. Đây là sự đánh đổi chi phí–thời gian thuận lợi tại điểm này. Không suy rộng tỷ lệ đó cho mọi tải hoặc trace Philly.
+No-SJ có tiết kiệm −2,33%, tức cost cao hơn baseline 2,33%; giữ nguyên điểm này trong kết quả. Không bỏ điểm bất lợi để làm hình giống kỳ vọng.
+Ở tải thấp, cluster dư tài nguyên nên cơ hội tiết kiệm cloud có thể nhỏ. Ở tải trung gian, chờ và OO có thể giữ thêm job trên cluster. Ở tải cao, cluster thiếu năng lực nên một phần workload vẫn phải chạy cloud. Đây là diễn giải cơ chế phù hợp với hình; cần ablation để xác nhận nguyên nhân riêng từng thành phần.
+8. Kết luận và phạm vi công việc
+Đã làm: chạy đủ Figure 7 Helios, xuất số liệu và hình local, kiểm tra grid và các tổng workload. Chưa làm được: đối chiếu số từng cấu hình với log gốc và xác nhận tái lập đầy đủ cả Philly.
+Đóng góp hiện tại là quy trình tái lập có thể truy vết và kiểm tra. Không gọi đây là cải tiến thuật toán Starburst hoặc bằng chứng trùng paper 100%.
+Nguồn và cách chạy
+Nguồn: simulator_scripts/fig7.sh; skyburst/filter_config.py; skyburst/notebooks/fig7_simulator_end2end.ipynb.
+python reproduction/fig07/run_helios.py --dry-run
+python reproduction/fig07/run_helios.py --trace-dir PATH_TO_VENUS --workers 2 --out reproduction_results/fig07_helios
+PATH_TO_VENUS là thư mục chứa cluster_log.csv. Thêm --resume khi tiếp tục cùng output. Manifest/checks và summary là bằng chứng đi kèm ảnh.
+Báo cáo, ảnh và dữ liệu kiểm tra trên nhánh phuc
+Bảng số liệu Figure 7 Helios
+
+
+BỔ SUNG KẾT QUẢ PHILLY — 03/11/2026
+Đã chạy đủ 160/160 cấu hình trên 83.154 job trace Philly, 32 kích thước cluster × 5 policy, seed 1994, warmup 5.000 mỗi đầu. Đây là kết quả local mới, bổ sung cho phần Helios đã báo cáo.
+Kiểm tra độc lập: hash source/trace khớp, đủ 160 output, JCT tính lại từ mảng từng job sai lệch tối đa 1,2878587085651816e-13 giờ.
+Ở 64 node: No-Wait JCT 3,743231 giờ, raw cloud cost 257061,773056; Starburst JCT 3,969213 giờ, raw cost 171574,055556. Tiết kiệm 33,255710% so No-Wait cùng node; JCT tăng khoảng 6,04%. Mức sử dụng cluster tăng từ 0,800330 lên 0,925478.
+GIỚI HẠN CẦN GIẢI THÍCH: Tổng GPU-hours local 1155998,7727777779 khớp hằng notebook, nhưng khoảng thời gian arrival local là 2613,525 giờ, khác hằng notebook 2559,3205555555555 giờ. Ảnh vẫn dùng quy tắc tải của notebook để đối chiếu; chưa giải quyết nguồn sai khác thời gian. Không kết luận tái lập trọn vẹn/khớp số liệu bài báo chỉ từ ảnh này.
+Cách chạy từ C:\Starburst:
+python reproduction/fig07/run_philly.py --trace-dir C:\Users\hongp\philly-traces\trace-data --workers 2 --out reproduction_results/fig07_philly_full_1103 --resume
+Chỉ resume khi không còn lượt đang chạy và manifest/hash khớp.
+THỜI GIAN: Tổng elapsed_seconds của 160 cấu hình thành công là 5785,7329864 giây (1 giờ 36 phút 25,73 giây). Hai worker chạy song song nên tổng này không phải elapsed thực. Chưa có log bắt đầu/kết thúc gắn timestamp đủ chặt để công bố thời gian lịch đo được; mtime tệp không dùng thay số đo. Chưa đo riêng kiểm tra/vẽ và gián đoạn/retry.
+Ảnh local sau đây gồm tiết kiệm chi phí USD theo hệ số notebook, phần trăm tiết kiệm, JCT và utilization. Đầu ra gọn lưu reproduction/report/fig07_philly_local/. Chưa đối chiếu trực tiếp PDF trong lượt này vì ổ J: chưa khả dụng.
+
+

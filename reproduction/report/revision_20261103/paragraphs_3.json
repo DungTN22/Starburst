@@ -1,0 +1,1402 @@
+[
+  {
+    "start": 1,
+    "end": 38,
+    "text": "BÁO CÁO TÁI LẬP THÍ NGHIỆM STARBURST\n",
+    "image": false,
+    "style": "HEADING_1"
+  },
+  {
+    "start": 38,
+    "end": 90,
+    "text": "Phương pháp thực hiện, công cụ, kết quả và giới hạn\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 90,
+    "end": 174,
+    "text": "Bản cập nhật ngày 01/11/2026 — số liệu tiến độ là ảnh chụp tại thời điểm biên soạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 174,
+    "end": 175,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 175,
+    "end": 198,
+    "text": "1. MỤC TIÊU VÀ PHẠM VI\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 198,
+    "end": 199,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 199,
+    "end": 501,
+    "text": "Công việc này nhằm kiểm tra khả năng tái lập các thí nghiệm của Starburst từ mã nguồn và dữ liệu công khai. Câu hỏi chính là: khi dùng cùng simulator, workload, chính sách lập lịch và cách xử lý số liệu của tác giả, kết quả chạy lại có thể hiện các xu hướng và giá trị tương ứng với bài báo hay không?\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 501,
+    "end": 502,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 502,
+    "end": 786,
+    "text": "Phạm vi hiện tại là mô phỏng trên máy local. Đây không phải triển khai cluster GPU thật hay đo hóa đơn cloud thực tế. Đóng góp hiện tại thuộc về tái lập thực nghiệm và kiểm tra kết quả; chưa có thuật toán scheduling mới hay chứng cứ cho thấy hệ thống đã được cải tiến so với tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 786,
+    "end": 787,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 787,
+    "end": 808,
+    "text": "Quy trình tổng quát:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 808,
+    "end": 969,
+    "text": "Trace → chuẩn bị/sinh workload → tạo grid cấu hình → chạy simulator → lưu checkpoint và metric → kiểm tra số liệu → vẽ bằng Python/notebook → đối chiếu bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 969,
+    "end": 970,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 970,
+    "end": 1002,
+    "text": "Cần phân biệt ba loại sản phẩm:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1002,
+    "end": 1078,
+    "text": "• Ảnh tham chiếu: ảnh/PDF có sẵn trong repository hoặc bài báo của tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1078,
+    "end": 1133,
+    "text": "• Ảnh local: vẽ từ kết quả của một lượt simulator mới.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1133,
+    "end": 1210,
+    "text": "• Ảnh đối chiếu: chồng số liệu local với đường tham chiếu trên cùng hệ trục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1210,
+    "end": 1380,
+    "text": "Việc xuất PDF có sẵn thành PNG chỉ là khôi phục hình, không phải tái lập thí nghiệm. Không dùng mức độ giống nhau về hình thức làm bằng chứng duy nhất cho tính đúng đắn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1380,
+    "end": 1381,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1381,
+    "end": 1410,
+    "text": "2. NGUỒN MÃ VÀ TỔ CHỨC DỰ ÁN\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1410,
+    "end": 1411,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1411,
+    "end": 1472,
+    "text": "Baseline upstream: 39a380a451619dd99bb03bbab14b8012f3f2bd4b.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1472,
+    "end": 1540,
+    "text": "Repository sử dụng: https://github.com/DungTN22/Starburst/tree/phuc\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1540,
+    "end": 1613,
+    "text": "Mã bổ sung: thư mục reproduction/; báo cáo và ảnh: reproduction/report/.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1613,
+    "end": 1614,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1614,
+    "end": 1648,
+    "text": "Các thành phần chính của tác giả:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1648,
+    "end": 1707,
+    "text": "• skyburst/job_generator.py: xử lý trace và sinh workload.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1707,
+    "end": 1781,
+    "text": "• skyburst/simulator.py: vòng mô phỏng, điều phối sự kiện và tính metric.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1781,
+    "end": 1858,
+    "text": "• skyburst/cluster.py: mô hình cluster, tài nguyên node và phép thử xếp job.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1858,
+    "end": 1913,
+    "text": "• skyburst/waiting_policy.py: công thức ngân sách chờ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1913,
+    "end": 1983,
+    "text": "• skyburst/filter_config.py: lọc các tổ hợp cấu hình đúng thí nghiệm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1983,
+    "end": 2034,
+    "text": "• simulator_scripts/: tham số sweep cho từng hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2034,
+    "end": 2092,
+    "text": "• skyburst/notebooks/: xử lý log, chuẩn hóa và vẽ đồ thị.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2092,
+    "end": 2093,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2093,
+    "end": 2357,
+    "text": "Bộ adapter nằm ngoài simulator, giúp chạy trên môi trường local, lưu checkpoint và kiểm tra kết quả. Hash source và dữ liệu trong manifest dùng để truy vết phiên bản đã chạy. Khi kiểm chứng phải đọc manifest của chính lượt chạy, không chỉ nhìn nhánh Git hiện tại.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2357,
+    "end": 2358,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2358,
+    "end": 2400,
+    "text": "3. TÁC GIẢ MÔ PHỎNG HỆ THỐNG NHƯ THẾ NÀO?\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2400,
+    "end": 2401,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2401,
+    "end": 2564,
+    "text": "Simulator sử dụng mô phỏng sự kiện rời rạc. Chương trình theo dõi các job và tài nguyên bằng dữ liệu trong bộ nhớ; không thực sự thực thi tác vụ học máy trên GPU.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2564,
+    "end": 2565,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2565,
+    "end": 2849,
+    "text": "Mỗi job có thời điểm đến, runtime, yêu cầu GPU/CPU, chi phí theo mô hình, trạng thái và thời điểm bắt đầu. Cluster được mô hình hóa bằng nhiều node có tài nguyên giới hạn. Kiểm tra khả năng xếp job diễn ra ở cấp node, nên tổng GPU trống lớn chưa chắc bảo đảm xếp được một job cụ thể.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2849,
+    "end": 2850,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2850,
+    "end": 2902,
+    "text": "Tại mỗi thời điểm mô phỏng, chương trình thực hiện:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2902,
+    "end": 2959,
+    "text": "(1) Thu hồi tài nguyên của job đã hoàn tất trên cluster.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2959,
+    "end": 3038,
+    "text": "(2) Xử lý job trong queue đã hết ngân sách chờ, chuyển sang cloud theo policy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3038,
+    "end": 3095,
+    "text": "(3) Nhận job mới đến và tính deadline từ waiting policy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3095,
+    "end": 3154,
+    "text": "(4) Sắp xếp queue theo FIFO hoặc thuật toán được cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3154,
+    "end": 3214,
+    "text": "(5) Thử cấp tài nguyên cho job bằng thuật toán bin-packing.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3214,
+    "end": 3288,
+    "text": "(6) Áp dụng cơ chế OO, backfill hoặc giới hạn queue nếu cấu hình yêu cầu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3288,
+    "end": 3320,
+    "text": "(7) Nhảy đến sự kiện tiếp theo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3320,
+    "end": 3321,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3321,
+    "end": 3528,
+    "text": "Thời điểm tiếp theo là giá trị nhỏ nhất trong: job mới đến, job trên cluster kết thúc, hoặc job đang chờ hết hạn. Vì không cần đi qua từng giây, simulator có thể xử lý workload dài nhanh hơn thời gian thực.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3528,
+    "end": 3529,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3529,
+    "end": 3755,
+    "text": "Cloud trong simulator được xử lý thông qua thời gian bắt đầu, runtime và quy tắc chi phí. Không có bước khởi tạo VM cloud thật. Những yếu tố không được mô hình hóa trong mã không được xem là đã kiểm chứng bằng thí nghiệm này.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3755,
+    "end": 3756,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3756,
+    "end": 3793,
+    "text": "4. CÁC POLICY VÀ CƠ CHẾ OUT-OF-ORDER\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3793,
+    "end": 3794,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3794,
+    "end": 3955,
+    "text": "No-Wait: ngân sách chờ bằng 0. Tại sự kiện job đến, simulator vẫn thử xếp vào cluster theo thứ tự xử lý; job không được xếp sẽ chuyển cloud theo cơ chế hết hạn.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3955,
+    "end": 4012,
+    "text": "Constant-Wait: tất cả job có cùng ngân sách chờ cố định.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4012,
+    "end": 4059,
+    "text": "Runtime-Wait: ngân sách chờ tỷ lệ với runtime.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4059,
+    "end": 4114,
+    "text": "Resource-Wait: ngân sách chờ tỷ lệ với số GPU yêu cầu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4114,
+    "end": 4192,
+    "text": "Compute-Wait: ngân sách chờ tỷ lệ với chi phí tính toán của job theo mô hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4192,
+    "end": 4193,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4193,
+    "end": 4411,
+    "text": "Công thức khái quát: deadline = arrival + runtime + waiting_budget. Thời điểm hết chờ là deadline − runtime. Hệ số của từng policy lấy từ script/notebook tương ứng; không có một bộ hệ số duy nhất áp dụng cho mọi hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4411,
+    "end": 4412,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4412,
+    "end": 4644,
+    "text": "OO (out-of-order): khi job đầu queue không xếp được, simulator tiếp tục xét các job phía sau. Nếu không bật OO, việc xét queue dừng tại job bị chặn. OO có thể tận dụng tài nguyên còn trống nhưng thay đổi thời gian chờ giữa các job.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4644,
+    "end": 4645,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4645,
+    "end": 4899,
+    "text": "Một số biến thể có job-offloading, bộ lọc CPU hoặc cơ chế đưa job dài từ cloud trở lại cluster. Các nhãn Starburst, Star-Wait, Compute-Wait và No-TE phải được đối chiếu với tham số thực tế trong từng hình; không thể suy ra hoàn toàn chỉ từ tên hiển thị.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4899,
+    "end": 4900,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4900,
+    "end": 5220,
+    "text": "Ví dụ minh họa, không phải số đo: cluster đang kín lúc 10:00 và sẽ có đủ tài nguyên lúc 10:20. Job A cần chạy 2 giờ. No-Wait có thể đưa A lên cloud ngay; Constant-Wait 30 phút cho phép A chờ rồi chạy cluster lúc 10:20. Trường hợp sau giảm sử dụng cloud nhưng tăng JCT 20 phút. Đây là sự đánh đổi mà các đồ thị khảo sát.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5220,
+    "end": 5221,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5221,
+    "end": 5260,
+    "text": "5. DỮ LIỆU ĐẦU VÀO VÀ KHẢ NĂNG LẶP LẠI\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5260,
+    "end": 5261,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5261,
+    "end": 5439,
+    "text": "Hai nguồn trace chính là Helios Venus và Philly. Helios cần cluster_log.csv; Philly cần cluster_job_log. Loader và bước xử lý của tác giả được giữ để bảo toàn tiêu chí chọn job.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5439,
+    "end": 5440,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5440,
+    "end": 5719,
+    "text": "Figure 7 sử dụng trace sau xử lý. Với các thí nghiệm helios_gen/philly_gen, chương trình lấy mẫu đặc điểm job từ trace và sinh thời điểm đến theo cấu hình arrival rate, CV và seed. Vì thế workload sinh từ trace không đồng nghĩa phát lại nguyên chuỗi thời điểm đến của trace gốc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5719,
+    "end": 5720,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5720,
+    "end": 5937,
+    "text": "Một configuration là một tổ hợp điều kiện chạy: workload, cluster size, policy, waiting factor, queue, loop, threshold và các cờ bổ sung. Mỗi configuration xử lý nhiều job; 156 configurations không có nghĩa 156 jobs.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5937,
+    "end": 5938,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5938,
+    "end": 6146,
+    "text": "Seed được cố định theo script, ví dụ Figure 9 dùng 1994; các sweep Pareto Figure 10 dùng 1337. Seed hỗ trợ khả năng lặp lại nhưng vẫn phải kiểm soát cùng dữ liệu, mã nguồn, bộ tham số và môi trường phần mềm.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6146,
+    "end": 6147,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6147,
+    "end": 6386,
+    "text": "Warmup thường là 5.000 job mỗi đầu. Khi audit phải giữ đúng điều kiện biên của tác giả: bộ lọc chỉ số job có cận trên inclusive, nên không được tự giả định số job đo luôn bằng N − 10.000. Code giữ nguyên quy tắc để so sánh cùng cách tính.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6386,
+    "end": 6387,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6387,
+    "end": 6432,
+    "text": "6. ĐÃ ĐIỀU CHỈNH NHỮNG GÌ SO VỚI MÃ BAN ĐẦU?\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6432,
+    "end": 6433,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6433,
+    "end": 6622,
+    "text": "Phần được giữ: logic simulator, cấp tài nguyên, waiting policy, filter và công thức metric trong skyburst. Các runner gọi trực tiếp simulator này; không sửa tọa độ kết quả để ép hình khớp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6622,
+    "end": 6623,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6623,
+    "end": 6637,
+    "text": "Phần bổ sung:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6637,
+    "end": 6726,
+    "text": "• Adapter Python chọn trace và output path, thay cho phụ thuộc môi trường shell ban đầu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6726,
+    "end": 6780,
+    "text": "• Manifest lưu grid, seed, hash source và hash trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6780,
+    "end": 6852,
+    "text": "• Checkpoint theo từng cấu hình; ghi file tạm rồi đổi tên khi hoàn tất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6852,
+    "end": 6919,
+    "text": "• Resume bỏ qua cấu hình đã hoàn thành khi trạng thái tương thích.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6919,
+    "end": 6971,
+    "text": "• CSV, log và status để kiểm tra tiến độ và metric.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6971,
+    "end": 7066,
+    "text": "• Vòng Ralph điều phối lần lượt các sweep, thử lại tối đa 3 lần và giữ lại checkpoint khi lỗi.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7066,
+    "end": 7129,
+    "text": "• Công cụ dựng hình local, trích đường PDF và so sánh dữ liệu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7129,
+    "end": 7130,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7130,
+    "end": 7426,
+    "text": "Các sửa lỗi tham số đã xác định: contant-0.25 → constant-0.25; inear_capacity... → linear_capacity...; xử lý dấu nối dòng shell thừa. Các cấu hình trùng hoàn toàn chỉ chạy một lần. Những thay đổi này phải được ghi trong manifest vì chúng làm khác danh sách thực thi so với script lỗi nguyên bản.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7426,
+    "end": 7427,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7427,
+    "end": 7684,
+    "text": "Các lượt smoke giảm số job hoặc node chỉ để kiểm tra pipeline, được lưu riêng. Không dùng chúng để kết luận tái lập đầy đủ. Resume checkpoint cũ thiếu hash source không có mức bảo đảm provenance bằng manifest mới; khi đưa vào kết luận phải nêu hạn chế này.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7684,
+    "end": 7685,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7685,
+    "end": 7710,
+    "text": "7. TỪ METRIC ĐẾN BIỂU ĐỒ\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7710,
+    "end": 7711,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7711,
+    "end": 7812,
+    "text": "JCT_i = start_i − arrival_i + runtime_i. Mean JCT lấy trung bình trên tập job đo sau quy tắc warmup.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7812,
+    "end": 8010,
+    "text": "Tiết kiệm tương đối (%) = 100 × (1 − cost_policy/cost_No-Wait), với baseline cùng điều kiện chạy. Một số notebook áp dụng ngưỡng hoặc cắt giá trị; khi vẽ phải giữ và mô tả đúng quy tắc của hình đó.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8010,
+    "end": 8145,
+    "text": "Figure 7 sử dụng hệ số 2,5 trong notebook để đổi chênh lệch cost sang USD; đây không phải phép đo hóa đơn cloud hay bảng giá hiện tại.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8145,
+    "end": 8305,
+    "text": "Figure 9 chuẩn hóa chênh lệch tiết kiệm theo giá trị lớn nhất; trục 1,0 không có nghĩa giảm 100% chi phí. Khi sweep còn thiếu, mẫu số lớn nhất có thể thay đổi.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8305,
+    "end": 8506,
+    "text": "Đường Pareto Figure 10 thể hiện JCT và cloud cost chuẩn hóa khi thay waiting factor. Nhãn Cloud Cost (%) trong notebook hiện hiển thị thang 0–1; phải đọc là tỷ lệ chuẩn hóa thay vì tự hiểu số 1 là 1%.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8506,
+    "end": 8507,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8507,
+    "end": 8688,
+    "text": "Mỗi cấu hình tạo điểm dữ liệu. Code gom theo policy và sắp theo biến khảo sát trước khi vẽ. Màu, marker và nét chỉ biểu diễn dữ liệu đã tính; chúng không phải nguồn tạo ra kết quả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8688,
+    "end": 8689,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8689,
+    "end": 8721,
+    "text": "8. QUY TRÌNH CHẠY VÀ KIỂM CHỨNG\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8721,
+    "end": 8722,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8722,
+    "end": 8796,
+    "text": "Bước 1: xác nhận source, trace, phiên bản phần mềm và grid từ script gốc.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8796,
+    "end": 8853,
+    "text": "Bước 2: chạy dry-run để kiểm tra số cấu hình sau filter.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8853,
+    "end": 8924,
+    "text": "Bước 3: chạy smoke riêng để phát hiện lỗi đường dẫn, loader và output.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8924,
+    "end": 8981,
+    "text": "Bước 4: chạy full, giữ nguyên tham số và ghi checkpoint.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8981,
+    "end": 9055,
+    "text": "Bước 5: kiểm tra đủ cặp cấu hình, job count, giá trị hữu hạn và metadata.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9055,
+    "end": 9121,
+    "text": "Bước 6: khi có mảng job, tính lại JCT để đối chiếu metric đã lưu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9121,
+    "end": 9182,
+    "text": "Bước 7: dựng hình từ CSV/checkpoint theo notebook tương ứng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9182,
+    "end": 9265,
+    "text": "Bước 8: kiểm tra đơn vị, chuẩn hóa và nguồn đường tham chiếu trước khi đo độ lệch.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9265,
+    "end": 9266,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9266,
+    "end": 9495,
+    "text": "Khớp input không chứng minh simulator đúng; metric tự tính lại khớp chỉ xác nhận nhất quán nội bộ. Vẽ gần giống chưa chứng minh trùng kết quả tác giả. Muốn kết luận mạnh hơn cần cùng điều kiện và đối chiếu số theo từng cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9495,
+    "end": 9496,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9496,
+    "end": 9530,
+    "text": "9. KẾT QUẢ VÀ PHẠM VI ĐÃ XÁC NHẬN\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9530,
+    "end": 9531,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9531,
+    "end": 9966,
+    "text": "Figure 7 Helios: đã có lượt full 170.384 job, 32 kích thước cluster × 5 policy = 160 cấu hình. Đã kiểm tra đủ cặp policy/node và tổng GPU-hour/arrival span theo notebook. Tại 64 node, Starburst local có mean JCT khoảng 1,5341 giờ, giảm cost khoảng 67,45% so với No-Wait local; JCT tăng khoảng 1,95%. Đây là kết quả local, chưa có log số tác giả để đối chiếu từng điểm. Figure 7 Philly chưa có bằng chứng full trong báo cáo đã công bố.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9966,
+    "end": 9967,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9967,
+    "end": 10350,
+    "text": "Figure 8: snapshot báo cáo cũ gồm 40/80 Philly và 58/73 Helios. Trong snapshot đó, 90/92 điểm trong khung trùng một đỉnh cùng policy trích từ bài báo trong ngưỡng 1e-7 trên hai tọa độ. Đây là kiểm tra trùng tọa độ sau trích PDF, không chứng minh cùng waiting factor. Các cấu hình mới phát sinh sau snapshot không tự cập nhật bảng này. Không gọi sweep là full khi chưa đủ checkpoint.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10350,
+    "end": 10351,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10351,
+    "end": 10569,
+    "text": "Figure 9: lần kiểm tra lúc biên soạn đã có 153/156 cấu hình; full chưa hoàn tất. Grid gồm 26 arrival rate × 6 policy, 300.000 job/cấu hình. Ảnh đang chạy được coi là tạm thời vì chuẩn hóa có thể đổi khi thêm cấu hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10569,
+    "end": 10570,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10570,
+    "end": 10865,
+    "text": "Figure 10a waiting-policy Pareto: đã xong 88/88 cấu hình riêng biệt, 300.000 job/cấu hình. Ảnh local đã dựng bằng cells 3 và 4 của notebook gốc. Tính lại mean JCT từ cả 88 checkpoint có sai lệch lớn nhất khoảng 1,823 × 10^−12 giờ so với metric đã lưu. Kiểm tra này chưa phải sai số với bài báo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10865,
+    "end": 10866,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10866,
+    "end": 11080,
+    "text": "Figure 10b OO/No-OO: lần kiểm tra lúc biên soạn sweep đang chạy tại chỉ số 59/74, chưa hoàn thành toàn bộ. Các hình sau được xếp hàng trong Ralph. Số liệu tiến độ là snapshot, không phải trường cập nhật trực tiếp.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11080,
+    "end": 11081,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11081,
+    "end": 11349,
+    "text": "ĐÍNH CHÍNH SỐ HÌNH: hai biểu đồ Cost Savings và JCT theo System Load đã ghép trước đây thuộc Figure 9. Figure 10 dùng notebook fig10_ablate_pareto.ipynb, gồm các phân tích Pareto. Ảnh ghép cũ gọi cả ba biểu đồ là Figure 10 không được dùng làm bằng chứng đúng số hình.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11349,
+    "end": 11350,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11350,
+    "end": 11373,
+    "text": "10. HƯỚNG DẪN CHẠY LẠI\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11373,
+    "end": 11374,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11374,
+    "end": 11425,
+    "text": "Từ terminal, clone nhánh phuc và cài dependencies:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11425,
+    "end": 11485,
+    "text": "git clone -b phuc https://github.com/DungTN22/Starburst.git\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11485,
+    "end": 11498,
+    "text": "cd Starburst\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11498,
+    "end": 11519,
+    "text": "python -m venv .venv\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11519,
+    "end": 11546,
+    "text": ".venv\\Scripts\\Activate.ps1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11546,
+    "end": 11601,
+    "text": "python -m pip install -r reproduction/requirements.txt\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11601,
+    "end": 11602,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11602,
+    "end": 11792,
+    "text": "Trên Linux/Colab, thay bước activate bằng source .venv/bin/activate nếu dùng venv. Cần đưa trace vào môi trường chạy; notebook của tác giả chỉ đọc log có sẵn sẽ không tự chạy lại simulator.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11792,
+    "end": 11793,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11793,
+    "end": 11810,
+    "text": "Figure 7 Helios:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11810,
+    "end": 11928,
+    "text": "python reproduction/fig07/run_helios.py --trace-dir PATH_TO_VENUS --workers 2 --out reproduction_results/fig07_helios\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11928,
+    "end": 12019,
+    "text": "Thêm --resume khi tiếp tục cùng output; dùng --dry-run để kiểm tra grid mà chưa cần trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12019,
+    "end": 12020,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12020,
+    "end": 12037,
+    "text": "Figure 8 Philly:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12037,
+    "end": 12152,
+    "text": "python reproduction/fig08/run_fig8.py --dataset philly --trace-dir PATH_TO_PHILLY --out reproduction_results/fig08\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12152,
+    "end": 12238,
+    "text": "Chạy lại cùng lệnh để tiếp tục. Với Helios, thay --dataset helios và đường dẫn trace.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12238,
+    "end": 12239,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12239,
+    "end": 12249,
+    "text": "Figure 9:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12249,
+    "end": 12313,
+    "text": "python reproduction/fig09/run_fig9.py --trace-dir PATH_TO_VENUS\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12313,
+    "end": 12422,
+    "text": "Mặc định full 300.000 job/cấu hình. Các configuration hoàn thành được giữ trong reproduction_results/fig09/.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12422,
+    "end": 12423,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12423,
+    "end": 12448,
+    "text": "Ralph cho các sweep sau:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12448,
+    "end": 12495,
+    "text": "python reproduction/ralph_figures.py --dry-run\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12495,
+    "end": 12540,
+    "text": "python reproduction/ralph_figures.py --smoke\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12540,
+    "end": 12577,
+    "text": "python reproduction/ralph_figures.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12577,
+    "end": 12795,
+    "text": "Runner Ralph hiện dùng loader với trace tại ~/HeliosData/data/Venus và ~/philly-traces/trace-data. Cần chuẩn bị đúng vị trí trên máy chạy. Chỉ chạy một controller vào cùng output; không xóa lock khi PID còn hoạt động.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12795,
+    "end": 12796,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12796,
+    "end": 12835,
+    "text": "Dựng Figure 10a sau khi đủ checkpoint:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12835,
+    "end": 12879,
+    "text": "python reproduction/render_fig10_waiting.py\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12879,
+    "end": 12880,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12880,
+    "end": 13125,
+    "text": "Đối chiếu Figure 8: dùng cùng output directory qua biến STARBURST_FIG8_RESULTS, chạy plot_fig8.py, extract_reference_curves.py, verify_paper_figure.py --paper PATH_TO_PAPER.pdf, audit_raw_results.py và compare_fig8.py trong reproduction/fig08/.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13125,
+    "end": 13126,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13126,
+    "end": 13163,
+    "text": "11. BẰNG CHỨNG, ẢNH VÀ CÁCH TRUY VẾT\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13163,
+    "end": 13164,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13164,
+    "end": 13188,
+    "text": "Báo cáo và ảnh công bố:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13188,
+    "end": 13269,
+    "text": "https://github.com/DungTN22/Starburst/blob/phuc/reproduction/report/REPORT_VI.md\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13269,
+    "end": 13270,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13270,
+    "end": 13340,
+    "text": "Figure 7 local: reproduction/report/figures/figure7_helios_local.png.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13340,
+    "end": 13426,
+    "text": "Figure 10a local: reproduction/report/fig10_local/figure10a_waiting_policy_local.png.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13426,
+    "end": 13540,
+    "text": "Metric và audit Figure 10a: waiting_policy_metrics.csv, waiting_policy_audit.csv, checks.json trong cùng thư mục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13540,
+    "end": 13648,
+    "text": "Figure 8: CSV từng điểm, vector tham chiếu, provenance và snapshot nằm trong reproduction/report/evidence/.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13648,
+    "end": 13783,
+    "text": "Log đang chạy: reproduction_results/fig09_full_stdout.log; reproduction_results/ralph/status.json; journal.jsonl và các thư mục sweep.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13783,
+    "end": 13784,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13784,
+    "end": 14080,
+    "text": "Ảnh và các file nhỏ phục vụ kiểm tra được đưa vào report/GitHub. Raw trace và checkpoint lớn giữ local. Các ảnh PDF upstream được giữ riêng với nhãn tham chiếu; không thay tên thành local simulation. Đường nét liền/đứt trong ảnh đối chiếu chỉ có ý nghĩa khi caption xác định rõ nguồn từng đường.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14080,
+    "end": 14081,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14081,
+    "end": 14114,
+    "text": "12. ĐÓNG GÓP THỰC TẾ VÀ GIỚI HẠN\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14114,
+    "end": 14115,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14115,
+    "end": 14429,
+    "text": "Đóng góp của bản tái lập là làm rõ đường đi từ script tới simulator và hình, xây dựng quy trình chạy có thể tiếp tục khi ngắt, ghi provenance, khôi phục thí nghiệm trên môi trường local và cung cấp kiểm tra output có thể xem lại. Đây là đóng góp về tái lập và chất lượng bằng chứng, không phải đổi mới thuật toán.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14429,
+    "end": 14430,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14430,
+    "end": 14627,
+    "text": "Chưa được kết luận: toàn bộ hình đã tái lập; mọi đường đều khớp 100%; chi phí simulator là chi phí cloud thực tế; kết quả một seed chứng minh độ bền vững thống kê; hoặc policy mới tốt hơn tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14627,
+    "end": 14628,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14628,
+    "end": 14942,
+    "text": "Nếu muốn phát triển thành nghiên cứu mới, có thể khảo sát ảnh hưởng của sai số runtime và đề xuất policy ít phụ thuộc dự đoán. Tuy nhiên tác giả đã có time_estimator_error; cần đối chiếu thí nghiệm đã công bố trước khi xác định tính mới. Hướng này hiện chỉ là đề xuất, chưa triển khai và chưa có kết quả cải tiến.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14942,
+    "end": 14943,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14943,
+    "end": 14975,
+    "text": "13. GỢI Ý TRÌNH BÀY KHI BÁO CÁO\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14975,
+    "end": 14976,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14976,
+    "end": 15139,
+    "text": "Có thể trình bày trong 5 ý: vấn đề chi phí–JCT; cách simulator vận hành theo sự kiện; dữ liệu và grid; kết quả đã chạy kèm bằng chứng; giới hạn và bước tiếp theo.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15139,
+    "end": 15140,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15140,
+    "end": 15163,
+    "text": "Đoạn thuyết trình mẫu:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15163,
+    "end": 15651,
+    "text": "“Em tái lập các thí nghiệm Starburst bằng simulator công khai của tác giả. Hệ thống mô phỏng job đến, chờ, được cấp tài nguyên hoặc chuyển lên cloud. Em giữ logic mô phỏng, bổ sung runner có checkpoint và ghi lại tham số, dữ liệu, phiên bản nguồn. Kết quả được vẽ từ metric local, kiểm tra nội bộ và đối chiếu tham chiếu ở những phần đủ bằng chứng. Đóng góp hiện tại là quy trình tái lập và kiểm chứng; em chưa đề xuất thuật toán scheduling mới và chưa kết luận tất cả các hình đã khớp.”\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15651,
+    "end": 15652,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15652,
+    "end": 15653,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]

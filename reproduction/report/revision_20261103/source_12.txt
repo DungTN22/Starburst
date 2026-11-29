@@ -1,0 +1,35 @@
+Hình 15 — Ảnh hưởng của mức độ biến động job đến
+Mô hình tái lập Hình 15
+
+Thiết kế Hình 15: ở mỗi arrival rate, thay CV của khoảng cách job đến để tăng mức dồn job, rồi so với No-Wait cùng CV/rate. Các vạch trong sơ đồ chỉ minh họa kiểu đến. Kết quả đánh giá là mức tiết kiệm và JCT thay đổi thế nào khi workload biến động.
+Kết quả local ngày 02/11/2026: hoàn tất và kiểm tra 208/208 cấu hình; đã dựng hình từ notebook tác giả.
+1. Mục tiêu và ý nghĩa thí nghiệm
+Thí nghiệm kiểm tra khả năng hoạt động của Starburst khi job đến không đều. Ở cùng tốc độ đến trung bình, một workload có thể có những khoảng dồn nhiều job và những khoảng thưa job. Câu hỏi là sự biến động đó làm thay đổi mức tiết kiệm cloud và thời gian hoàn thành job như thế nào.
+2. Khái niệm và cách đọc hình
+CV là hệ số biến thiên của khoảng cách giữa hai lần job đến: độ lệch chuẩn chia trung bình. CV = 1, 2, 4, 8 biểu diễn các mức biến động tăng dần. Workload dùng khoảng cách đến theo phân bố Gamma với shape = 1/CV², scale = CV²/λ. λ là số job đến trung bình trong một giờ.
+Cả hai panel dùng trục X là tải hệ thống: λ × trung bình(GPU × runtime) / 512 GPU. Panel trái là mức tiết kiệm cloud của Starburst so với No-Wait ở cùng CV và arrival rate. Theo notebook, chênh lệch chi phí được nhân 2,5 rồi chia cho giá trị tiết kiệm lớn nhất trên toàn sweep. Vì vậy trục ghi “Cost Savings ($)” nhưng giá trị 0–1 đã chuẩn hóa; 1 không có nghĩa tiết kiệm 1 USD.
+Panel phải là JCT trung bình, đơn vị giờ. JCT tính từ lúc job đến đến lúc hoàn tất, gồm chờ và thực thi. Bốn đường CV là Starburst; đường No-Wait là mốc tham chiếu JCT. Tất cả đường trong ảnh dưới được tạo từ dữ liệu local, không có đường PDF chồng lên.
+3. Dữ liệu và cấu hình
+Dataset philly_gen; 300.000 job/cấu hình; seed 1000; warmup 5.000 mỗi đầu theo mask của simulator. Cluster 64 node × 8 GPU, 48 CPU/node; FIFO, first-fit, loop = 1. Hai policy: zero-1 và linear_cost_filter_cpu-0.076. CV gồm 1, 2, 4, 8; arrival rate gồm 26 giá trị từ 8 đến 92 job/giờ theo grid gốc. Tổng 2 × 4 × 26 = 208 cấu hình.
+Workload được lấy mẫu từ Philly và sinh lại thời điểm đến. Đây là thí nghiệm synthetic dựa trên trace; không phải lần phát lại nguyên thời điểm gửi của trace thực.
+4. Phương pháp và cách chạy
+Nguồn cấu hình: simulator_scripts/fig14.sh, stage Ralph burst. Nguồn vẽ: skyburst/notebooks/fig14_ablate_robustness.ipynb, cells 3–4; hình tương ứng trong bài báo là Hình 15, PDF trang 13 (trang in 48). Renderer kiểm tra source/trace hash, cấu hình, số job, metric hữu hạn và tính lại JCT từ mảng job trước khi chạy các cell vẽ.
+cd C:\Starburst
+python reproduction/render_fig15.py --audit-only
+python reproduction/render_fig15.py
+Các lệnh trên đọc checkpoint có sẵn; không khởi chạy lại sweep. Chạy simulator theo kế hoạch Ralph cần kiểm tra PID/lock trước để tránh controller trùng. Không bỏ qua manifest/hash mismatch.
+5. Kết quả và đối chiếu bài báo
+Ảnh local tái hiện xu hướng nhìn thấy trong Hình 15 của bài báo: đường CV = 8 có đỉnh tiết kiệm chuẩn hóa cao hơn và mức JCT ở vùng tải trung bình/cao thấp hơn CV = 1. JCT lớn nhất trên grid lần lượt là 4,535257; 4,523345; 4,477870; 4,377489 giờ cho CV = 1, 2, 4, 8. No-Wait có JCT 4,084426 giờ trong các cấu hình này.
+Xu hướng không đồng nghĩa CV tăng làm JCT giảm ở mọi điểm. Ví dụ tại λ = 32, JCT Starburst tăng từ 4,118196 giờ (CV = 1) lên 4,161736 giờ (CV = 8). Tại cùng λ, raw cloud cost của cả No-Wait và Starburst cũng thay đổi theo CV. Cần phân biệt mức tiết kiệm so baseline với chi phí tuyệt đối khi diễn giải.
+6. Bằng chứng và giới hạn
+Đã kiểm tra đủ 208/208 cấu hình, source/trace hash khớp, simulator_spec khớp, mỗi lượt 300.000 job. Sai số lớn nhất giữa JCT tính lại và scalar là 1,580957587066223e-13 giờ. Ảnh đã đối chiếu trực quan với Hình 15 trong PDF đúng trang; chưa trích tọa độ PDF để công bố sai số từng điểm. Kết quả hiện hỗ trợ nhận xét về xu hướng, chưa chứng minh toàn bộ điểm trùng số liệu bài báo.
+Đầu ra: reproduction/report/fig15_local/figure15_local.png, metrics.csv, audit.csv, checks.json và PDF từ notebook. Ảnh diagnostic trong thư mục chạy chỉ phục vụ giám sát và không thay thế ảnh kết quả này.
+7. Thời gian chạy
+Theo Asia/Saigon: bắt đầu 02/11/2026 06:17:36, hoàn tất 22:12:00 cùng ngày. Khoảng thời gian lịch: 15 giờ 54 phút 24 giây. Tổng trường seconds của 208 checkpoint thành công: 47.984,69 giây (13 giờ 19 phút 44,69 giây).
+Trong sweep có các lần tiến trình bị ngắt và resume. Tổng checkpoint thành công không tính đầy đủ thời gian của lượt bị ngắt. Chưa có phép đo riêng tách retry, gián đoạn, kiểm tra và vẽ; không coi toàn bộ chênh lệch với thời gian lịch là downtime. Không có log thời gian vẽ riêng cho lượt dựng ảnh này.
+8. Biểu đồ kết quả local
+Hình dưới: trái là tiết kiệm cloud chuẩn hóa; phải là JCT trung bình theo tải hệ thống. Nguồn: 208 cấu hình mô phỏng local, notebook tác giả.
+
+
+
+

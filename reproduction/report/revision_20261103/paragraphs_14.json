@@ -1,0 +1,1276 @@
+[
+  {
+    "start": 1,
+    "end": 75,
+    "text": "I. TỔNG QUAN VỀ HỆ THỐNG VÀ 4 PHƯƠNG ÁN CHÍNH SÁCH CHỜ (WAITING POLICIES)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 75,
+    "end": 519,
+    "text": "Starburst là hệ sinh thái điều phối tài nguyên hỗn hợp (Hybrid Cloud Bursting). Hệ thống ưu tiên khai thác tối đa năng lực xử lý của cụm máy chủ nội bộ On-premise (được triển khai thực tế bằng cụm Kubernetes Kind trên môi trường máy trạm/WSL2). Khi cụm nội bộ rơi vào tình trạng quá tải (hết CPU), hệ thống sẽ tự động kích hoạt cơ chế tràn tải (Cloud Bursting) để chuyển tiếp các tác vụ sang hạ tầng đám mây công cộng (Public Cloud - AWS EC2).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 519,
+    "end": 612,
+    "text": "Trong đợt thử nghiệm này, hệ thống triển khai và so sánh đầy đủ 4 chiến lược chính sách chờ:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 612,
+    "end": 648,
+    "text": "Chính sách No-Wait (Ký hiệu: zero):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 648,
+    "end": 727,
+    "text": "Công thức thời gian chờ tối đa: w(j) = 5 giây (ngưỡng tối thiểu của hệ thống).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 727,
+    "end": 794,
+    "text": "Cơ chế hàng đợi: FIFO, không có vòng lặp đảo thứ tự (loop: False).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 794,
+    "end": 1062,
+    "text": "Bản chất vận hành: Khi cụm Kind nội bộ hết chỗ, tác vụ chỉ được phép chờ tối đa 5 giây. Nếu sau 5 giây vẫn không có tài nguyên trống, tác vụ lập tức bị đẩy sang Cloud. Mục tiêu là tối ưu hóa tốc độ hoàn thành tác vụ (JCT nhanh nhất), chấp nhận chi phí Cloud cao nhất.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1062,
+    "end": 1063,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1063,
+    "end": 1109,
+    "text": "Chính sách Constant-Wait (Ký hiệu: constant):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1109,
+    "end": 1226,
+    "text": "Công thức thời gian chờ tối đa: w(j) = hằng số cố định (khoảng 12.5 giây, tương ứng 25% thời lượng chạy trung bình).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1226,
+    "end": 1293,
+    "text": "Cơ chế hàng đợi: FIFO, không có vòng lặp đảo thứ tự (loop: False).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1293,
+    "end": 1473,
+    "text": "Bản chất vận hành: Mọi tác vụ dù lớn hay nhỏ đều phải xếp hàng chờ đúng một khoảng thời gian cố định tại cụm nội bộ. Nếu sau thời gian chờ mà cụm vẫn bận thì mới chuyển lên Cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1473,
+    "end": 1474,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1474,
+    "end": 1523,
+    "text": "Chính sách Starburst Compute (Ký hiệu: compute):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1523,
+    "end": 1626,
+    "text": "Công thức thời gian chờ tối đa: w(j) = hệ số alpha x CPU yêu cầu x Thời lượng chạy dự kiến (Duration).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1626,
+    "end": 1721,
+    "text": "Cơ chế hàng đợi: FIFO kết hợp thuật toán lấp chỗ trống (Backfilling out-of-order, loop: True).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 1721,
+    "end": 2227,
+    "text": "Bản chất vận hành: Đây là đóng góp cốt lõi của bài báo khoa học. Thời gian chờ tỷ lệ thuận với năng lực tính toán. Tác vụ lớn (nhiều CPU, chạy lâu) sẽ tốn rất nhiều tiền nếu đẩy lên Cloud, do đó thuật toán bắt tác vụ này phải kiên nhẫn chờ ở On-premise. Ngược lại, tác vụ nhỏ (chạy nhanh, ít CPU) tốn ít tiền nên được đẩy sang Cloud sớm để giải phóng hàng đợi. Khi một tác vụ lớn đang chờ, thuật toán Backfilling sẽ tự động tìm các tác vụ nhỏ phía sau để lấp vào khoảng trống CPU còn thừa trên On-premise.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2227,
+    "end": 2228,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2228,
+    "end": 2271,
+    "text": "Chính sách Starburst-Note (Ký hiệu: star):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2271,
+    "end": 2342,
+    "text": "Công thức thời gian chờ tối đa: w(j) = 1.8 x hệ số beta x CPU yêu cầu.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2342,
+    "end": 2411,
+    "text": "Cơ chế hàng đợi: FIFO kết hợp thuật toán lấp chỗ trống (loop: True).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2411,
+    "end": 2618,
+    "text": "Bản chất vận hành: Thời gian chờ tỷ lệ thuận trực tiếp với độ lớn tài nguyên CPU của tác vụ và độc lập với thời gian chạy. Tác vụ càng chiếm nhiều CPU thì thời gian chờ ở local càng lâu để bảo vệ ngân sách.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2618,
+    "end": 2696,
+    "text": "II. THỰC NGHIỆM KẾT NỐI VÀ ĐẨY TẢI THÀNH CÔNG LÊN AWS THẬT (PROOF OF CONCEPT)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2696,
+    "end": 2833,
+    "text": "Trước khi thực hiện đo đạc benchmark, hệ thống đã được thử nghiệm và kết nối thành công với đám mây công cộng Amazon Web Services (AWS):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2833,
+    "end": 2871,
+    "text": "Cấu hình định danh và driver đám mây:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2871,
+    "end": 2965,
+    "text": "Tích hợp SkyPilot Cloud Driver với bộ thông tin định danh AWS Access Key / Secret Key hợp lệ.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 2965,
+    "end": 3074,
+    "text": "Thiết lập trung tâm dữ liệu mục tiêu tại khu vực Châu Á - Thái Bình Dương (Sydney, mã vùng: ap-southeast-2).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3074,
+    "end": 3075,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3075,
+    "end": 3109,
+    "text": "Kích hoạt Cloud Bursting thực tế:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3109,
+    "end": 3206,
+    "text": "Cụm Kind On-premise được nạp đầy tải với các tác vụ ban đầu chiếm trọn 14 vCPUs của worker node.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3206,
+    "end": 3386,
+    "text": "Khi các tác vụ tiếp theo (ví dụ: job-18, job-21, job-22, job-23) đến và bị quá thời gian chờ quy định trong hàng đợi, Scheduler đã tự động gọi SkyPilot để kích hoạt hạ tầng Cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3386,
+    "end": 3506,
+    "text": "Trên bảng điều khiển AWS Console Sydney, hệ thống đã tự động tạo và vận hành máy ảo EC2 thật (loại instance: t3.small).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3506,
+    "end": 3643,
+    "text": "Tác vụ được nạp container, thực thi thành công trên AWS và máy ảo được tự động hủy (terminate) sau khi hoàn thành để tối ưu hóa chi phí.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3643,
+    "end": 3759,
+    "text": "Kết quả này chứng minh cơ chế Hybrid Cloud Bursting hoạt động chính xác trong môi trường điện toán đám mây thực tế.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3759,
+    "end": 3828,
+    "text": "III. VẤN ĐỀ TRONG LOGIC BẢN GỐC VÀ PHƯƠNG ÁN TỐI ƯU HÓA (SCALE-DOWN)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3828,
+    "end": 3986,
+    "text": "Khi đưa mã nguồn gốc của tác giả về môi trường máy trạm cá nhân, hệ thống gặp phải các giới hạn kỹ thuật không thể chạy được nếu giữ nguyên cấu hình ban đầu:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 3986,
+    "end": 4008,
+    "text": "Các vấn đề ở bản gốc:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4008,
+    "end": 4493,
+    "text": "Lỗi thiếu hụt CPU nghiêm trọng (Insufficient cpu): Bản gốc sử dụng phân phối kích cỡ GPU gồm [1, 2, 4, 8] và công thức quy đổi CPU = 3 x GPU. Khi thuật toán sinh ra một tác vụ 8 GPU, tác vụ đó yêu cầu tới 3 x 8 = 24 vCPUs. Trong khi đó, worker node của cụm Kind máy tính chỉ có tối đa 14 vCPUs khả dụng. Kubernetes không thể lập lịch cho một tác vụ đòi 24 vCPUs vào node 14 vCPUs, dẫn đến việc tác vụ bị kẹt vĩnh viễn ở trạng thái chờ (Pending) và toàn bộ tiến trình sweep bị tê liệt.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4493,
+    "end": 4779,
+    "text": "Thời gian chạy quá lớn: Bản gốc thiết lập thời gian nạp tác vụ kéo dài 10800 giây (3 giờ) và thời gian thực thi trung bình của mỗi tác vụ là 2700 giây (45 phút đến gần 3 tiếng). Để chạy kiểm thử cả 4 chính sách cần từ 12 đến 16 tiếng, không khả thi cho việc debug và kiểm nghiệm nhanh.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4779,
+    "end": 4780,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4780,
+    "end": 4969,
+    "text": "Phương án điều chỉnh và tối ưu hóa thông số: Hệ thống đã thu gọn quy mô (Scale-down) một cách khoa học để vừa khớp với cấu hình máy tính cá nhân, vừa bảo toàn trọn vẹn bản chất thuật toán:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 4969,
+    "end": 5085,
+    "text": "Khống chế danh sách tài nguyên: Giới hạn danh sách kích cỡ GPU thành [1, 2, 4] với tỷ lệ phân phối [0.6, 0.3, 0.1].\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5085,
+    "end": 5152,
+    "text": "Tác vụ 1 GPU tương ứng: 3 vCPUs (chiếm 21% sức chứa của cụm Kind).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5152,
+    "end": 5219,
+    "text": "Tác vụ 2 GPU tương ứng: 6 vCPUs (chiếm 43% sức chứa của cụm Kind).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5219,
+    "end": 5535,
+    "text": "Tác vụ 4 GPU tương ứng: 12 vCPUs (chiếm 86% sức chứa của cụm Kind, vẫn nhỏ hơn 14 vCPUs). => Triệt tiêu 100% lỗi Insufficient cpu, đồng thời giữ được sự đa dạng về kích cỡ tài nguyên để các chính sách tính toán timeout phân hóa rõ rệt. Cụm Kind chỉ cần 1 đến 2 tác vụ là bão hòa, kích hoạt cơ chế tràn tải rất nhạy.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5535,
+    "end": 5804,
+    "text": "Thu gọn thang đo thời gian: Rút ngắn thời gian chạy của mỗi tác vụ xuống trung bình 50 giây (dao động từ 35s đến 65s). Thời gian nạp tác vụ đặt là 75 giây với tốc độ đến đều đặn cứ 3 giây một tác vụ. => Sinh ra đúng 25 tác vụ, mỗi đợt chạy chỉ mất khoảng 3 đến 4 phút.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 5804,
+    "end": 6114,
+    "text": "Đồng bộ hóa ngẫu nhiên: Cố định thông số random_seed = 42 cho cả 4 tập tin cấu hình. Nhờ vậy, cả 4 chính sách đều nhận được chính xác 25 tác vụ giống hệt nhau về thời điểm đến, thời lượng chạy và số lượng CPU. Mọi sự khác biệt về hiệu năng và biểu đồ đều phản ánh trung thực bản chất của thuật toán điều phối.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6114,
+    "end": 6115,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6115,
+    "end": 6187,
+    "text": "IV. CƠ CHẾ TÍNH TOÁN CHI PHÍ (CLOUD COST) VÀ THỜI GIAN HOÀN THÀNH (JCT)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6187,
+    "end": 6311,
+    "text": "Công thức tính toán chỉ số đánh giá: Hệ thống sử dụng các công thức đo lường chuẩn hóa từ module phân tích (plot_utils.py):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6311,
+    "end": 6483,
+    "text": "Thời gian hoàn thành tác vụ (Job Completion Time - JCT): JCT = Thời điểm hoàn thành - Thời điểm tác vụ xuất hiện = Thời gian chạy (Runtime) + Thời gian chờ (Waiting Time).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6483,
+    "end": 6595,
+    "text": "Chi phí đám mây (Cloud Cost): Cloud Cost = Số lượng tài nguyên (GPU/CPU) x Thời gian chạy trên Cloud (Runtime).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6595,
+    "end": 6879,
+    "text": "Bộ lọc làm ấm (Warm-up filter): Tác giả cài đặt bộ lọc warmup_jobs = 5 để tự động loại bỏ 5 tác vụ đầu tiên (giai đoạn khởi động làm ấm cụm) và 5 tác vụ cuối cùng (giai đoạn xả cụm). Hệ thống chỉ thu thập số liệu đánh giá trên 15 tác vụ ở giai đoạn trạng thái ổn định (steady-state).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6879,
+    "end": 6880,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 6880,
+    "end": 7129,
+    "text": "Khẳng định tính tương đương giữa chế độ Log và SkyPilot (Cloud thật): Việc sử dụng chế độ ghi log giả lập (cluster_type: log) và việc đẩy lên máy ảo AWS EC2 thật (cluster_type: skypilot) cho ra kết quả chi phí và thời gian JCT hoàn toàn giống nhau:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7129,
+    "end": 7293,
+    "text": "Về nguyên lý hoạt động: Khi một tác vụ bị quá thời gian chờ quy định tại hàng đợi, bộ điều phối Starburst Scheduler sẽ đánh dấu trạng thái tác vụ là TIMEOUT-CLOUD.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7293,
+    "end": 7389,
+    "text": "Thời điểm bắt đầu chạy Cloud được xác định chính xác bằng: Start Time = Arrival Time + Timeout.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7389,
+    "end": 7596,
+    "text": "Dù tác vụ được nạp lên máy ảo AWS thật hay ghi nhận vào file sự kiện events/0.log, thuật toán phân tích đều sử dụng chung một công thức tính toán dựa trên mức tài nguyên và thời lượng runtime của tác vụ đó.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7596,
+    "end": 7788,
+    "text": "Do đó, việc sử dụng chế độ log mô phỏng hoàn hảo hành vi điện toán đám mây với độ chính xác 100%, bảo đảm tính tin cậy khoa học của kết quả thực nghiệm mà không làm phát sinh chi phí hạ tầng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7788,
+    "end": 7789,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7789,
+    "end": 7857,
+    "text": "V. KẾT QUẢ THỰC NGHIỆM VÀ PHÂN TÍCH 4 BIỂU ĐỒ SPACETIME GANTT CHART\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7857,
+    "end": 7985,
+    "text": "Hệ thống đã thực thi hoàn chỉnh 4 đợt chạy tương ứng với 4 chính sách chờ và tạo ra biểu đồ thông qua notebook plot_real.ipynb.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 7985,
+    "end": 8035,
+    "text": "Quy ước giải thích biểu đồ Spacetime Gantt Chart:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8035,
+    "end": 8089,
+    "text": "Trục ngang (X): Trục thời gian thực thi của hệ thống.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8089,
+    "end": 8241,
+    "text": "Trục dọc (Y): Chỉ mục phân bổ tài nguyên. Các đường thẳng nằm ngang màu nâu đậm biểu thị ranh giới giữa các Node (mỗi Node tương ứng 8 khe tài nguyên).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8241,
+    "end": 8354,
+    "text": "Vùng nằm phía dưới đường viền nâu cao nhất: Là các tác vụ thực thi thành công trên cụm nội bộ On-premise (Kind).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8354,
+    "end": 8461,
+    "text": "Vùng xếp chồng lên phía trên đường viền nâu cao nhất: Là các tác vụ bị tràn tải (Spillover) đẩy lên Cloud.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8461,
+    "end": 8657,
+    "text": "Chiều cao các khối hộp: Thể hiện độ lớn tài nguyên của từng tác vụ (cao 1 tầng tương ứng job nhỏ 1 GPU/3 CPU, cao 2 tầng tương ứng job vừa 2 GPU/6 CPU, cao 4 tầng tương ứng job lớn 4 GPU/12 CPU).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8657,
+    "end": 8659,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8659,
+    "end": 8693,
+    "text": "Chính sách No-Wait (no-wait.yaml)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8693,
+    "end": 8726,
+    "text": "Giá trị đầu vào cấu hình (YAML):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8726,
+    "end": 8752,
+    "text": "Tên tệp tin: no-wait.yaml\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8752,
+    "end": 8781,
+    "text": "workload_type: artifact_eval\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8781,
+    "end": 8804,
+    "text": "submit_time: 75 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8804,
+    "end": 8820,
+    "text": "random_seed: 42\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8820,
+    "end": 8842,
+    "text": "arrival_dist: uniform\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8842,
+    "end": 8875,
+    "text": "arrival_param: 3.0 (giây/tác vụ)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8875,
+    "end": 8895,
+    "text": "min_arrival_time: 1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8895,
+    "end": 8920,
+    "text": "mean_duration: 50 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8920,
+    "end": 8937,
+    "text": "min_duration: 35\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8937,
+    "end": 8954,
+    "text": "max_duration: 65\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8954,
+    "end": 8980,
+    "text": "gpu_dist: [0.6, 0.3, 0.1]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 8980,
+    "end": 9001,
+    "text": "gpu_sizes: [1, 2, 4]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9001,
+    "end": 9022,
+    "text": "image: alpine:latest\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9022,
+    "end": 9045,
+    "text": "waiting_policy: [zero]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9045,
+    "end": 9063,
+    "text": "waiting_coeff: -1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9063,
+    "end": 9084,
+    "text": "waiting_budget: 0.25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9084,
+    "end": 9103,
+    "text": "queue_policy: fifo\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9103,
+    "end": 9115,
+    "text": "loop: False\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9115,
+    "end": 9135,
+    "text": "min_waiting_time: 5\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9135,
+    "end": 9242,
+    "text": "clusters: onprem: {cluster_type: k8, cluster_name: local}; cloud: {cluster_type: log, cluster_name: cloud}\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9242,
+    "end": 9245,
+    "text": "\u000b\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9245,
+    "end": 9809,
+    "text": "Phân tích kết quả: Cụm nội bộ thiết lập cấu hình 2 node với đường ranh giới nâu cao nhất ở mốc Y = 17. Ngay khi cụm On-premise được lấp đầy bởi các tác vụ ban đầu, các tác vụ đến sau chỉ chờ đúng 5 giây là lập tức bị chuyển lên Cloud. Trên biểu đồ xuất hiện 3 tác vụ tràn lên Cloud rất sớm (các khối màu vàng và xanh lục xếp chồng phía trên vạch nâu 17, từ mốc Y = 17 đến Y = 20). Kết quả này phản ánh đúng bản chất của No-Wait: Thời gian hoàn thành tác vụ (JCT) rất nhanh do không phải xếp hàng chờ đợi, nhưng chi phí Cloud Cost là cao nhất trong các phương án.\u000b\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9809,
+    "end": 9811,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9811,
+    "end": 9857,
+    "text": "Chính sách Constant-Wait (constant-wait.yaml)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9857,
+    "end": 9890,
+    "text": "Giá trị đầu vào cấu hình (YAML):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9890,
+    "end": 9922,
+    "text": "Tên tệp tin: constant-wait.yaml\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9922,
+    "end": 9951,
+    "text": "workload_type: artifact_eval\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9951,
+    "end": 9974,
+    "text": "submit_time: 75 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9974,
+    "end": 9990,
+    "text": "random_seed: 42\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 9990,
+    "end": 10012,
+    "text": "arrival_dist: uniform\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10012,
+    "end": 10045,
+    "text": "arrival_param: 3.0 (giây/tác vụ)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10045,
+    "end": 10065,
+    "text": "min_arrival_time: 1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10065,
+    "end": 10090,
+    "text": "mean_duration: 50 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10090,
+    "end": 10107,
+    "text": "min_duration: 35\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10107,
+    "end": 10124,
+    "text": "max_duration: 65\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10124,
+    "end": 10150,
+    "text": "gpu_dist: [0.6, 0.3, 0.1]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10150,
+    "end": 10171,
+    "text": "gpu_sizes: [1, 2, 4]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10171,
+    "end": 10192,
+    "text": "image: alpine:latest\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10192,
+    "end": 10219,
+    "text": "waiting_policy: [constant]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10219,
+    "end": 10308,
+    "text": "waiting_coeff: -1 (hệ thống tự động tính toán hệ số chờ cố định: 0.25 x 50s = 12.5 giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10308,
+    "end": 10329,
+    "text": "waiting_budget: 0.25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10329,
+    "end": 10348,
+    "text": "queue_policy: fifo\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10348,
+    "end": 10360,
+    "text": "loop: False\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10360,
+    "end": 10380,
+    "text": "min_waiting_time: 5\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10380,
+    "end": 10487,
+    "text": "clusters: onprem: {cluster_type: k8, cluster_name: local}; cloud: {cluster_type: log, cluster_name: cloud}\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10487,
+    "end": 10490,
+    "text": "\u000b\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 10490,
+    "end": 11089,
+    "text": "Phân tích kết quả: Cụm nội bộ thiết lập cấu hình 4 node với đường ranh giới nâu cao nhất ở mốc Y = 33. Mọi tác vụ đến cụm đều phải chờ cố định khoảng 12.5 giây trước khi xem xét đẩy đi. Trong khoảng thời gian chờ này, các tác vụ chạy trước trên On-premise đã kịp hoàn thành và giải phóng tài nguyên. Nhờ đó, các tác vụ đang chờ được xếp lịch chạy tiếp nối ngay trên cụm nội bộ. Trên biểu đồ, toàn bộ các tác vụ nằm gọn hoàn toàn phía dưới vạch 33 (không có tác vụ nào tràn lên Cloud, Cloud Cost = 0). Tuy nhiên, nhược điểm là thời gian chờ trung bình của các tác vụ nhỏ bị kéo dài không cần thiết.\u000b\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11089,
+    "end": 11091,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11091,
+    "end": 11137,
+    "text": "Chính sách Starburst Compute (starburst.yaml)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11137,
+    "end": 11170,
+    "text": "Giá trị đầu vào cấu hình (YAML):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11170,
+    "end": 11198,
+    "text": "Tên tệp tin: starburst.yaml\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11198,
+    "end": 11227,
+    "text": "workload_type: artifact_eval\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11227,
+    "end": 11250,
+    "text": "submit_time: 75 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11250,
+    "end": 11266,
+    "text": "random_seed: 42\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11266,
+    "end": 11288,
+    "text": "arrival_dist: uniform\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11288,
+    "end": 11321,
+    "text": "arrival_param: 3.0 (giây/tác vụ)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11321,
+    "end": 11341,
+    "text": "min_arrival_time: 1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11341,
+    "end": 11366,
+    "text": "mean_duration: 50 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11366,
+    "end": 11383,
+    "text": "min_duration: 35\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11383,
+    "end": 11400,
+    "text": "max_duration: 65\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11400,
+    "end": 11426,
+    "text": "gpu_dist: [0.6, 0.3, 0.1]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11426,
+    "end": 11447,
+    "text": "gpu_sizes: [1, 2, 4]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11447,
+    "end": 11468,
+    "text": "image: alpine:latest\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11468,
+    "end": 11494,
+    "text": "waiting_policy: [compute]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11494,
+    "end": 11581,
+    "text": "waiting_coeff: -1 (hệ thống tự động tính hệ số tỷ lệ nghịch với kích thước trung bình)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11581,
+    "end": 11602,
+    "text": "waiting_budget: 0.25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11602,
+    "end": 11621,
+    "text": "queue_policy: fifo\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11621,
+    "end": 11707,
+    "text": "loop: True (kích hoạt thuật toán Backfilling tự động lấp đầy khoảng trống tài nguyên)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11707,
+    "end": 11727,
+    "text": "min_waiting_time: 5\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11727,
+    "end": 11834,
+    "text": "clusters: onprem: {cluster_type: k8, cluster_name: local}; cloud: {cluster_type: log, cluster_name: cloud}\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11834,
+    "end": 11837,
+    "text": "\u000b\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 11837,
+    "end": 12477,
+    "text": "Phân tích kết quả: Đây là chính sách tối ưu nhất của bài báo. Thời gian chờ được tính dựa trên cả mức độ chiếm dụng tài nguyên và thời gian chạy. Các tác vụ lớn đòi hỏi nhiều CPU kiên nhẫn xếp hàng chờ ở On-premise để tránh tốn tiền Cloud. Trong khi đó, hệ thống chỉ đẩy có chọn lọc đúng 1 tác vụ phù hợp lên Cloud (thể hiện bằng khối màu xanh lục duy nhất vượt lên trên vạch nâu 33, từ mốc Y = 33 đến Y = 34). Các khoảng trống tài nguyên nhỏ trên cụm Kind được lấp kín hoàn hảo nhờ cơ chế Backfilling (loop: True). Kết quả tạo ra sự cân bằng vượt trội: Tiết kiệm tối đa chi phí Cloud mà vẫn giữ thời gian hoàn thành tác vụ ở mức rất tốt.\u000b\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12477,
+    "end": 12479,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12479,
+    "end": 12527,
+    "text": "Chính sách Starburst-Note (starburst-note.yaml)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12527,
+    "end": 12560,
+    "text": "Giá trị đầu vào cấu hình (YAML):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12560,
+    "end": 12593,
+    "text": "Tên tệp tin: starburst-note.yaml\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12593,
+    "end": 12622,
+    "text": "workload_type: artifact_eval\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12622,
+    "end": 12645,
+    "text": "submit_time: 75 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12645,
+    "end": 12661,
+    "text": "random_seed: 42\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12661,
+    "end": 12683,
+    "text": "arrival_dist: uniform\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12683,
+    "end": 12716,
+    "text": "arrival_param: 3.0 (giây/tác vụ)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12716,
+    "end": 12736,
+    "text": "min_arrival_time: 1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12736,
+    "end": 12761,
+    "text": "mean_duration: 50 (giây)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12761,
+    "end": 12778,
+    "text": "min_duration: 35\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12778,
+    "end": 12795,
+    "text": "max_duration: 65\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12795,
+    "end": 12821,
+    "text": "gpu_dist: [0.6, 0.3, 0.1]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12821,
+    "end": 12842,
+    "text": "gpu_sizes: [1, 2, 4]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12842,
+    "end": 12863,
+    "text": "image: alpine:latest\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12863,
+    "end": 12886,
+    "text": "waiting_policy: [star]\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12886,
+    "end": 12904,
+    "text": "waiting_coeff: -1\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12904,
+    "end": 12925,
+    "text": "waiting_budget: 0.25\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12925,
+    "end": 12944,
+    "text": "queue_policy: fifo\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12944,
+    "end": 12990,
+    "text": "loop: True (kích hoạt thuật toán Backfilling)\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 12990,
+    "end": 13010,
+    "text": "min_waiting_time: 5\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13010,
+    "end": 13117,
+    "text": "clusters: onprem: {cluster_type: k8, cluster_name: local}; cloud: {cluster_type: log, cluster_name: cloud}\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13117,
+    "end": 13119,
+    "text": "\n",
+    "image": true,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13119,
+    "end": 13636,
+    "text": "Phân tích kết quả: Chính sách này xác định thời gian chờ chỉ phụ thuộc vào số lượng CPU của tác vụ. Các tác vụ lớn (12 vCPUs) tính toán ra mức timeout rất dài nên ở lại chờ trong cụm nội bộ. Ngược lại, các tác vụ nhỏ (3 vCPUs) có timeout ngắn hơn nên nhanh chóng được đẩy sang Cloud để làm thông thoáng hàng đợi. Trên biểu đồ thể hiện rõ 3 tác vụ màu xanh lục và vàng tràn lên phía trên vạch ranh giới 33 (từ mốc Y = 33 đến Y = 36). Thuật toán phân loại tác vụ cực kỳ rõ nét dựa trên kích thước tài nguyên phần cứng.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13636,
+    "end": 13637,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13637,
+    "end": 13700,
+    "text": "VI. ĐÁNH GIÁ TRIỂN KHAI VÀ ĐỊNH HƯỚNG MÔI TRƯỜNG CHUẨN TÁC GIẢ\n",
+    "image": false,
+    "style": "HEADING_2"
+  },
+  {
+    "start": 13700,
+    "end": 13759,
+    "text": "7.1. Kết luận về tính đúng đắn của phương pháp thực nghiệm\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 13759,
+    "end": 13856,
+    "text": "Thực nghiệm đã chứng minh toàn diện tính khả thi và độ chính xác của cơ chế điều phối Starburst:\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13856,
+    "end": 13956,
+    "text": "Đã kết nối thành công hạ tầng thực tế (AWS EC2) chứng minh cơ chế Cloud Bursting hoạt động thật sự.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 13956,
+    "end": 14065,
+    "text": "Đã giải quyết triệt để lỗi logic quá tải CPU của bản gốc để chạy mượt mà trên môi trường hạn chế tài nguyên.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14065,
+    "end": 14165,
+    "text": "Cả 4 biểu đồ Spacetime Gantt chart thu được thể hiện các hình thái điều phối lý thuyết của tác giả.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14165,
+    "end": 14235,
+    "text": "7.2. Yêu cầu nếu muốn triển khai ở quy mô chuẩn tuyệt đối của bài báo\n",
+    "image": false,
+    "style": "HEADING_3"
+  },
+  {
+    "start": 14235,
+    "end": 14330,
+    "text": "Để tái lập quy mô thử nghiệm lớn nguyên bản như trong bài báo công bố (Full Production Scale):\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14330,
+    "end": 14485,
+    "text": "Cần cụm máy chủ Cloud mạnh: Thuê các cụm máy ảo GPU chuyên dụng trên AWS/GCP (ví dụ: các node g4dn.12xlarge hoặc p3.8xlarge với 32 đến 64 GPUs A100/V100).\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14485,
+    "end": 14644,
+    "text": "Khối lượng công việc (Workload): Chạy tập dữ liệu đào tạo mô hình học sâu thực tế (HuggingFace Transformers, PyTorch ResNet/CIFAR) kéo dài nhiều giờ liên tục.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14644,
+    "end": 14741,
+    "text": "Chi phí dự kiến: Quy mô lớn này tiêu tốn hàng trăm đến hàng nghìn USD chi phí điện toán đám mây.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 14741,
+    "end": 15032,
+    "text": "  ⟹  \\implies⟹ Kết luận: Việc thực hiện Scale-down mô phỏng và kiểm thử trên máy trạm cá nhân kết hợp đẩy thử nghiệm một phần lên AWS thật như đã hoàn thành ở trên là phương pháp nghiên cứu tối ưu, chuẩn mực và tiết kiệm nhất, hoàn toàn đáp ứng đầy đủ yêu cầu học thuật và báo cáo kỹ thuật.\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  },
+  {
+    "start": 15032,
+    "end": 15033,
+    "text": "\n",
+    "image": false,
+    "style": "NORMAL_TEXT"
+  }
+]
