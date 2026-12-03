@@ -770,7 +770,7 @@ def plot_fig6_philly_cross_trace() -> None:
     he_matched = pd.read_csv(RESULTS_DIR / "pareto_matched_jct_test.csv")
     he_m5 = he_matched[he_matched["target_jct_increase_pct"] == 5.0].set_index("policy")
 
-    fig, axes = plt.subplots(2, 1, figsize=(8.4, 6.8), gridspec_kw={"hspace": 0.50})
+    fig, axes = plt.subplots(2, 1, figsize=(8.4, 8.1), layout="constrained")
 
     ax = axes[0]
     ph_specs = [
@@ -819,7 +819,7 @@ def plot_fig6_philly_cross_trace() -> None:
     ax2.set_ylim(0, 108.0)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.35)
     ax2.legend(loc="upper right", frameon=True, fontsize=9.0)
-    fig.tight_layout()
+    ax2.set_ylabel("Bảo toàn hiệu quả (%)")
     _save_fig(fig, "fig6_philly_cross_trace.png")
 
 
@@ -1121,6 +1121,395 @@ def plot_fig11_cloud_vm_realism() -> None:
     _save_fig(fig, "fig11_cloud_vm_realism.png")
 
 
+def plot_fig12_module_e_tail_contention() -> None:
+    df_tail = pd.read_csv(RESULTS_DIR / "e1_tail_predictor_summary.csv")
+    df_prof = pd.read_csv(RESULTS_DIR / "e1_profiling_stress.csv")
+    df_e2 = pd.read_csv(RESULTS_DIR / "e2_correlated_and_contention.csv")
+    bench = json.loads((RESULTS_DIR / "e1_local_microbench.json").read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 1, figsize=(8.8, 6.8), gridspec_kw={"hspace": 0.48})
+    fig.suptitle("Mô-đun E: Khôi phục đuôi Two-Stage Hurdle, stress đo thử và thu hồi có tương quan", fontsize=11.6, fontweight="bold", y=0.98)
+
+    # Panel (a): E1a & E1b Pareto +2% and +5%
+    ax = axes[0]
+    items_a = [
+        ("CB-Tweedie", df_tail.loc[df_tail["predictor"] == "catboost_tweedie", "pareto_2pct"].iloc[0], df_tail.loc[df_tail["predictor"] == "catboost_tweedie", "pareto_5pct"].iloc[0]),
+        ("Two-Stage\nHurdle", df_tail.loc[df_tail["predictor"] == "twostage_hurdle", "pareto_2pct"].iloc[0], df_tail.loc[df_tail["predictor"] == "twostage_hurdle", "pareto_5pct"].iloc[0]),
+        ("Hurdle\n(γ=1,35)", df_tail.loc[df_tail["predictor"] == "hurdle_power135", "pareto_2pct"].iloc[0], df_tail.loc[df_tail["predictor"] == "hurdle_power135", "pareto_5pct"].iloc[0]),
+        ("VIP 10%\nGauss 1m", df_prof.loc[df_prof["policy"] == "vip10_gauss_1m", "pareto_2pct"].iloc[0], df_prof.loc[df_prof["policy"] == "vip10_gauss_1m", "pareto_5pct"].iloc[0]),
+        ("VIP 10% Student-t\n+ 15% lỗi (2m)", df_prof.loc[df_prof["policy"] == "vip10_heavytail_fail15_2m", "pareto_2pct"].iloc[0], df_prof.loc[df_prof["policy"] == "vip10_heavytail_fail15_2m", "pareto_5pct"].iloc[0]),
+    ]
+    x = np.arange(len(items_a))
+    w = 0.34
+    v2 = [float(i[1]) for i in items_a]
+    v5 = [float(i[2]) for i in items_a]
+    b1 = ax.bar(x - w / 2, v2, width=w, color="#2563EB", label="Pareto +2% JCT")
+    b2 = ax.bar(x + w / 2, v5, width=w, color="#059669", label="Pareto +5% JCT")
+    for bars in (b1, b2):
+        for bar in bars:
+            hv = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, hv + 1.0, f"{hv:.1f}%", ha="center", va="bottom", fontsize=8.0)
+    ax.set_xticks(x)
+    ax.set_xticklabels([i[0] for i in items_a], fontsize=8.8)
+    ax.set_ylabel("Tiết kiệm chi phí (%)")
+    ax.set_ylim(0, 92)
+    ax.set_title("(a) E1a/E1b: Khôi phục đuôi trên Helios 64n và thử tải stress với nhịp phần cứng đo thật")
+    ax.grid(True, axis="y", alpha=0.28)
+    ax.legend(loc="upper left", fontsize=8.4)
+    w_mib = float(bench["mean_write_mb_s"])
+    cv_m = float(bench["step_timing"]["cv"])
+    ax.text(0.99, 0.94, f"Đo phần cứng thật: write+fsync={w_mib:.0f} MiB/s | step CV={cv_m:.3f}",
+            transform=ax.transAxes, ha="right", va="top", fontsize=8.0,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#eff6ff", edgecolor="#93c5fd"))
+
+    # Panel (b): E2 correlated non-preemptible + shared checkpoint bandwidth contention (+2% JCT)
+    ax2 = axes[1]
+    reg_order = ["rand50_bw_inf", "corr_user_bw_inf", "corr_multigpu_bw_inf", "corr_multigpu_bw40g", "corr_multigpu_bw25g", "corr_multigpu_bw10g"]
+    reg_lbls = ["Ngẫu nhiên\n50% (∞ BW)", "Theo User\n31,4% (∞ BW)", "Đa GPU\n33,9% (∞ BW)", "Đa GPU\n40 Gbps", "Đa GPU\n25 Gbps", "Đa GPU\n10 Gbps"]
+    xr = np.arange(len(reg_order))
+    sw_2 = []
+    sh_2 = []
+    sh_5 = []
+    for rg in reg_order:
+        r_sw = df_e2[(df_e2["regime"] == rg) & (df_e2["policy"] == "star_wait")]["pareto_2pct"].iloc[0]
+        sw_2.append(0.0 if pd.isna(r_sw) else float(r_sw))
+        sh_2.append(float(df_e2[(df_e2["regime"] == rg) & (df_e2["policy"] == "selective_hybrid_tweedie")]["pareto_2pct"].iloc[0]))
+        sh_5.append(float(df_e2[(df_e2["regime"] == rg) & (df_e2["policy"] == "selective_hybrid_tweedie")]["pareto_5pct"].iloc[0]))
+    ax2.plot(xr, sh_5, color="#047857", ls="--", marker="^", lw=2.2, ms=6.0, label="Lai chọn lọc Tweedie (+5% JCT)")
+    ax2.plot(xr, sh_2, color="#059669", ls="-", marker="P", lw=2.4, ms=6.2, label="Lai chọn lọc Tweedie (+2% JCT)")
+    ax2.plot(xr, sw_2, color="#D97706", ls=":", marker="*", lw=2.4, ms=7.5, label="Star-Wait gốc (+2% JCT; mất biên ở User)")
+    for i, val in enumerate(sw_2):
+        txt = "N/A" if i == 1 else f"{val:.1f}%"
+        ax2.text(i, val + 1.8, txt, ha="center", va="bottom", fontsize=8.0, color="#b45309", fontweight="bold")
+    for i, val in enumerate(sh_2):
+        ax2.text(i, val - 5.2, f"{val:.1f}%", ha="center", va="top", fontsize=8.0, color="#065f46", fontweight="bold")
+    ax2.set_xticks(xr)
+    ax2.set_xticklabels(reg_lbls, fontsize=8.6)
+    ax2.set_ylabel("Tiết kiệm Pareto (%)")
+    ax2.set_ylim(-2, 76)
+    ax2.set_title("(b) E2: Sụp đổ của Star-Wait khi tác vụ đa GPU/theo user không tạm dừng được và nghẽn 40->10 Gbps")
+    ax2.grid(True, alpha=0.28)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3, fontsize=8.1, frameon=True)
+    _save_fig(fig, "fig12_module_e_tail_contention.png")
+
+
+def plot_fig13_module_f_cloud_market() -> None:
+    df = pd.read_csv(RESULTS_DIR / "f_cloud_market_summary.csv")
+    reg_order = ["unlim_fixed", "quota_512", "quota_256", "quota_128", "spot_dyn_egress", "spot_rev5pct_egress"]
+    reg_lbls = ["Vô hạn\ncố định", "Hạn mức\n512 GPU", "Hạn mức\n256 GPU", "Hạn mức\n128 GPU", "Spot+Egress\n(256 GPU)", "Spot+Thu hồi\n5%/h+Egress"]
+    policies = [
+        ("catboost_tweedie", "CB-Tweedie", "#2563EB"),
+        ("price_aware_tweedie", "Tweedie theo giá Spot", "#059669"),
+        ("selective_hybrid_tweedie", "Lai chọn lọc Tweedie", "#7C3AED"),
+        ("star_wait", "Star-Wait", "#D97706"),
+    ]
+    fig, axes = plt.subplots(2, 1, figsize=(8.8, 6.4), sharex=True, gridspec_kw={"hspace": 0.28})
+    fig.suptitle("Mô-đun F: Hạn mức GPU đám mây, giá Spot biến động, thu hồi Spot và phí egress (Helios 64n)", fontsize=11.6, fontweight="bold", y=0.98)
+    x = np.arange(len(reg_order))
+    w = 0.20
+    for ax, col_name, ttl in [(axes[0], "pareto_2pct", "(a) Ngân sách +2% JCT trung bình (Pareto)"), (axes[1], "pareto_5pct", "(b) Ngân sách +5% JCT trung bình (Pareto)")]:
+        for idx, (pol, lbl, col) in enumerate(policies):
+            vals = []
+            for rg in reg_order:
+                sub = df[(df["regime"] == rg) & (df["policy"] == pol)]
+                vals.append(float(sub[col_name].iloc[0]) if not sub.empty else 0.0)
+            bars = ax.bar(x + (idx - 1.5) * w, vals, width=w, color=col, label=lbl)
+            for bar, val in zip(bars, vals):
+                if val > 0.1:
+                    ax.text(bar.get_x() + bar.get_width() / 2, val + 1.0, f"{val:.1f}", ha="center", va="bottom", fontsize=7.6, rotation=90)
+        ax.set_xticks(x)
+        ax.set_xticklabels(reg_lbls, fontsize=8.8)
+        ax.set_ylabel("Tiết kiệm chi phí (%)")
+        ax.set_title(ttl)
+        ax.set_ylim(0, 104)
+        ax.grid(True, axis="y", alpha=0.28)
+    axes[0].annotate("Star-Wait tụt còn 31,2–31,3% (+2%)\nCB-Tweedie dẫn đầu 46,7% (+15,4 đ%)",
+                     xy=(4.3, 31.3), xytext=(3.15, 10.0), fontsize=8.0, color="#92400e", fontweight="bold",
+                     bbox=dict(boxstyle="round,pad=0.25", facecolor="#fef3c7", edgecolor="#f59e0b"),
+                     arrowprops=dict(arrowstyle="->", color="#d97706"))
+    handles, leg_labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, leg_labels, loc="upper center", ncol=4, fontsize=8.3, bbox_to_anchor=(0.5, 0.00), frameon=True)
+    _save_fig(fig, "fig13_module_f_cloud_market.png")
+
+
+def plot_fig14_module_g_heterogeneity() -> None:
+    df = pd.read_csv(RESULTS_DIR / "g_heterogeneity_summary.csv")
+    reg_order = ["homo_static0", "homo_static15m", "cloud_fast08_wan25g", "cloud_eq10_wan25g", "cloud_slow125_comm40_wan10g"]
+    reg_lbls = ["Đồng nhất\n0p trễ", "Đồng nhất\n+15p tĩnh", "Cloud 0,8×\nWAN 25G", "Cloud 1,0×\nWAN 25G", "Cloud 1,25×\nLiên nút 40%·10G"]
+    policies = [
+        ("catboost_tweedie", "CB-Tweedie", "#2563EB"),
+        ("hetero_aware_tweedie", "Hetero-Aware Tweedie (nhân quả)", "#059669"),
+        ("selective_hybrid_tweedie", "Lai chọn lọc Tweedie", "#7C3AED"),
+        ("star_wait", "Star-Wait", "#D97706"),
+    ]
+    fig, axes = plt.subplots(2, 1, figsize=(8.8, 6.4), sharex=True, gridspec_kw={"hspace": 0.28})
+    fig.suptitle("Mô-đun G: Dị thể GPU/liên nút trên đám mây & nghẽn mạng WAN theo dung lượng (Helios 64n)", fontsize=11.6, fontweight="bold", y=0.98)
+    x = np.arange(len(reg_order))
+    w = 0.20
+    for ax, col_name, ttl in [(axes[0], "pareto_2pct", "(a) Biên Pareto ở +2% JCT"), (axes[1], "valfrozen_2pct", "(b) Triển khai đóng băng tham số kiểm định ở +2% JCT")]:
+        for idx, (pol, lbl, col) in enumerate(policies):
+            vals = []
+            for rg in reg_order:
+                sub = df[(df["regime"] == rg) & (df["policy"] == pol)]
+                vals.append(float(sub[col_name].iloc[0]) if not sub.empty else 0.0)
+            bars = ax.bar(x + (idx - 1.5) * w, vals, width=w, color=col, label=lbl)
+            for bar, val in zip(bars, vals):
+                if val > 0.1:
+                    ax.text(bar.get_x() + bar.get_width() / 2, val + 1.0, f"{val:.1f}", ha="center", va="bottom", fontsize=7.6, rotation=90)
+        ax.set_xticks(x)
+        ax.set_xticklabels(reg_lbls, fontsize=8.8)
+        ax.set_ylabel("Tiết kiệm chi phí (%)")
+        ax.set_title(ttl)
+        ax.set_ylim(0, 102)
+        ax.grid(True, axis="y", alpha=0.28)
+    axes[1].annotate("Hetero-Aware đạt 63,1%–70,4% đóng băng\n(vượt CB-Tweedie 28,5%–28,9% tới +41,5 đ%)",
+                     xy=(3.88, 70.4), xytext=(1.05, 76.0), fontsize=8.2, color="#065f46", fontweight="bold",
+                     bbox=dict(boxstyle="round,pad=0.25", facecolor="#d1fae5", edgecolor="#059669"),
+                     arrowprops=dict(arrowstyle="->", color="#059669"))
+    handles, leg_labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, leg_labels, loc="upper center", ncol=4, fontsize=8.2, bbox_to_anchor=(0.5, 0.00), frameon=True)
+    _save_fig(fig, "fig14_module_g_heterogeneity.png")
+
+
+def plot_fig15_module_h_fairness_sla() -> None:
+    df = pd.read_csv(RESULTS_DIR / "h_fairness_sla_summary.csv")
+    pol_order = ["no_wait", "catboost_tweedie", "sla_fair_tweedie", "star_wait", "selective_hybrid_tweedie"]
+    pol_lbls = ["No-Wait", "CB-Tweedie", "SLA-Fair\nTweedie", "Star-Wait", "Lai\nTweedie"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 4.7), gridspec_kw={"wspace": 0.34})
+    fig.subplots_adjust(top=0.80)
+    fig.suptitle("Mô-đun H: Công bằng người dùng (Jain, P90 lạm phát) và cam kết SLA ưu tiên cao", fontsize=11.6, fontweight="bold", y=0.96)
+    x = np.arange(len(pol_order))
+    w = 0.35
+
+    ax = axes[0]
+    h_w10 = [float(df[(df["trace"] == "helios") & (df["policy"] == p)]["worst10_user_inflation"].iloc[0]) for p in pol_order]
+    p_w10 = [float(df[(df["trace"] == "philly") & (df["policy"] == p)]["worst10_user_inflation"].iloc[0]) for p in pol_order]
+    b1 = ax.bar(x - w / 2, h_w10, width=w, color="#2563EB", label="Helios (P90 lạm phát user)")
+    b2 = ax.bar(x + w / 2, p_w10, width=w, color="#059669", label="Philly (P90 lạm phát user)")
+    for bars in (b1, b2):
+        for bar in bars:
+            hv = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, hv + 0.02, f"{hv:.2f}", ha="center", va="bottom", fontsize=7.2, rotation=90)
+    ax.set_xticks(x)
+    ax.set_xticklabels(pol_lbls, fontsize=8.4)
+    ax.set_ylabel("Lạm phát JCT/runtime (P90 user)")
+    ax.set_title("(a) Lạm phát P90 user (Jain -> 0,9955 / 0,9510)", fontsize=10.0)
+    ax.set_ylim(0.9, 1.84)
+    ax.grid(True, axis="y", alpha=0.28)
+    ax.legend(fontsize=7.8, loc="upper right")
+
+    ax2 = axes[1]
+    h_sla = [float(df[(df["trace"] == "helios") & (df["policy"] == p)]["hp_sla_violation_pct"].iloc[0]) for p in pol_order]
+    p_sla = [float(df[(df["trace"] == "philly") & (df["policy"] == p)]["hp_sla_violation_pct"].iloc[0]) for p in pol_order]
+    b3 = ax2.bar(x - w / 2, h_sla, width=w, color="#DC2626", label="Vi phạm SLA — Helios (%)")
+    b4 = ax2.bar(x + w / 2, p_sla, width=w, color="#EA580C", label="Vi phạm SLA — Philly (%)")
+    for bars in (b3, b4):
+        for bar in bars:
+            hv = bar.get_height()
+            lbl_s = "0%" if hv == 0.0 else f"{hv:.2f}%"
+            ax2.text(bar.get_x() + bar.get_width() / 2, hv + 0.07, lbl_s, ha="center", va="bottom", fontsize=7.2, rotation=90 if hv > 0 else 0)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(pol_lbls, fontsize=8.4)
+    ax2.set_ylabel("Tỷ lệ vi phạm SLA ưu tiên cao (%)")
+    ax2.set_title("(b) Đánh đổi chi phí—SLA: Giảm vi phạm về 0%", fontsize=10.0)
+    ax2.set_ylim(0, 4.4)
+    ax2.grid(True, axis="y", alpha=0.28)
+    ax2.legend(fontsize=7.8, loc="upper right")
+    _save_fig(fig, "fig15_module_h_fairness_sla.png")
+
+
+def plot_fig16_module_i_pi_drift_faults() -> None:
+    df1 = pd.read_csv(RESULTS_DIR / "i1_guardrail_pi_summary.csv")
+    df2 = pd.read_csv(RESULTS_DIR / "i2_drift_retraining_summary.csv")
+    df3 = pd.read_csv(RESULTS_DIR / "i3_infra_faults_summary.csv")
+
+    fig = plt.figure(figsize=(9.4, 7.0))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.52, wspace=0.32, top=0.89)
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
+    fig.suptitle("Mô-đun I: Guardrail PI (s > 1,4), cập nhật trượt Q1–Q4 và lỗi hạ tầng cụm/đám mây", fontsize=11.6, fontweight="bold", y=0.97)
+
+    # Panel (a): I1 JCT increase (+5% target) Helios 32-96n
+    ax = axes[0]
+    h1 = df1[df1["trace"] == "helios"]
+    nodes = sorted(h1["cluster_size"].unique())
+    for pol, lbl, col, ls, mk in [
+        ("old_pi_5pct", "PI cũ (+5%)", "#DC2626", "--", "s"),
+        ("guardrail_pi_5pct", "Guardrail PI (+5%)", "#059669", "-", "o"),
+        ("guardrail_pi_2pct", "Guardrail PI (+2%)", "#2563EB", "-", "^"),
+    ]:
+        sub = h1[h1["policy"] == pol].sort_values("cluster_size")
+        ax.plot(sub["cluster_size"], sub["jct_increase_pct"], color=col, ls=ls, marker=mk, lw=2.1, ms=5.2, label=lbl)
+    ax.axhline(5.0, color="#DC2626", ls=":", lw=1.2, label="Trần +5%")
+    ax.axhline(2.0, color="#2563EB", ls=":", lw=1.1, label="Trần +2%")
+    ax.set_xticks(nodes)
+    ax.set_xlabel("Số nút Helios (32n: s=1,74 -> 96n: s=0,58)")
+    ax.set_ylabel("Tăng JCT thực đo (%)")
+    ax.set_title("(a) I1: Bám trần dưới s > 1,4", fontsize=10.2)
+    ax.grid(True, alpha=0.28)
+    ax.legend(fontsize=7.3, loc="upper right", ncol=2)
+
+    # Panel (b): I1 Savings (+2% / +5% target)
+    ax = axes[1]
+    for pol, lbl, col, ls, mk in [
+        ("old_pi_2pct", "PI cũ (+2%)", "#F59E0B", "--", "s"),
+        ("guardrail_pi_2pct", "Guardrail PI (+2%)", "#2563EB", "-", "^"),
+        ("old_pi_5pct", "PI cũ (+5%)", "#DC2626", "--", "x"),
+        ("guardrail_pi_5pct", "Guardrail PI (+5%)", "#059669", "-", "o"),
+    ]:
+        sub = h1[h1["policy"] == pol].sort_values("cluster_size")
+        ax.plot(sub["cluster_size"], sub["cost_savings_pct"], color=col, ls=ls, marker=mk, lw=2.0, ms=5.0, label=lbl)
+    ax.set_xticks(nodes)
+    ax.set_xlabel("Số nút Helios")
+    ax.set_ylabel("Tiết kiệm chi phí (%)")
+    ax.set_title("(b) I1: Tiết kiệm vùng 32–96n", fontsize=10.2)
+    ax.grid(True, alpha=0.28)
+    ax.legend(fontsize=7.4, loc="upper left")
+
+    # Panel (c): I2 drift Q1-Q4 tail amplitude recovery & MAE reduction
+    ax = axes[2]
+    xq = np.arange(len(df2))
+    w = 0.34
+    b1 = ax.bar(xq - w / 2, df2["static_top10_min"], width=w, color="#64748B", label="Tweedie tĩnh (tốp 10% dài)")
+    b2 = ax.bar(xq + w / 2, df2["rolling_top10_min"], width=w, color="#059669", label="Huấn luyện trượt nhân quả")
+    for bars in (b1, b2):
+        for bar in bars:
+            hv = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, hv + 10, f"{hv:.0f}", ha="center", va="bottom", fontsize=7.6)
+    ax.set_xticks(xq)
+    ax.set_xticklabels([f"{q}\n(MAE -{s-r:.1f}m)" for q, s, r in zip(df2["quarter"], df2["static_mae_min"], df2["rolling_mae_min"])], fontsize=8.0)
+    ax.set_ylabel("Trung bình dự báo tốp 10% (phút)")
+    ax.set_title("(c) I2: Cập nhật trượt nhân quả Q1–Q4", fontsize=10.2)
+    ax.set_ylim(0, 860)
+    ax.grid(True, axis="y", alpha=0.28)
+    ax.legend(fontsize=7.6, loc="upper left")
+
+    # Panel (d): I3 infrastructure faults + stragglers + spot revocations
+    ax = axes[3]
+    regs3 = ["clean_infra", "fault_mtbf24_strag5", "fault_mtbf12_strag10"]
+    rlbl3 = ["Sạch\n(0 lỗi)", "MTBF 24h\n5% strag\n2% Spot", "MTBF 12h\n10% strag\n5% Spot"]
+    x3 = np.arange(len(regs3))
+    w3 = 0.24
+    for idx, (pol, lbl, col) in enumerate([
+        ("catboost_tweedie", "CB-Tweedie (+5%)", "#2563EB"),
+        ("selective_hybrid_tweedie", "Lai Tweedie (+5%)", "#059669"),
+        ("star_wait", "Star-Wait (+5%)", "#D97706"),
+    ]):
+        vals = [float(df3[(df3["regime"] == r) & (df3["policy"] == pol)]["pareto_5pct"].iloc[0]) for r in regs3]
+        bars = ax.bar(x3 + (idx - 1) * w3, vals, width=w3, color=col, label=lbl)
+        for bar, val in zip(bars, vals):
+            ax.text(bar.get_x() + bar.get_width() / 2, val + 1.0, f"{val:.1f}", ha="center", va="bottom", fontsize=7.5)
+    ax.set_xticks(x3)
+    ax.set_xticklabels(rlbl3, fontsize=8.0)
+    ax.set_ylabel("Tiết kiệm Pareto +5% JCT (%)")
+    ax.set_title("(d) I3: Lỗi nút, straggler & thu hồi Spot", fontsize=10.2)
+    ax.set_ylim(0, 118)
+    ax.grid(True, axis="y", alpha=0.28)
+    ax.legend(fontsize=7.3, loc="upper right")
+    _save_fig(fig, "fig16_module_i_pi_drift_faults.png")
+
+
+def plot_fig17_module_j_pull_migration() -> None:
+    df_j = pd.read_csv(RESULTS_DIR / "j_pull_migration_full.csv")
+    df_j_test = df_j[df_j["split"] == "test"].copy()
+    he_base = pd.read_csv(RESULTS_DIR / "test_pareto.csv")
+    ph_base = pd.read_csv(RESULTS_DIR / "philly_pareto_test.csv")
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.8, 4.9), gridspec_kw={"wspace": 0.28})
+    fig.suptitle(
+        "Mô-đun J: Chuyển việc về khi cụm nội bộ có GPU trống (Pull-on-Free, 100% nhân quả)",
+        fontsize=11.4,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    def _plot_base(ax, base_df, pol, lbl, col, ls, lw, mk=None, zo=4):
+        s = base_df[base_df["policy"] == pol].sort_values("jct_increase_pct")
+        ax.plot(
+            s["jct_increase_pct"], s["cost_savings_pct"],
+            label=lbl, color=col, ls=ls, lw=lw,
+            marker=mk, ms=4.2 if mk else 0, zorder=zo,
+        )
+
+    def _plot_j_curve(ax, trace_name, regime_name, pol, lbl, col, ls, lw, mk, zo=8):
+        s = df_j_test[
+            (df_j_test["trace"] == trace_name)
+            & (df_j_test["regime"] == regime_name)
+            & (df_j_test["policy"] == pol)
+        ].sort_values("jct_increase_pct")
+        if s.empty:
+            return
+        if len(s) == 1:
+            ax.scatter(
+                s["jct_increase_pct"], s["cost_savings_pct"],
+                label=lbl, color=col, marker=mk, s=95,
+                edgecolors="#111827", linewidths=0.8, zorder=zo + 2,
+            )
+        else:
+            ax.plot(
+                s["jct_increase_pct"], s["cost_savings_pct"],
+                label=lbl, color=col, ls=ls, lw=lw,
+                marker=mk, ms=4.8, zorder=zo,
+            )
+
+    # Panel (a): Helios 64n
+    ax = axes[0]
+    _plot_base(ax, he_base, "oracle_compute", "Biết trước thật (Compute-Wait)", "#DC2626", "--", 2.0, None, 6)
+    _plot_base(ax, he_base, "star_wait", "Star-Wait gốc (lý tưởng)", "#D97706", ":", 2.1, "*", 5)
+    _plot_base(ax, he_base, "catboost_tweedie", "CB-Tweedie (0 thu hồi)", "#2563EB", "-.", 1.8, None, 5)
+    _plot_j_curve(ax, "helios", "ideal", "pull_tweedie_15m", "Pull-on-Free + Tweedie (lý tưởng)", "#111827", "-", 2.6, "o", 9)
+    _plot_j_curve(ax, "helios", "vm_boot2m_ovh2m1m", "pull_tweedie_15m", "Pull-on-Free + Tweedie (VM + 2p + 2p+1p/GPU)", "#0D9488", "-", 2.1, "s", 8)
+    _plot_j_curve(ax, "helios", "corr34_boot2m_ovh2m1m", "pull_tweedie_15m", "Pull-on-Free + Tweedie (33,9% đa GPU không dừng)", "#7C3AED", "--", 1.9, "^", 7)
+    _plot_j_curve(ax, "helios", "ideal", "pull_note_15m", "Pull-on-Free Không-TE (0% JCT, lý tưởng)", "#059669", "", 0, "P", 10)
+    ax.axvline(2.0, color="#94A3B8", ls=":", lw=1.0)
+    ax.axvline(5.0, color="#94A3B8", ls=":", lw=1.0)
+    ax.text(
+        3.4, 6.0,
+        "Tại +2% JCT (Helios 64n):\n"
+        "• Lý tưởng: 57,9% (Star-Wait: 44,1%)\n"
+        "• VM+phụ phí: 52,4% (Star-Wait: 34,2%)\n"
+        "• 33,9% không dừng: 41,3% (vs 4,7%)",
+        fontsize=7.3,
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0FDF4", edgecolor="#86EFAC", alpha=0.95),
+    )
+    ax.set_xlim(-0.3, 10.0)
+    ax.set_ylim(-2.0, 96.0)
+    ax.set_xlabel("Mức tăng JCT trung bình so với No-Wait (%)")
+    ax.set_ylabel("Tiết kiệm chi phí đám mây (%)")
+    ax.set_title("(a) Helios Venus (64 nút, s = 0,911)", fontsize=10.2)
+    ax.grid(True, ls="--", alpha=0.30)
+
+    # Panel (b): Philly 36n
+    ax2 = axes[1]
+    _plot_base(ax2, ph_base, "oracle_compute", "Biết trước thật (Compute-Wait)", "#DC2626", "--", 2.0, None, 6)
+    _plot_base(ax2, ph_base, "star_wait", "Star-Wait gốc (lý tưởng)", "#D97706", ":", 2.1, "*", 5)
+    _plot_base(ax2, ph_base, "catboost_tweedie", "CB-Tweedie (0 thu hồi)", "#2563EB", "-.", 1.8, None, 5)
+    _plot_j_curve(ax2, "philly", "ideal", "pull_tweedie_15m", "Pull-on-Free + Tweedie (lý tưởng)", "#111827", "-", 2.6, "o", 9)
+    _plot_j_curve(ax2, "philly", "vm_boot2m_ovh2m1m", "pull_tweedie_15m", "Pull-on-Free + Tweedie (VM + 2p + 2p+1p/GPU)", "#0D9488", "-", 2.1, "s", 8)
+    _plot_j_curve(ax2, "philly", "ideal", "pull_note_15m", "Pull-on-Free Không-TE (0% JCT, lý tưởng)", "#059669", "", 0, "P", 10)
+    ax2.axvline(2.0, color="#94A3B8", ls=":", lw=1.0)
+    ax2.axvline(5.0, color="#94A3B8", ls=":", lw=1.0)
+    ax2.text(
+        3.4, 2.0,
+        "Tại +2% JCT (Philly 36n):\n"
+        "• Lý tưởng: 26,4% (Star-Wait: 6,2%)\n"
+        "• VM+phụ phí: 24,3% (Biết thật: 15,8%)\n"
+        "• Không-TE (0% JCT): 25,6%",
+        fontsize=7.3,
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0FDF4", edgecolor="#86EFAC", alpha=0.95),
+    )
+    ax2.set_xlim(-0.3, 10.0)
+    ax2.set_ylim(-1.0, 36.0)
+    ax2.set_xlabel("Mức tăng JCT trung bình so với No-Wait (%)")
+    ax2.set_ylabel("Tiết kiệm chi phí đám mây (%)")
+    ax2.set_title("(b) Microsoft Philly (36 nút, s = 0,9125)", fontsize=10.2)
+    ax2.grid(True, ls="--", alpha=0.30)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.01), ncol=3, frameon=True, fontsize=7.6)
+    _save_fig(fig, "fig17_module_j_pull_migration.png")
+
+
 def main() -> None:
     _configure_matplotlib()
     ASSETS_A4.mkdir(parents=True, exist_ok=True)
@@ -1133,7 +1522,7 @@ def main() -> None:
     # Reproduction overlays (Ch2, all Figs 7-16)
     build_ch2_overlays()
 
-    # Experimental plots (Ch4, 11 figures)
+    # Experimental plots (Ch4, 17 figures: fig1..fig17)
     protocol = json.loads((RESULTS_DIR / "protocol.json").read_text(encoding="utf-8"))
     plot_fig1_pareto(pd.read_csv(RESULTS_DIR / "test_pareto.csv"))
     plot_fig2_load_sweep(pd.read_csv(RESULTS_DIR / "test_load_sweep.csv"), protocol["best_catboost_on_validation"])
@@ -1146,7 +1535,13 @@ def main() -> None:
     plot_fig9_adaptive_controller()
     plot_fig10_rigor_and_raw_trace()
     plot_fig11_cloud_vm_realism()
-    print(f"\nALL 22 A4 FIGURES GENERATED IN {ASSETS_A4}")
+    plot_fig12_module_e_tail_contention()
+    plot_fig13_module_f_cloud_market()
+    plot_fig14_module_g_heterogeneity()
+    plot_fig15_module_h_fairness_sla()
+    plot_fig16_module_i_pi_drift_faults()
+    plot_fig17_module_j_pull_migration()
+    print(f"\nALL 28 A4 FIGURES GENERATED IN {ASSETS_A4}")
 
 
 if __name__ == "__main__":
