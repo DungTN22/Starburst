@@ -1,0 +1,5 @@
+policy,n_jobs,cloud_cost,mean_jct_s,p90_jct_s,n_migrated,n_respills,n_rollbacks,avg_save_ms,avg_transfer_ms,avg_restore_ms,avg_ckpt_mb,continuity_ok_rate,gpu_device,cost_savings_pct,jct_increase_pct
+no_wait,40,222.13,6.708,24.083,0,0,0,0.0,0.0,0.0,0.0,100.0,NVIDIA GeForce RTX 2050,0.0,0.0
+tweedie_no_pull,40,211.45,7.037,26.561,0,0,0,0.0,0.0,0.0,0.0,100.0,NVIDIA GeForce RTX 2050,4.81,4.9
+star_wait_ckpt_res,40,226.601,7.613,28.162,18,6,0,67.87,80.78,36.61,14.53,100.0,NVIDIA GeForce RTX 2050,-2.01,13.49
+adaptive_pull_tweedie,40,179.066,7.066,26.823,5,0,1,64.11,72.67,32.11,14.53,100.0,NVIDIA GeForce RTX 2050,19.39,5.34

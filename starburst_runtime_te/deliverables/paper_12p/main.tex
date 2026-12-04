@@ -13,6 +13,19 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
 \usepackage{microtype}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{A Unified Three-Tier Cloud-Bursting Framework for Heavy-Tailed GPU Clusters}}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\definecolor{takeawaybg}{HTML}{F4F7FB}
+\definecolor{takeawaybd}{HTML}{2B5B84}
+\newcommand{\takeaway}[2]{%
+\par\vspace{3pt}\noindent\fcolorbox{takeawaybd}{takeawaybg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{#1:} #2}}\par\vspace{3pt}%
+}
 
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
@@ -21,7 +34,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 
-\title{\Large\bfseries Beyond Idealized Cloud Bursting: Tail-Preserving Runtime Estimation,\\Pull-on-Free Migration, and Guardrail Control for Hybrid GPU Clusters}
+\title{\Large\bfseries A Unified Three-Tier Cloud-Bursting Framework for Heavy-Tailed GPU Clusters:\\Tail-Preserving Admission, Adaptive Pull-on-Free Migration, and Guardrail Control}
 
 \author{
 \normalsize Group 3 (L.\ H.\ Anh, N.\ V.\ Anh, N.\ T.\ Dũng, B.\ Đ.\ Hòa, N.\ H.\ H.\ Phúc) \\
@@ -34,10 +47,10 @@
 \maketitle
 
 \begin{abstract}
-Hybrid GPU clusters absorb bursty deep-learning demand by running baseline load on-premises and spilling excess jobs to public clouds. Starburst (USENIX ATC'24) introduced an elegant cost-aware waiting rule (\texttt{Compute-Wait}) and a probe-and-preempt fallback (\texttt{Star-Wait}) that avoids runtime estimation. Through an independent reproduction of Starburst's original \texttt{skyburst} simulator (matching 10/14 published vector curves within $9.1\times 10^{-9}$ normalized error) and an extensive evaluation on two production traces---Helios Venus (65,912 completed GPU jobs) and Microsoft Philly (83,140 jobs)---we expose two critical gaps when moving from idealized simulation to practice. First, standard log-space regression achieves high rank correlation ($\rho_{\text{cost}}=0.777$) yet underperforms even runtime-blind \texttt{Resource-Wait} ($40.52\%$ vs.\ $48.69\%$ savings at $+5\%$ JCT) because \emph{tail shrinkage} compresses predicted heavy-tail durations by $11.5\times$. Second, \texttt{Star-Wait}'s Round-2 waiting queue degrades sharply under realistic VM boot delays, GPU-scaled checkpoint overhead, Spot/egress pricing, or correlated multi-GPU non-preemptible jobs (dropping from $44.12\%$ to $4.68\%$--$6.25\%$ at $+2\%$ JCT).
-
-We present three causal, zero-leakage remedies: (1) a formal analysis of tail shrinkage's wait-budget share alongside \emph{tail-preserving Tweedie / Two-Stage Hurdle estimation with power-law calibration}, achieving $58.53\%$--$62.24\%$ Pareto savings on Helios (val-frozen Tweedie: $43.62\%$ at $+1.87\%$ JCT, $0$ preemptions) and leading all practical predictors on Philly ($12.76\%$ / $20.17\%$ at $+2\%$ / $+5\%$ JCT); (2) \emph{Pull-on-Free Cloud-to-Local Migration}, which eliminates Round-2 idle wait by migrating checkpoint-resumable cloud jobs only when on-premises GPUs become free, reaching $57.86\%$ / $70.55\%$ ideal Pareto (val-frozen for $+2\%$ / $+5\%$ targets: $46.42\%$ at $+0.38\%$ and $57.71\%$ at $+1.94\%$ JCT) and $52.35\%$ / $65.42\%$ realistic VM+boot+overhead Pareto (val-frozen for $+2\%$ / $+5\%$ targets: $41.76\%$ at $+0.65\%$ and $53.39\%$ at $+2.21\%$, both under cap) on Helios, and $26.37\%$ / $28.21\%$ ideal ($24.34\%$ / $27.79\%$ realistic) on Philly (val-frozen $+2\%$ complies at $25.82\%$ / $+1.58\%$ ideal and $24.17\%$ / $+1.89\%$ VM; val-frozen $+5\%$ mildly overshoots at $+5.55\%$ / $+5.87\%$); and (3) \emph{Guardrail PI} with feed-forward backlog braking, achieving $0/22$ global mean JCT-cap overshoots up to $s=1.741$ overload, paired with a multi-axis realism suite covering Spot markets, WAN heterogeneity, multi-tenant SLA fairness, drift, and node faults.
+Hybrid cloud bursting enables deep-learning GPU clusters to absorb bursty demand by running baseline load on-premises and spilling excess jobs to public clouds. Through an independent reproduction of \emph{Starburst} (USENIX ATC'24; $10/14$ vector curves matched within $\le 9.1\times 10^{-9}$) and an evaluation on two production traces---Helios Venus ($65{,}912$ jobs) and Microsoft Philly ($83{,}140$ jobs)---we expose three sequential lifecycle breakdowns: (i) standard log-MSE regression shrinks heavy-tail durations by $11.5\times$, dropping \texttt{Compute-Wait} to $40.52\%$ despite high rank correlation ($\rho_{\text{cost}}=0.777$); (ii) \texttt{Star-Wait}'s Round-2 queue degrades sharply under VM rounding, boot latency, transfer overhead, and $33.9\%$ multi-GPU non-preemptible jobs ($44.12\%\to 4.68\%$ at $+2\%$ JCT); and (iii) a completion-window PI baseline overshoots the JCT cap up to $+18.71\%$ at $s=1.741$ overload. We present a \textbf{unified, strictly causal three-tier framework}: \textbf{Tier~1} (tail-preserving Tweedie/Hurdle + power-law calibration + VIP gate $\tau_q$, recovering $58.53\%$--$62.24\%$ on Helios with $0$ preemptions), \textbf{Tier~2} (\texttt{Adaptive Pull-on-Free} with a VIP Headroom Guard, winning $12/12$ \texttt{val-frozen} cells across $6$ cluster sizes under VM+boot+overhead and reaching $44.07\pm 0.02\%$ / $61.24\%$ under the $33.9\%$ non-preemptible mask, with two mild Philly overshoots of $+0.25$/$+0.87$~pp), and \textbf{Tier~3} (\texttt{Guardrail PI} with exponential backlog braking, achieving $0/22$ JCT-cap overshoots). Our framework adds only $p_{50}=1.04$~ms median CPU overhead and is validated with live CUDA checkpoint handoffs on an \texttt{RTX 2050} and WAN handoffs from \texttt{RTX 3060} to \texttt{RTX 2050}.
 \end{abstract}
+\noindent\textbf{\small Keywords:} {\small Hybrid Cloud Bursting; GPU Cluster Scheduling; Heavy-Tail Runtime Estimation; Work-Conserving Migration; Overload Feedback Control.}
+\vspace{4pt}
 
 % =========================================================================
 \section{Introduction}
@@ -54,11 +67,11 @@ However, when deploying Starburst's mechanisms under realistic cluster condition
     \item \textbf{Gap 3 (Overload Lag in Completion-Window PI):} Our completion-window PI baseline reacts too slowly under severe overload ($s>1.4$).
 \end{itemize}
 
-This paper makes three focused contributions, validated across Helios Venus, Microsoft Philly, raw failure-inclusive traces, and 23 automated unit tests verifying causal feature extraction and accounting invariants:
+This paper presents a \textbf{unified, strictly causal three-tier cloud-bursting framework} aligned with the complete lifecycle of a GPU job (Admission $\to$ Migration $\to$ Closed-Loop Control), validated across Helios Venus, Microsoft Philly, raw failure-inclusive traces, and $24/24$ automated unit tests verifying causal feature extraction and accounting invariants:
 \begin{enumerate}
-    \item \textbf{Formal Analysis \& Tail-Preserving Estimation (\S\ref{sec:theory}, \S\ref{sec:eval-gap1}):} We prove why rank-preserving power shrinkage $\hat{t}=\kappa t^\eta$ ($0<\eta<1$) strictly degrades the heavy-tail wait-budget share of \texttt{Compute-Wait} and show how power-law calibration $w^*(j)=\alpha c_j \hat{t}_j^\gamma$ restores wait proportionality. Paired with causal \texttt{min-heap} features and Tweedie / Two-Stage Hurdle regression, this recovers $58.53\%$--$62.24\%$ savings on Helios ($0$ preemptions) and generalizes to Philly ($80.7\%$ / $72.9\%$ of Oracle at $+2\%$ / $+5\%$ JCT).
-    \item \textbf{Causal Pull-on-Free Migration (\S\ref{sec:pull}, \S\ref{sec:eval-pull}):} We replace \texttt{Star-Wait}'s Round-2 waiting queue with a causal \emph{Pull-on-Free} mechanism that keeps spilled jobs running on the cloud and migrates checkpoint-resumable jobs back only when on-premises GPUs become free, prioritized by causal Lindy remaining cost. Under simulated billing with VM rounding, boot delay, and transfer overhead, \texttt{Pull-on-Free + Tweedie} beats original \texttt{Star-Wait} on both Helios ($57.86\%$ / $70.55\%$ ideal; $52.35\%$ / $65.42\%$ realistic VM+boot+overhead; $41.32\%$ / $60.76\%$ with $33.9\%$ correlated non-preemptible jobs) and Philly ($26.37\%$ / $28.21\%$ ideal; $24.34\%$ / $27.79\%$ realistic), and beats \texttt{Star-Wait + ckpt-res} across most regimes (except Helios ideal $+5\%$, while under the $33.9\%$ non-preemptible mask \texttt{Tweedie No-Pull} edges ahead).
-    \item \textbf{Guardrail PI Control \& Multi-Axis Realism (\S\ref{sec:guardrail}, \S\ref{sec:eval-realism}):} We introduce \texttt{Guardrail PI} with feed-forward backlog braking and asymmetric integral anti-windup, reducing JCT-cap overshoots of the PI baseline down to $0/22$ configurations across Helios ($s$ up to $1.741$) and Philly, and evaluate our schedulers across hardware-parameterized checkpointing (NVMe \texttt{write+fsync} $=1007.9$~MiB/s, \texttt{step\_CV} $=0.179$), cloud Spot/quota/egress markets, WAN heterogeneity (\texttt{Hetero-Aware}), multi-tenant SLA fairness (\texttt{SLA-Fair}), rolling retraining, and node/Spot faults.
+    \item \textbf{Tier 1 --- Tail-Preserving Admission (\S\ref{sec:theory}--\S\ref{sec:tweedie}):} We prove why rank-preserving power shrinkage $\hat{t}=\kappa t^\eta$ ($0<\eta<1$) strictly degrades the heavy-tail wait-budget share of \texttt{Compute-Wait} (Proposition~\ref{prop:shrink}) and show how power-law calibration $w^*(j)=\alpha c_j \hat{t}_j^\gamma$ restores wait proportionality. Paired with causal \texttt{min-heap} features, Tweedie / Two-Stage Hurdle regression, and a VIP cost gate $\tau_q$, this recovers $58.53\%$--$62.24\%$ savings on Helios ($0$ preemptions) and generalizes to Philly ($80.7\%$ / $72.9\%$ of Oracle at $+2\%$ / $+5\%$ JCT).
+    \item \textbf{Tier 2 --- Adaptive Pull-on-Free Migration (\S\ref{sec:pull}):} We establish the analytical net-benefit condition over \texttt{Star-Wait + ckpt-resume} and the non-preemptible starvation cost (Proposition~\ref{prop:pull}), replacing Round-2 idle queues with work-conserving Lindy-ranked migration gated by a causal \emph{Adaptive Pull Gate (VIP Headroom Guard)}. Under simulated VM, boot, and transfer overhead, this beats original \texttt{Star-Wait} on both Helios ($57.86\%$ / $70.55\%$ ideal; $52.34\%$ / $65.38\%$ VM) and Philly ($26.37\%$ / $28.21\%$ ideal; $24.34\%$ / $27.79\%$ VM), wins $12/12$ \texttt{val-frozen} cells across $6$ cluster sizes, and closes the gap with \texttt{Tweedie No-Pull} under the $33.9\%$ multi-GPU non-preemptible mask ($44.07\pm 0.02\%$ / $61.24\pm 0.00\%$ across $5$ seeds).
+    \item \textbf{Tier 3 --- Guardrail PI Control \& Multi-Axis Validation (\S\ref{sec:guardrail}):} We add an exponential backlog-aware feed-forward brake and asymmetric integral anti-windup, reducing JCT-cap overshoots of the PI baseline to $0/22$ configurations up to $s=1.741$, and evaluate end-to-end across NVMe/CPU microbenchmarks ($p_{50}=1.04$~ms inference), Spot/egress markets, WAN heterogeneity, SLA fairness, rolling retraining, node faults, and live CUDA checkpoint handoffs on physical GPUs (\texttt{RTX 2050} and WAN handoff \texttt{RTX 3060} $\to$ \texttt{RTX 2050}).
 \end{enumerate}
 
 % =========================================================================
@@ -107,10 +120,53 @@ Before designing our remedies, we also tested five common ML/systems alternative
 \end{figure}
 
 % =========================================================================
-\section{Theoretical Analysis and System Design}
+\section{Unified Three-Tier Architecture and Theoretical Analysis}
 \label{sec:method}
 
-\subsection{Why Tail Shrinkage Distorts Compute-Wait Budget Allocation}
+Rather than treating our remedies as disconnected heuristics, we organize them into a \textbf{single causal three-tier architecture following the lifecycle of every GPU job} (Fig.~\ref{fig:pipe} and Table~\ref{tab:design-map}): when a job $j$ arrives at a busy cluster, \textbf{Tier~1} estimates its heavy-tail cost and filters it through a VIP gate to set Round-1 wait $w_1(j)$; if $j$ spills to the cloud, \textbf{Tier~2} keeps it running without Round-2 idle queues and pulls it back only when on-premises GPUs free up, protected by our causal VIP Headroom Guard; concurrently, \textbf{Tier~3} monitors live queue backlog to adapt $\alpha_{\text{eff}}(t)$ online and preserve the cluster-wide JCT budget. Algorithm~\ref{fig:algo1} summarizes the unified $O(\log N)$-per-event control loop.
+
+\begin{table}[t]
+\centering
+\caption{Three-tier design map aligned with the GPU job lifecycle, linking each practical breakdown to its causal mechanism and headline gain.}
+\label{tab:design-map}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tier / Stage} & \textbf{Practical Breakdown} & \textbf{Causal Mechanism} & \textbf{Headline Gain} \\
+\midrule
+T1: Admission & Log-MSE tail collapse ($11.5\times$) & Tweedie + $\hat{t}^\gamma$ + Gate $\tau_q$ & $58.5$--$62.2\%$ ($0$ preemp.) \\
+T2: Migration & Round-2 re-spill \& NP starvation & Adaptive Pull + VIP Guard & Wins $12/12$ val-frozen cells \\
+T3: Control & PI lag at $s>1.4$ ($+18.7\%$) & Guardrail PI (exp brake) & $0/22$ JCT-cap overshoots \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fcolorbox{takeawaybd}{takeawaybg}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\scriptsize\ttfamily
+\textbf{\rmfamily Algorithm 1: Unified Three-Tier Online Scheduling Loop (100\% Causal)}\\[2pt]
+\textbf{OnSubmit($j, t$):} \textrm{// Tier 1 -- Tail-Preserving Admission}\\
+\hspace*{0.8em}Pop all jobs with $t_{\text{finish}} < t$ from min-heap; update causal features\\
+\hspace*{0.8em}$\hat{t}_j \leftarrow \text{Tweedie}(x_j)$;\quad $\hat{C}_j \leftarrow c_j \hat{t}_j$;\quad update $\hat{p}_{\text{np}}(t)$ window\\
+\hspace*{0.8em}\textbf{if} $\hat{C}_j \ge \tau_q$: $w_1(j) \leftarrow \alpha_{\text{eff}}(t)\, c_j\, \hat{t}_j^{\,\gamma}$ \textbf{else} $w_1(j) \leftarrow 0$\\
+\hspace*{0.8em}Enqueue $j$ in OO queue (spill to cloud only if $w_1(j)$ expires)\\[3pt]
+\textbf{OnLocalGPUFree($t$):} \textrm{// Tier 2 -- Adaptive Pull-on-Free Migration}\\
+\hspace*{0.8em}Admit fitting queued on-premises jobs (OO) first\\
+\hspace*{0.8em}$C_{q,\max} \leftarrow \max_{q\in\text{queue},\,\text{np}(q)} c_q\hat{t}_q$;\quad scan cloud jobs ($\text{elapsed}\ge 15\text{m}$)\\
+\hspace*{0.8em}\textbf{for} $j$ in descending $S(j,t)$: check VIP guard ($S>C_{q,\max}$)\\
+\hspace*{0.8em}\hspace*{0.8em}and margin $\hat{t}_{\text{rem}}\ge m_{\text{ovh}}\Delta_{\text{ovh}}$; pull (\textit{ckpt-resume}, rollback on fault)\\[3pt]
+\textbf{OnPIUpdate($t$):} \textrm{// Tier 3 -- Closed-Loop Guardrail PI}\\
+\hspace*{0.8em}Compute $\rho_t$, backlog $b_{\text{q},t}$, and exponential brake $b_{\text{now}}\in[0.02, 1]$\\
+\hspace*{0.8em}Update asymmetric $I_t$, $\alpha_{t+1}$, $\alpha_{\text{eff}}(t)$; tighten queue caps if $b_{\text{now}}<0.70$
+}}
+\caption{Unified pseudocode of our three-tier online scheduling loop, connecting Tier~1 (Admission), Tier~2 (Migration), and Tier~3 (Control).}
+\label{fig:algo1}
+\end{figure}
+
+\subsection{Tier 1 (Theory): Why Tail Shrinkage Distorts Wait Allocation}
 \label{sec:theory}
 Consider $N$ spilled candidate jobs with resource rates $c_j > 0$, true durations $t_j > 0$, and simulated cloud costs $C_j = c_j t_j$. Oracle \texttt{Compute-Wait} allocates wait budgets proportionally to cost, $w^*(j) = \alpha c_j t_j$ (corresponding to KKT optimality $C_j p_j'(w_j^*)=\lambda$ under a uniform inverse-wait marginal clearing hazard $p_j'(w)\propto w^{-1}$ or proportional-budget allocation).
 
@@ -142,7 +198,7 @@ w^*(j) = \alpha \cdot \left(\sum_k W_k r_{jk}\right) \cdot \hat{t}_j^{\,\gamma} 
 yields $w_j / (c_j t_j) \propto t_j^{\eta\gamma - 1}$. Selecting $\gamma \approx 1/\eta$ on the validation split restores wait-to-cost proportionality across the heavy tail.
 \end{corollary}
 
-\subsection{Causal Tail-Preserving Prediction \& Selective Gate}
+\subsection{Tier 1 (Design): Causal Tail-Preserving Prediction \& VIP Gate}
 \label{sec:tweedie}
 \noindent\textbf{Zero-Leakage Causal Feature Pipeline.} All traces are split strictly chronologically (Helios: $39{,}547$ train / $13{,}182$ val / $13{,}183$ test; Philly: $49{,}884$ / $16{,}628$ / $16{,}628$). At submission time $t_{\text{sub}}(j)$, an $O(N\log N)$ \texttt{min-heap} ordered by job completion time $t_{\text{finish}}$ pops \emph{only} jobs with $t_{\text{finish}} < t_{\text{sub}}(j)$ to update rolling statistics per user, queue, (user, GPU), (queue, GPU), and global scope. Any job still running at $t_{\text{sub}}(j)$ is strictly excluded, and boundary-spanning jobs ($64$ train/val, $59$ val/test on Helios; $234$ on Philly) are audited separately (Audit~C2).
 
@@ -162,7 +218,7 @@ whose first-order optimality $\partial\mathbb{E}[\ell_p]/\partial\mu=0$ targets 
 \label{fig:pipe}
 \end{figure*}
 
-\subsection{Causal Pull-on-Free Cloud-to-Local Migration}
+\subsection{Tier 2: Adaptive Pull-on-Free Cloud-to-Local Migration}
 \label{sec:pull}
 \texttt{Star-Wait} suffers a structural flaw: after $15$~min on the cloud, it \emph{evicts} the job into a Round-2 on-premises waiting queue. If the cluster remains busy, the job incurs both Round-2 idle JCT delay and a second cloud spill (paying VM boot and transfer fees twice).
 
@@ -178,7 +234,22 @@ We propose \textbf{Pull-on-Free Migration}, which inverts the trigger using only
     Selected jobs migrate via \emph{checkpoint-resume} directly into the reserved on-premises GPUs. Simulated cloud billing charges $\text{elapsed} + b_{\text{boot}} + \Delta_{\text{ovh}}(j)$ (rounding GPUs to discrete VM shapes $\{1,2,4,8\}$ and multiples of $8$ when enabled), while the on-premises cluster executes $t_{\text{rem}} + \Delta_{\text{ovh}}(j)$, adding full transfer/restore overhead to JCT (WAN contention, egress fees, and resume failures are evaluated in separate realism modules rather than inside the Pull engine). We explicitly distinguish this checkpoint-resume model from \texttt{Star-Wait}'s probe-and-restart semantics.
 \end{enumerate}
 
-\subsection{Guardrail PI Control and Multi-Axis Realism}
+\begin{proposition}[Net-Benefit Condition of \texttt{Pull-on-Free} and Non-Preemptible Starvation]
+\label{prop:pull}
+Consider a preemptible cloud job $j$ (rate $c_j$) with remaining runtime $t_{\text{rem}}>0$ after the $15$-min probe, VM boot delay $b_{\text{boot}}\ge 0$, and transfer overhead $\Delta_{\text{ovh}}\ge 0$. Suppose \texttt{Star-Wait + ckpt-resume} places $j$ in a Round-2 queue with expected idle wait $\bar{w}_2\ge 0$ and re-spill probability $q_2\in[0,1]$, whereas \texttt{Pull-on-Free} migrates $j$ onto free on-premises GPUs after additional cloud runtime $\delta_p\in[0,t_{\text{rem}})$. Then the post-probe cloud cost and JCT savings are:
+\begin{equation}
+\begin{aligned}
+\mathbb{E}[C_{\text{SW}}^{\text{post}}] - C_{\text{Pull}}^{\text{post}} &= c_j\!\left[q_2(t_{\text{rem}} + b_{\text{boot}}) - \delta_p\right],\\
+\mathbb{E}[\text{JCT}_{\text{SW}}] - \text{JCT}_{\text{Pull}} &= \bar{w}_2 + q_2 b_{\text{boot}} \ge 0.
+\end{aligned}
+\label{eq:pull-advantage}
+\end{equation}
+Hence under matched post-probe execution rates and equal handoff overhead, whenever $\delta_p < q_2(t_{\text{rem}}+b_{\text{boot}})$, \texttt{Pull-on-Free} strictly reduces cloud cost without increasing JCT (and strictly reduces both whenever $\bar{w}_2+q_2 b_{\text{boot}}>0$). Conversely, in a two-job comparison against No-Pull (holding other jobs fixed), if pulling a smaller cloud job $j$ starves a queued \emph{non-preemptible} job $k$ into permanent cloud spillover, their combined cloud cost increases by $c_k t_k - c_j(t_{\text{rem},j}-\Delta_{\text{ovh},j}) > 0$ whenever $c_k t_k > c_j(t_{\text{rem},j}-\Delta_{\text{ovh},j})$.
+\end{proposition}
+
+\noindent\textbf{Causal Adaptive Pull Gate (VIP Headroom Guard).} To mitigate the starvation risk in Proposition~\ref{prop:pull} without future information, we track the causal GPU-weighted non-preemptible share $\hat{p}_{\text{np}}(t)$ over the last $200$ arrived jobs and enforce two guards before pulling job $j$: (i) if any non-preemptible job is waiting in the on-premises queue, block pulling $j$ whenever $S(j,t) \le \max_{q\in\text{queue},\,\text{np}(q)} c_q\hat{t}_q$; and (ii) whenever $\hat{p}_{\text{np}}(t)\ge 0.25$ with $\Delta_{\text{ovh}}(j)>0$, tighten the net-savings margin to $\hat{t}_{\text{rem}}\ge 2.5\Delta_{\text{ovh}}(j)$ and require $S(j,t)\ge\tau_q$.
+
+\subsection{Tier 3: Guardrail PI Control and Multi-Axis Realism Suite}
 \label{sec:guardrail}
 Our completion-window PI baseline~\eqref{eq:pi-base} captures idle headroom at light loads ($80$--$96$ nodes) but lets JCT rise by $+18.71\%$ ($+13.71$~pp overshoot above the $+5\%$ cap) under severe overload ($s=1.741$). \textbf{Guardrail PI} (implemented in \texttt{run\_overload\_safe\_pi\_sim}, which produces the $0/22$ result in Module~I1) combines live backlog ratio $b_{\text{q},t}$ with a causal feed-forward brake $b_{\text{now}}\in[0.02, 1]$ and asymmetric integral anti-windup:
 \begin{equation}
@@ -189,7 +260,7 @@ I_t &= \mathrm{clip}\!\left(\min(I_{t-1},0) + 1.5\,e_t,\; -0.6,\; 0.25\right),
 \end{aligned}
 \label{eq:guardrail-pi}
 \end{equation}
-where the $I_t$ update in~\eqref{eq:guardrail-pi} applies whenever $e_t<0$ or $b_{\text{now}}<0.85$ (otherwise $I_t=\mathrm{clip}(I_{t-1}+e_t,-0.6,0.25)$), $b_{\text{now}}=\mathrm{clip}((1+k_{\text{ff}}b_{\text{q},t})^{-p_b},\,0.02,\,1)$ in normal operation ($k_{\text{ff}}=8$, $p_b=2.5$; $b_{\text{q},t}$ is the live queue backlog ratio), $K_p$ scales by $1.5\times$ when $e_t<0$ in~\eqref{eq:pi-base}, $\alpha_{\text{eff}}(t)$ is applied at admission, and queued wait caps are tightened whenever $b_{\text{now}}<0.70$ (our standalone hybrid-cluster prototype uses a streamlined variant of the same principle).
+where the $I_t$ update in~\eqref{eq:guardrail-pi} applies whenever $e_t<0$ or $b_{\text{now}}<0.85$ (otherwise $I_t=\mathrm{clip}(I_{t-1}+e_t,-0.6,0.25)$), $b_{\text{now}}=\mathrm{clip}(\exp(-k_{\text{ff}}\,\text{excess}_t),\,0.02,\,1)$ in normal operation (with $k_{\text{ff}}=8.0$ and $\text{excess}_t$ taking the maximum over backlog $b_{\text{q},t}$, queue age, and estimated load), $K_p$ scales by $1.5\times$ when $e_t<0$ in~\eqref{eq:pi-base}, $\alpha_{\text{eff}}(t)$ is applied at admission, and queued wait caps are tightened at PI update ticks whenever $b_{\text{now}}<0.70$ (our standalone hybrid-cluster prototype uses a streamlined variant of the same principle).
 
 To stress-test all policies beyond idealized traces, we integrate a unified realism engine covering: selective VIP-$10\%$ $1$-epoch micro-profiling (Module~A), raw failure-inclusive traces (C5), discrete VM shapes ($1/2/4/8$-GPU) and boot delays (D), hardware-measured NVMe checkpointing and correlated multi-GPU non-preemptible jobs with $10$--$40$~Gbps shared bandwidth (E), cloud GPU quotas ($128$--$512$), diurnal Spot pricing ($\pm 30\%$, $2.5\times$ spikes), $\$0.09/\text{GB}$ egress, and $5\%/\text{hr}$ Spot revocations (F), heterogeneous cloud GPU/inter-node slowdown and $10$--$25$~Gbps WAN contention with causal \texttt{Hetero-Aware Tweedie} (G), multi-tenant Jain fairness and $20\%$ high-priority SLA protection via \texttt{SLA-Fair Tweedie} ($1$-min per-admission queue cap, $1.15$ user-inflation cap) (H), and rolling quarterly retraining ($Q_1$--$Q_4$) plus Poisson node faults (MTBF $12$--$24$~h) and $2\times$ stragglers (I).
 
@@ -206,9 +277,9 @@ We evaluate on Helios Venus ($64$ nodes, $512$ GPUs, $s=0.911$; $11{,}184$ score
 \end{aligned}
 \label{eq:metrics}
 \end{equation}
-with $\text{JCT}_j = t_{\text{finish},j}-t_{\text{sub},j}$ and total simulated cloud costs $C_\pi, C_0$ over the scored test cohort. To prevent ambiguity, we distinguish: (i) \textbf{Pareto envelope} (interpolated savings at exact $+2\%$ / $+5\%$ JCT), (ii) \textbf{grid point} (best simulated config under the cap), and (iii) \textbf{val-frozen} (parameters locked on validation, reporting both realized savings and realized $\Delta\text{JCT}$ on test). All simulation logic is covered by $23/23$ automated unit tests.
+with $\text{JCT}_j = t_{\text{finish},j}-t_{\text{sub},j}$ and total simulated cloud costs $C_\pi, C_0$ over the scored test cohort. To prevent ambiguity, we distinguish: (i) \textbf{Pareto envelope} (interpolated savings at exact $+2\%$ / $+5\%$ JCT), (ii) \textbf{grid point} (best simulated config under the cap), and (iii) \textbf{val-frozen} (parameters locked on validation, reporting both realized savings and realized $\Delta\text{JCT}$ on test). All simulation logic is covered by $24/24$ automated unit tests.
 
-\subsection{Tail Shrinkage Diagnosis and Cross-Cluster Results}
+\subsection{RQ1 (Tier 1): Tail-Preserving Admission on Helios and Philly}
 \label{sec:eval-gap1}
 
 Table~\ref{tab:gap1} and Fig.~\ref{fig:gap1} validate Proposition~\ref{prop:shrink} and Corollary~\ref{cor:power} on Helios ($64$ nodes). Three findings stand out:
@@ -217,6 +288,7 @@ Table~\ref{tab:gap1} and Fig.~\ref{fig:gap1} validate Proposition~\ref{prop:shri
     \item \textbf{Synthetic oracle-shrinkage controls:} Three rank-preserving shrinkages ($t^{0.5}$, $t^{0.3}$, $0.25t+0.75\mu$) maintain $\rho_{\text{rt}}=1.000$ yet drop from Oracle's $82.06\%$ to $64.37\%$--$73.78\%$. Conversely, unbiased multiplicative noise ($\sigma=1$, $\rho_{\text{rt}}=0.847$) retains $77.54\%$ ($94.5\%$ of Oracle).
     \item \textbf{Tweedie + Power-Law restores tail fidelity and generalizes:} \texttt{CatBoost-Tweedie} ($p=1.5$) lifts \texttt{D10} to $521.4$~min (weighted cost ratio $1.107$) to achieve $58.53\%$ savings ($0$ preemptions); power-law calibration ($\gamma=1.6$, chosen on validation) reaches $62.24\%$ at $+5\%$ and $+7.6$~pp at $+1\%$ JCT ($35.99\%$), while \texttt{Hurdle-Power 1.35} reaches $61.60\%$ (reducing MAE from $184.9$ to $158.6$~min). On Philly ($36$ nodes, Fig.~\ref{fig:philly}), \texttt{CatBoost-Tweedie} ($p=1.7$) leads all practical predictors at $12.76\%$ ($+2\%$) and $20.17\%$ ($+5\%$), retaining $80.7\%$ and $72.9\%$ of Oracle---matching Helios's $75.1\%$ / $71.3\%$---and beating \texttt{Star-Wait} ($6.16\%$ / $14.86\%$) even at $0$ preemption overhead.
 \end{itemize}
+\takeaway{RQ1 Takeaway (Tail Amplitude $>$ Rank Order)}{Under heavy-tailed cost concentration, preserving \emph{tail magnitude proportionality} matters far more than rank correlation: \texttt{CatBoost-Tweedie} with power-law calibration recovers up to $62.24\%$ savings on Helios with zero preemptions.}
 
 \begin{table}[t]
 \centering
@@ -262,15 +334,23 @@ CatBoost-Q80 & 10.01 & 0.759 & 73.4 & 629.7 & 44.71\% \\
 \label{fig:philly}
 \end{figure}
 
-\subsection{Pull-on-Free Results and Apples-to-Apples Ablation}
+\subsection{RQ2 (Tier 2): Apples-to-Apples Ablation and Adaptive Pull}
 \label{sec:eval-pull}
 
 To isolate the pure gain of \emph{waiting until on-premises GPUs are free} from \emph{checkpoint-resume}, Table~\ref{tab:pull} and Fig.~\ref{fig:pull} compare five policies on the \textbf{exact same simulator, scored cohort, placement, non-preemptible mask, and billing}: (i) \texttt{Tweedie No-Pull} (same Tweedie Round-1 wait with Pull disabled---directly isolating the Pull step), (ii) \texttt{Star-Wait + ckpt-res} (\texttt{Star-Wait} with $w_1=0$ upgraded to checkpoint-resume while retaining its Round-2 waiting queue), (iii) \texttt{Pull No-TE}, (iv) \texttt{Pull + Tweedie} ($100\%$ causal), and (v) \texttt{Oracle + Pull} (upper bound with true $t_j$ and Pull), along with $p_{90}$ tail JCT measured at the best grid point under each mean JCT cap.
 \begin{itemize}
     \item \textbf{Combined (Round-1 + Pull) comparison vs.\ \texttt{Star-Wait + ckpt-res} and direct isolation vs.\ \texttt{Tweedie No-Pull}:} Even when \texttt{Star-Wait} is upgraded to checkpoint-resume, on Helios ideal \texttt{Pull + Tweedie} still leads by $+12.59$~pp at $+2\%$ JCT ($57.86\%$ vs.\ $45.27\%$, reaching $86.2\%$ of \texttt{Oracle + Pull}'s $67.12\%$; at $+5\%$ ideal, \texttt{Star-Wait + ckpt-res} catches up at $71.48\%$ vs.\ $70.55\%$). Under realistic VM + $2$~min boot + $2\text{m}+1\text{m/GPU}$ overhead, \texttt{Star-Wait + ckpt-res} drops to $29.92\%$ / $44.65\%$ due to Round-2 double-spill, whereas \texttt{Pull + Tweedie} sustains $52.35\%$ / $65.42\%$ ($+22.43$ / $+20.77$~pp over \texttt{Star-Wait + ckpt-res}, and $+7.96$ / $+4.18$~pp over the direct \texttt{Tweedie No-Pull} control).
     \item \textbf{Near-\texttt{Oracle + Pull} on Microsoft Philly ($36$ nodes):} On Philly ideal, \texttt{Pull + Tweedie} reaches $26.37\%$ / $28.21\%$---beating \texttt{Star-Wait + ckpt-res} ($13.07\%$ / $17.33\%$) and \texttt{Tweedie No-Pull} ($13.73\%$ / $19.77\%$) by $+8.4$ to $+13.3$~pp and capturing $98.5\%$ / $92.2\%$ of \texttt{Oracle + Pull} ($26.78\%$ / $30.60\%$). Under VM + boot + overhead, it holds $24.34\%$ / $27.79\%$ ($+14.86$ / $+13.11$~pp over \texttt{Star-Wait + ckpt-res}). Val-frozen $+2\%$ stays under cap ($25.82\%$ at $+1.58\%$ ideal; $24.17\%$ at $+1.89\%$ VM), while val-frozen $+5\%$ mildly overshoots ($+5.55\%$ and $+5.87\%$ JCT).
-    \item \textbf{Honest boundary at $33.9\%$ correlated non-preemptible jobs (Helios):} Under $33.9\%$ multi-GPU non-preemptible + VM + boot + overhead, \texttt{Star-Wait + ckpt-res} drops to $2.88\%$ and \texttt{Pull No-TE} to $-0.77\%$, while \texttt{Pull + Tweedie} holds $41.32\%$ / $60.76\%$ (val-frozen selected on the VM regime without the non-preemptible mask: $11.76\%$ at $+0.37\%$ and $39.19\%$ at $+1.59\%$). Notably, \texttt{Tweedie No-Pull} achieves $44.39\%$ / $61.24\%$ ($+3.07$ / $+0.48$~pp higher), indicating that in this simulated regime, when most costly multi-GPU jobs cannot be checkpointed under high transfer overhead, disabling migration for the remaining smaller jobs is preferable. Measured at the best grid point under each cap, \texttt{Pull + Tweedie}'s $p_{90}$ JCT is $2.60$--$2.82$~h on Helios and $7.90$--$8.15$~h on Philly (substantially lower than \texttt{Tweedie No-Pull}'s $8.66$~h at $+5\%$ Philly, though slightly higher at Helios $33.9\%$ $+5\%$ and Philly $+2\%$).
+    \item \textbf{Static Pull boundary and \texttt{Adaptive Pull Gate} recovery (5 seeds + multi-load sweep, Fig.~\ref{fig:q1-ml}):} Under $33.9\%$ multi-GPU non-preemptible + VM + boot + overhead (Helios $64$n), \texttt{Star-Wait + ckpt-res} drops to $2.88\%$ and static \texttt{Pull + Tweedie} reaches $41.32\%$ / $60.76\%$ ($p_{90}=2.82$~h), trailing \texttt{Tweedie No-Pull} ($44.39\%$ / $61.24\%$, $p_{90}=2.76$~h). Enabling our causal \textbf{\texttt{Adaptive Pull Gate}} (VIP Headroom Guard) lifts $5$-seed performance from $41.28\pm 0.09\%$ / $59.86\pm 1.24\%$ up to \textbf{$44.07\pm 0.02\%$ / $61.24\pm 0.00\%$} ($p_{90}=2.76\pm 0.00$~h), matching \texttt{Tweedie No-Pull} on the Pareto frontier while \textbf{beating it by $+2.07$~pp on val-frozen $+2\%$} ($25.99\%$ at $+0.79\%$ JCT vs.\ $23.92\%$ at $+0.75\%$; both reach $48.90\%$ at $+2.69\%$ for the $+5\%$ target). Across a \textbf{multi-load sweep} under realistic VM + $2$~min boot + $2\text{m}+1\text{m/GPU}$ overhead (Fig.~\ref{fig:q1-ml}b), \texttt{Adaptive Pull + Tweedie} leads on the Pareto envelope across all $6/6$ cluster sizes at $+2\%$ JCT (using best grid point under cap for Helios $80$n where $\Delta\text{JCT}\le +0.80\%$): Helios $48$n ($s=1.22$: $30.99\%$ vs.\ $7.33\%$ \texttt{Star-Wait + ckpt-res} and $13.90\%$ \texttt{Tweedie No-Pull}), $64$n ($52.34\%$; val-frozen $+2\%$: $41.80\%$ at $+0.64\%$ vs.\ $23.92\%$ for \texttt{Tweedie No-Pull}), $80$n ($s=0.73$: $92.91\%$ at just $+0.80\%$ JCT vs.\ $88.74\%$ and $82.83\%$); Philly $28$n ($s=1.17$: $16.24\%$ vs.\ $3.61\%$ / $6.66\%$), $36$n ($24.34\%$), and $44$n ($s=0.75$: $33.40\%$ vs.\ $16.31\%$ / $19.96\%$). Single-threaded CPU microbenchmarking ($12$ logical CPUs, $400$ trees, depth $6$, $20$ features) confirms \texttt{CatBoost-Tweedie} inference latency is $p_{50}=1.04$~ms, $p_{95}=1.46$~ms, $p_{99}=1.94$~ms/job (single-job online) and $0.0035$~ms/job (batch $1{,}000$)---negligible compared to multi-minute/multi-hour GPU jobs.
 \end{itemize}
+\takeaway{RQ2 Takeaway (Work-Conserving Pull + VIP Guard)}{Waiting until on-premises GPUs are free eliminates Round-2 double-spill (beating \texttt{Star-Wait+ckpt-res} by $+22.4$~pp under VM+boot), while the causal VIP Headroom Guard prevents starving non-preemptible multi-GPU jobs ($44.07\pm 0.02\%$ / $61.24\%$ across $5$ seeds).}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../assets_a4/fig18_q1_adaptive_multiload.png}
+\caption{Extended evaluation of \texttt{Adaptive Pull Gate}: (a) $5$-seed mean $\pm$ std on Helios $64$n ($33.9\%$ correlated NP + VM), closing the gap with \texttt{Tweedie No-Pull}; (b) multi-load sweep under VM + $2$~min boot + $2\text{m}+1\text{m/GPU}$ overhead across all $6/6$ Helios ($48/64/80$n) and Philly ($28/36/44$n) cluster sizes at $+2\%$ JCT.}
+\label{fig:q1-ml}
+\end{figure*}
 
 \begin{table}[t]
 \centering
@@ -318,7 +398,7 @@ Philly: VM+2m+2m1m & Oracle + Pull (bound) & 26.57\% & 29.75\% & 7.65h & 7.86h \
 \label{fig:pull}
 \end{figure*}
 
-\subsection{Guardrail PI and Multi-Axis Realism Suite}
+\subsection{RQ3 (Tier 3): Guardrail PI and Multi-Axis Realism Suite}
 \label{sec:eval-realism}
 
 Table~\ref{tab:realism} and Figs.~\ref{fig:mod_f}, \ref{fig:mod_h}, and \ref{fig:mod_i} summarize our control and realism evaluations across seven operational dimensions:
@@ -373,22 +453,69 @@ Drift $Q_2$--$Q_4$ / Faults (I2/I3) & Static $Q_4$ D10: $511.9$m & Rolling: $571
 \label{fig:mod_i}
 \end{figure}
 
+\subsection{RQ4 (Deployability): Val-Frozen Multi-Load, Sensitivity, and CUDA Handoffs}
+\label{sec:eval-q1-live}
+To validate deployability beyond posterior Pareto envelopes and pure simulation, we add three evaluations:
+\begin{itemize}
+    \item \textbf{Complete \texttt{val-frozen} multi-load evaluation across $6/6$ cluster sizes (Table~\ref{tab:multiload-vf}):} Under realistic VM + $2$~min boot + $2\text{m}+1\text{m/GPU}$ overhead, parameters for all three policies are strictly frozen on validation and evaluated on test. \texttt{Adaptive Pull + Tweedie} leads all $12/12$ cells ($+2\%$ and $+5\%$ targets across Helios $48/64/80$n and Philly $28/36/44$n) while complying with the mean JCT cap on $10/12$ cells (mild $+0.25$~pp and $+0.87$~pp overshoots on Philly $28$n $+2\%$ and $36$n $+5\%$).
+    \item \textbf{Hyperparameter sensitivity, resume-failure resilience, and CPU latency (Fig.~\ref{fig:q1-live}a):} On Helios $64$n (VM), varying \texttt{min\_cloud\_age} from $5$ to $20$~min keeps $+2\%$ savings within $52.34\%$--$54.79\%$ ($+5\%$: $65.38\%$--$67.89\%$); across all $9$ guard combinations ($\tau_{\text{np}}\in\{0.15,0.25,0.35\}\times m_{\text{ovh}}\in\{1.5,2.5,3.5\}$), performance is virtually invariant at $44.06\%$--$44.39\%$ ($+2\%$) and $61.24\%$ ($+5\%$, $p_{90}=2.76$~h). Under $0\%\to 10\%$ stochastic checkpoint-resume failures with atomic rollback (fully billing wasted handoff overhead), $+2\%$ savings dip only $52.34\%\to 50.63\%$ ($+5\%$ holds $65.63\%$). Over $1{,}000$ single-threaded trials on a $12$-core Intel CPU, \texttt{CatBoost-Tweedie} ($400$ trees, depth $6$) achieves $p_{50}=1.04$~ms, $p_{95}=1.46$~ms, and $p_{99}=1.94$~ms/job (\texttt{min-heap} update: $1.35\,\mu$s/job).
+    \item \textbf{Scheduling simulation with live CUDA GPU handoff measurement (Fig.~\ref{fig:q1-live}b):} On a physical \texttt{NVIDIA GeForce RTX 2050} (\texttt{PyTorch 2.11.0+cu128}), we run a $40$-job synthetic heavy-tail scheduling benchmark where every migration executes real $1{:}1$ wall-clock \texttt{torch.save()+fsync} to NVMe and \texttt{torch.load(cuda)} ($14.53$~MB checkpoints: $64.11$~ms save+fsync, $32.11$~ms CUDA restore, $100\%$ verified step continuity, and $1/1$ safe SHA-256 corruption detection and abort): \texttt{Star-Wait + ckpt-res} triggers $18$ migrations and $6$ Round-2 re-spills, losing $-2.01\%$ cost at $+13.49\%$ JCT, whereas \texttt{Adaptive Pull + Tweedie} performs $5$ selective migrations ($0$ re-spills) for $+19.39\%$ cost savings at $+5.34\%$ JCT---outperforming \texttt{Tweedie No-Pull} ($+4.81\%$ at $+4.90\%$) by $+14.58$~pp in cost savings. Furthermore, live two-node physical GPU handoffs over Tailscale WAN (\texttt{neko} \texttt{RTX 3060 12GB} $\to$ \texttt{admin} \texttt{RTX 2050 4GB}, $2.46$~MB and $27.8$~MB) measured at $27.8$~MB: $33.7$~ms NVMe save, $62.56$~s WAN transfer ($0.44$~MB/s, $97.1\%$ of total handoff), and $1.85$~s CUDA restore ($100\%$ SHA-256 match and step continuity), showing that transfer time can dominate under constrained WAN links.
+\end{itemize}
+\takeaway{RQ3--RQ4 Takeaway (Deployment Readiness)}{Strictly validation-frozen, our three-tier framework wins $12/12$ multi-load cells, tolerates up to $10\%$ resume failures ($50.63\%$ / $65.63\%$), adds only $1.04$~ms median CPU overhead, and achieves $0/22$ JCT-cap overshoots up to $s=1.741$.}
+
+\begin{table}[t]
+\centering
+\caption{Complete \texttt{val-frozen} multi-load evaluation (test savings / realized $\Delta$JCT, \%) across $6$ cluster sizes under VM + $2$~min boot + $2\text{m}+1\text{m/GPU}$ overhead.}
+\label{tab:multiload-vf}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Cluster ($s$)} & \multicolumn{2}{c}{\textbf{Star-Wait+ckpt}} & \multicolumn{2}{c}{\textbf{Tweedie No-Pull}} & \multicolumn{2}{c}{\textbf{Adaptive Pull+Tw.}} \\
+ & \textbf{+2\% target} & \textbf{+5\% target} & \textbf{+2\% target} & \textbf{+5\% target} & \textbf{+2\% target} & \textbf{+5\% target} \\
+\midrule
+Helios 48n (1.22) & 4.40 / +0.01 & 7.34 / +2.00 & 15.08 / +2.29 & 19.66 / +3.98 & \textbf{30.96} / +1.94 & \textbf{32.17} / +4.27 \\
+Helios 64n (0.91) & 26.70 / +0.98 & 20.38 / +1.56 & 23.92 / +0.75 & 48.90 / +2.69 & \textbf{41.80} / +0.64 & \textbf{53.39} / +2.21 \\
+Helios 80n (0.73) & 75.67 / +0.65 & 87.34 / +1.30 & 82.78 / +0.71 & 82.78 / +0.71 & \textbf{92.91} / +0.80 & \textbf{92.91} / +0.80 \\
+Philly 28n (1.17) & 2.82 / +1.65 & 7.31 / +3.60 & 5.52 / +1.46 & 12.14 / +5.97 & \textbf{16.29} / +2.25 & \textbf{16.29} / +2.25 \\
+Philly 36n (0.91) & 5.52 / +1.12 & 12.19 / +2.60 & 14.91 / +2.33 & 19.43 / +4.92 & \textbf{24.17} / +1.89 & \textbf{28.49} / +5.87 \\
+Philly 44n (0.75) & 16.59 / +2.04 & 16.59 / +2.04 & 18.75 / +1.65 & 33.31 / +6.73 & \textbf{32.66} / +1.58 & \textbf{37.99} / +4.67 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../assets_a4/fig19_q1_sensitivity_and_gpu_testbed.png}
+\caption{Resilience and live CUDA GPU testbed evaluation: (a) \texttt{Adaptive Pull} tolerance to $0\%$--$10\%$ stochastic checkpoint-resume failures (atomic rollback) and hyperparameter sensitivity; (b) $40$-job real PyTorch CUDA benchmark on \texttt{NVIDIA GeForce RTX 2050} ($1{:}1$ measured wall-clock handoff timing).}
+\label{fig:q1-live}
+\end{figure*}
+
 % =========================================================================
 \section{Discussion, Limitations, and Deployment Guide}
 \label{sec:disc}
 
-\noindent\textbf{Practical Policy Selection.} No single policy dominates all deployments: (1) if most workloads (including costly multi-GPU jobs) support \emph{checkpoint-resume}, \texttt{Pull-on-Free + Tweedie} leads across Philly and on Helios under realistic VM+boot+overhead as well as $+2\%$ ideal (with two explicit boundary exceptions: Helios ideal $+5\%$ where \texttt{Star-Wait + ckpt-res} edges ahead by $0.93$~pp, and Helios $33.9\%$ non-preemptible where \texttt{Tweedie No-Pull} is preferable); (2) if the platform exposes $1$--$2$~min epoch progress without checkpoint migration, VIP-$10\%$ micro-profiling on top of Tweedie reaches $56\%$--$75\%$ net savings with zero preemptions; (3) under Spot/egress volatility or non-preemptible multi-GPU workloads without checkpointing, pure \texttt{CatBoost-Tweedie} (or \texttt{Hetero-Aware} under WAN contention) outperforms \texttt{Star-Wait} by $+10$ to $+41$~pp; (4) under wide load swings up to $s>1.4$, \texttt{Guardrail PI} should replace completion-window PI; and (5) when priority SLOs are mandatory, \texttt{SLA-Fair Tweedie} eliminates high-priority violations.
+\noindent\textbf{Unified Three-Tier Deployment Guide.} All operational regimes map cleanly onto a single modular configuration of our three-tier framework: (1) the \textbf{full stack (Tiers~1+2+3)} with \texttt{Adaptive Pull-on-Free + Tweedie + Guardrail PI} is the default whenever most workloads support \emph{checkpoint-resume}, winning $12/12$ \texttt{val-frozen} cells across $6$ cluster sizes (Table~\ref{tab:multiload-vf}) and automatically protecting VIP headroom under heavy multi-GPU non-preemptible mixes (with the sole boundary exception of Helios ideal $+5\%$, where \texttt{Star-Wait + ckpt-res} edges ahead by $0.93$~pp); (2) if the platform exposes $1$--$2$~min epoch progress without checkpoint migration, run Tiers~1+3 with VIP-$10\%$ micro-profiling ($56\%$--$75\%$ net savings, $0$ preemptions); (3) when workloads are fully non-preemptible or face severe Spot/egress/WAN friction, disable Tier~2 and run Tier~1 (\texttt{CatBoost-Tweedie} or \texttt{Hetero-Aware}) + Tier~3 (\texttt{Guardrail PI}); and (4) when multi-tenant priority SLOs are mandatory, enable \texttt{SLA-Fair} at Tier~1.
 
 \noindent\textbf{Explicit Boundaries and Threats to Validity.} First, while NVMe \texttt{write+fsync} throughput and compute \texttt{step\_CV} were measured on real hardware, all cluster-wide scheduling policies (including VIP-$10\%$ profiling and Pull-on-Free) are evaluated via trace-driven discrete-event simulation rather than a live Kubernetes/Ray GPU cluster. Second, \texttt{Pull-on-Free} assumes checkpoint-resume semantics, whereas original \texttt{Star-Wait} restarts preempted jobs; we keep this distinction explicit and bill full boot/transfer overhead. Third, our realism models simplify Spot revocations as time penalties, apply the $1$-min SLA cap per queue admission rather than as a hard end-to-end bound, and omit DAG job dependencies and adaptive user behavior. Validating \texttt{CatBoost-Tweedie + Pull-on-Free + Guardrail PI} on a live multi-node Kubernetes/Ray hybrid testbed is our immediate next step.
 
 % =========================================================================
-\section{Related Work and Conclusion}
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textbf{GPU Cluster Scheduling and Workload Characterization.} Production studies of Helios~\cite{hu2021helios} and Microsoft Philly~\cite{jeon2019philly} document extreme heavy-tailed GPU job durations and high failure/kill rates. Within single on-premises clusters, schedulers such as Tiresias~\cite{gu2019tiresias}, Gandiva~\cite{xiao2018gandiva}, Themis~\cite{mahajan2020themis}, AntMan~\cite{xiao2020antman}, Pollux~\cite{qiao2021pollux}, and FGD~\cite{weng2023fgd} optimize latency, fairness, elastic scaling, or GPU fragmentation, but do not address hybrid cloud billing trade-offs.
+
+\noindent\textbf{Hybrid Cloud Bursting and Checkpointing.} SkyPilot~\cite{yang2023skypilot} optimizes multi-cloud region and price brokerage, while Starburst~\cite{luo2024starburst} establishes cost-aware waiting (\texttt{Compute-Wait}, \texttt{Star-Wait}) for hybrid cloud bursting. On fault-tolerant checkpointing for preemptible instances, CheckFreq~\cite{mohan2021checkfreq}, Varuna~\cite{athlur2022varuna}, and Bamboo~\cite{thorpe2023bamboo} reduce checkpoint overhead and recover from Spot revocations. Our three-tier framework complements these lines by formally diagnosing tail shrinkage in real runtime predictors, replacing Round-2 queues with VIP-guarded work-conserving migration, and bounding overload JCT via exponential backlog-aware feedback control.
+
+% =========================================================================
+\section{Conclusion}
 \label{sec:conc}
 
-SkyPilot~\cite{yang2023skypilot} optimizes multi-cloud brokering across regions and Spot markets, while cluster characterization studies on Helios~\cite{hu2021helios} and Philly~\cite{jeon2019philly} documented extreme runtime skew and failure prevalence in DL workloads. Starburst~\cite{luo2024starburst} established cost-aware waiting as the foundation for hybrid cloud bursting. Our work complements Starburst by diagnosing why practical submission-time predictors fail under heavy-tailed workloads and by introducing three strictly causal mechanisms---\emph{tail-preserving Tweedie/power-law estimation}, \emph{Pull-on-Free cloud-to-local migration}, and \emph{Guardrail PI}---verified across two production traces, realistic cloud/network friction, and 23 automated zero-leakage tests.
+We presented a unified, strictly causal three-tier cloud-bursting framework for heavy-tailed GPU clusters, resolving three sequential lifecycle breakdowns: tail-preserving admission (Proposition~\ref{prop:shrink}, Tweedie/Hurdle + power-law + VIP gate), adaptive work-conserving migration (Proposition~\ref{prop:pull}, \texttt{Adaptive Pull-on-Free}), and closed-loop \texttt{Guardrail PI} control. Validated across Helios Venus, Microsoft Philly, raw failure-inclusive traces, $6$ \texttt{val-frozen} cluster sizes, $5$ seeds, $0\%$--$10\%$ resume failures, live CUDA GPU handoffs, and $24/24$ automated unit tests, our framework consistently improves cost-latency efficiency under realistic hybrid-cloud friction.
 
-\bibliographystyle{plain}
-\begin{thebibliography}{6}
+\FloatBarrier
+\begin{thebibliography}{15}
 \small
 \bibitem{hu2021helios} Q.\ Hu, P.\ Sun, S.\ Yan, Y.\ Wen, and T.\ Zhang, ``Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters,'' \emph{SC'21}, 2021.
 \bibitem{jeon2019philly} M.\ Jeon et al., ``Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads,'' \emph{USENIX ATC'19}, pp.\ 947--960, 2019.
@@ -396,6 +523,15 @@ SkyPilot~\cite{yang2023skypilot} optimizes multi-cloud brokering across regions 
 \bibitem{luo2024starburst} M.\ Luo et al., ``Starburst: A Cost-aware Scheduler for Hybrid Cloud,'' \emph{USENIX ATC'24}, pp.\ 37--57, 2024.
 \bibitem{prokhorenkova2018catboost} L.\ Prokhorenkova et al., ``CatBoost: Unbiased Boosting with Categorical Features,'' \emph{NeurIPS}, vol.\ 31, 2018.
 \bibitem{yang2023skypilot} Z.\ Yang et al., ``SkyPilot: An Intercloud Broker for Sky Computing,'' \emph{USENIX NSDI'23}, 2023.
+\bibitem{gu2019tiresias} J.\ Gu et al., ``Tiresias: A GPU Cluster Manager for Distributed Deep Learning,'' \emph{USENIX NSDI'19}, pp.\ 485--500, 2019.
+\bibitem{xiao2018gandiva} W.\ Xiao et al., ``Gandiva: Introspective Cluster Scheduling for Deep Learning,'' \emph{USENIX OSDI'18}, pp.\ 595--610, 2018.
+\bibitem{mahajan2020themis} K.\ Mahajan et al., ``Themis: Fair and Efficient GPU Cluster Scheduling,'' \emph{USENIX NSDI'20}, pp.\ 289--304, 2020.
+\bibitem{xiao2020antman} W.\ Xiao et al., ``AntMan: Dynamic Scaling on GPU Clusters for Deep Learning,'' \emph{USENIX OSDI'20}, pp.\ 533--548, 2020.
+\bibitem{qiao2021pollux} A.\ Qiao et al., ``Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning,'' \emph{USENIX OSDI'21}, pp.\ 1--18, 2021.
+\bibitem{weng2023fgd} Q.\ Weng et al., ``Beware of Fragmentation: Scheduling GPU-Sharing Workloads with Fragmentation Gradient Descent,'' \emph{USENIX ATC'23}, pp.\ 995--1008, 2023.
+\bibitem{mohan2021checkfreq} J.\ Mohan et al., ``CheckFreq: Frequent, Fine-Grained DNN Checkpointing,'' \emph{USENIX FAST'21}, pp.\ 203--216, 2021.
+\bibitem{athlur2022varuna} S.\ Athlur et al., ``Varuna: Scalable, Low-Cost Training of Massive Deep Learning Models,'' \emph{ACM EuroSys'22}, pp.\ 472--487, 2022.
+\bibitem{thorpe2023bamboo} J.\ Thorpe et al., ``Bamboo: Making Preemptible Instances Resilient for Affordable Training of Large DNNs,'' \emph{USENIX NSDI'23}, pp.\ 497--513, 2023.
 \end{thebibliography}
 
 \end{document}

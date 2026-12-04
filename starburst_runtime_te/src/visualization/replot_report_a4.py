@@ -705,11 +705,11 @@ def plot_fig5_gap1_mechanism_and_power() -> None:
 
     ax = axes[0]
     mech_specs = [
-        ("oracle_compute", "Biết trước thật (t)", "#111827", "-", 2.5, "o", 9),
+        ("oracle_compute", "Biết trước thật (t)", "#dc2626", "--", 2.2, "o", 9),
         ("lognormal_unbiased_s1", "Nhiễu nhân không chệch (σ=1, E[t_hat]=t)", "#0284c7", "-", 2.2, "s", 8),
         ("gaussian_e50", "App. A.6 Gaussian (e=50%, E[t_hat]=t)", "#6b7280", "--", 2.0, None, 7),
         ("shrunk_oracle_p05", "Co căn bậc hai t^0,5 (Spearman=1,000)", "#d97706", "-.", 2.1, "^", 6),
-        ("shrunk_oracle_p03", "Co lũy thừa t^0,3 (Spearman=1,000)", "#dc2626", "-.", 2.1, "v", 6),
+        ("shrunk_oracle_p03", "Co lũy thừa t^0,3 (Spearman=1,000)", "#be185d", "-.", 2.1, "v", 6),
         ("shrunk_linear_025", "Co tuyến tính 0,25t + 0,75μ (Spearman=1,000)", "#7c3aed", ":", 2.3, "d", 6),
     ]
     for pol, lbl, col, ls, lw, mk, zo in mech_specs:
@@ -735,9 +735,9 @@ def plot_fig5_gap1_mechanism_and_power() -> None:
 
     ax2 = axes[1]
     rescue_specs = [
-        ("oracle_compute", "Biết trước thật", "#111827", "-", 2.5, "o", 9),
-        ("catboost_tweedie_pow", f"CatBoost-Tweedie + Lũy thừa (γ={g_tw:.1f})", "#047857", "-", 2.5, "P", 8),
-        ("catboost_tweedie", "CatBoost-Tweedie (γ=1,0)", "#10b981", "--", 2.1, "p", 7),
+        ("oracle_compute", "Biết trước thật", "#dc2626", "--", 2.2, "o", 8),
+        ("catboost_tweedie_pow", f"CatBoost-Tweedie + Lũy thừa (γ={g_tw:.1f})", "#111827", "-", 2.6, "P", 9),
+        ("catboost_tweedie", "CatBoost-Tweedie (γ=1,0)", "#0d9488", "--", 2.1, "p", 7),
         ("resource_wait", "Resource-Wait (No-TE)", "#0891b2", "-.", 2.0, "d", 6),
         ("catboost_ln_unc", "CatBoost RMSEWithUncertainty", "#7c3aed", "-", 2.0, "^", 6),
         ("catboost_log", "CatBoost-Log (γ=1,0)", "#2563eb", "--", 1.9, "s", 5),
@@ -774,14 +774,14 @@ def plot_fig6_philly_cross_trace() -> None:
 
     ax = axes[0]
     ph_specs = [
-        ("oracle_compute", "Biết trước thật (Compute-Wait)", "#111827", "-", 2.5, "o", 9),
+        ("oracle_compute", "Biết trước thật (Compute-Wait)", "#dc2626", "--", 2.2, "o", 8),
         ("gaussian_e50", "App. A.6 Gaussian (e=50%)", "#6b7280", "--", 1.9, None, 7),
-        ("catboost_tweedie", "Compute-Wait + CatBoost-Tweedie", "#059669", "-", 2.4, "P", 8),
+        ("catboost_tweedie", "Compute-Wait + CatBoost-Tweedie", "#111827", "-", 2.6, "P", 9),
         ("hist_median", "Compute-Wait + Trung vị lịch sử", "#db2777", "-.", 1.9, "x", 6),
         ("catboost_log", "Compute-Wait + CatBoost-Log", "#2563eb", "-", 1.9, "s", 6),
-        ("hist_mean", "Compute-Wait + Trung bình lịch sử", "#dc2626", "-", 1.9, "h", 5),
+        ("hist_mean", "Compute-Wait + Trung bình lịch sử", "#7c3aed", "-", 1.9, "h", 5),
         ("selective_hybrid_hist", "Lai chọn lọc (TB lịch sử)", "#ea580c", "-", 2.1, "D", 7),
-        ("selective_hybrid_tweedie", "Lai chọn lọc (Tweedie)", "#047857", "--", 2.1, "v", 7),
+        ("selective_hybrid_tweedie", "Lai chọn lọc (Tweedie)", "#0d9488", "--", 2.1, "v", 7),
         ("star_wait", "Star-Wait (No-TE, thu hồi)", "#d97706", ":", 2.4, "*", 7),
         ("resource_wait", "Resource-Wait (No-TE)", "#0891b2", "-.", 1.9, "d", 5),
     ]

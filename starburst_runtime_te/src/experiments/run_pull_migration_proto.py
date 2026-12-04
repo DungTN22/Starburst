@@ -73,6 +73,11 @@ def run_pull_on_free_sim(
     warmup_jobs: int = 1000,
     gpus_per_node: int = 8,
     cpus_per_node: int = 48,
+    adaptive_pull_guard: bool = False,
+    np_share_thresh: float = 0.25,
+    adaptive_ovh_mult: float = 2.5,
+    resume_fail_prob: float = 0.0,
+    resume_fail_seed: int = 42,
 ) -> Dict[str, Any]:
     """Strictly causal Pull-on-Free Cloud-to-Local Migration simulator."""
     sort_func = utils.generate_sorting_function("fifo")
@@ -116,6 +121,11 @@ def run_pull_on_free_sim(
     cloud_elig_heap: List[Tuple[float, int, int]] = []
     heap_seq = 0
     finished_jobs: List[Job] = []
+    # Causal sliding window of arrived (gpu_demand, is_non_preemptible) for Adaptive Pull Gate
+    from collections import deque
+    recent_np_window = deque(maxlen=200)
+    rng_fail = np.random.default_rng(int(resume_fail_seed))
+    failed_pulls = 0
 
     def _cloud_rate(cj: Job) -> float:
         g_eff = round_vm_gpus(cj.resources["GPUs"]) if vm_discrete_rounding else cj.resources["GPUs"]
@@ -136,8 +146,26 @@ def run_pull_on_free_sim(
         return g * est_rem
 
     def _try_pull_from_cloud(t_now: float) -> int:
+        nonlocal failed_pulls
         if not cloud_active:
             return 0
+
+        # Causal Adaptive Pull Gate: protect queued non-preemptible VIP headroom & tighten
+        # pull margin when non-preemptible GPU demand dominates under transfer overhead.
+        q_np_max_cost = 0.0
+        np_gpu_share = 0.0
+        if adaptive_pull_guard:
+            if recent_np_window:
+                tot_g = sum(g for g, _ in recent_np_window)
+                np_g = sum(g for g, is_np in recent_np_window if is_np)
+                np_gpu_share = np_g / max(1.0, tot_g)
+            for qj in queue:
+                if qj.non_preemptible:
+                    q_pred = float(getattr(qj, "pred_runtime", 0.25))
+                    q_cost = float(qj.resources["GPUs"] + qj.resources["CPUs"] / 53.0) * q_pred
+                    if q_cost > q_np_max_cost:
+                        q_np_max_cost = q_cost
+
         # Collect causally eligible cloud jobs (survived >= min_cloud_age_hr & preemptible)
         cands: List[Job] = []
         for cj in cloud_active.values():
@@ -149,9 +177,19 @@ def run_pull_on_free_sim(
             ovh_hr = _pull_ovh(cj)
             if ovh_hr > 0.0 and pull_priority != "gpu":
                 pred_rt = float(getattr(cj, "pred_runtime", 0.25))
-                est_rem = max(pred_rt - elapsed, 0.5 * elapsed)
-                if est_rem < pull_min_pred_rem_mult * ovh_hr:
+                est_rem = max(pred_rt - elapsed, 0.5 * elapsed, 0.25)
+                req_mult = pull_min_pred_rem_mult
+                if adaptive_pull_guard and np_gpu_share >= float(np_share_thresh):
+                    req_mult = max(req_mult, float(adaptive_ovh_mult))
+                if est_rem < req_mult * ovh_hr:
                     continue
+            if adaptive_pull_guard:
+                sc = _pull_score(cj, t_now)
+                if q_np_max_cost > 0.0 and sc <= q_np_max_cost:
+                    continue
+                if np_gpu_share >= float(np_share_thresh) and ovh_hr > 0.0 and cost_gate_threshold > 0.0:
+                    if sc < float(cost_gate_threshold):
+                        continue
             cands.append(cj)
 
         if not cands:
@@ -170,11 +208,27 @@ def run_pull_on_free_sim(
             cj.runtime = rem_rt + ovh_hr
             can_fit, _ = cluster.try_fit_v2(t_now, cj)
             if can_fit:
+                # Atomic rollback simulation under stochastic checkpoint-resume failure
+                if resume_fail_prob > 0.0 and float(rng_fail.random()) < float(resume_fail_prob):
+                    # Clean atomic rollback: release all node GPU/CPU allocations & keep job on cloud
+                    for node_idx, gpu_list in cj.allocated_gpus.items():
+                        cur_node = cluster.nodes[node_idx]
+                        for gpu_idx in gpu_list:
+                            cur_node.gpu_dict[gpu_idx] = None
+                        cur_node.free_gpus += len(gpu_list)
+                        cur_node.free_cpus += cj.num_cpus / cj.nodes
+                    cj.allocated_gpus = {}
+                    cluster.active_jobs.pop(cj.idx, None)
+                    cj.runtime = saved_rt
+                    cj.cloud_billed_cost += _cloud_rate(cj) * ovh_hr
+                    cj.non_preemptible = True  # avoid retry storm on same job
+                    failed_pulls += 1
+                    continue
                 # Pull succeeded! Stop cloud execution, bill elapsed + boot + handoff overhead honestly
                 cloud_active.pop(cj.idx, None)
                 cj.was_pulled = True
                 cj.state = "PULLED-LOCAL"
-                cj.cloud_billed_cost = _cloud_rate(cj) * (elapsed + boot_hr + ovh_hr)
+                cj.cloud_billed_cost += _cloud_rate(cj) * (elapsed + boot_hr + ovh_hr)
                 pulled += 1
             else:
                 cj.runtime = saved_rt
@@ -197,7 +251,7 @@ def run_pull_on_free_sim(
             if cj is None:
                 continue  # already pulled to local earlier
             cj.state = "CLOUD-DONE"
-            cj.cloud_billed_cost = _cloud_rate(cj) * (cj.orig_runtime + boot_hr)
+            cj.cloud_billed_cost += _cloud_rate(cj) * (cj.orig_runtime + boot_hr)
             cj.real_jct_hr = t_end - cj.orig_arrival
             finished_jobs.append(cj)
 
@@ -235,6 +289,8 @@ def run_pull_on_free_sim(
         while job_ptr < n_jobs_init and jobs[job_ptr].arrival <= t + 1e-11:
             job = jobs[job_ptr]
             job_ptr += 1
+            if adaptive_pull_guard:
+                recent_np_window.append((float(job.resources["GPUs"]), bool(job.non_preemptible)))
             if init_alpha > 0.0:
                 if not hasattr(job, "pred_runtime"):
                     raise AttributeError(f"Job {job.idx} missing explicit pred_runtime")

@@ -298,6 +298,53 @@ def test_pull_on_free_causality_and_accounting() -> None:
     print("[PASS] test_pull_on_free_causality_and_accounting")
 
 
+def test_adaptive_pull_gate_causality_and_headroom() -> None:
+    """Adaptive Pull Gate is strictly causal (future mutation invariant) and reduces pulls under high NP."""
+    from experiments.run_pull_migration_proto import run_pull_on_free_sim
+
+    df_a = _make_synthetic_df(n=120, seed=73, arr_scale_sec=40.0)
+    df_b = df_a.copy()
+    df_b.loc[95:, "duration"] = df_b.loc[95:, "duration"] * 5.0
+
+    jobs_a = build_jobs_from_df(df_a, pred_runtime_hr=df_a["pred_runtime"].to_numpy())
+    jobs_b = build_jobs_from_df(df_b, pred_runtime_hr=df_b["pred_runtime"].to_numpy())
+    np_mask = np.zeros(len(jobs_a), dtype=bool)
+    np_mask[::2] = True  # 50% non-preemptible
+
+    r_a = run_pull_on_free_sim(
+        jobs_a[:90], cluster_size=2, init_alpha=0.1, cost_gate_threshold=2.0,
+        min_cloud_age_hr=0.1, preempt_overhead_hr=2.0 / 60.0, preempt_overhead_per_gpu_hr=1.0 / 60.0,
+        non_preemptible_mask=np_mask[:90], warmup_jobs=5, adaptive_pull_guard=True,
+    )
+    r_b = run_pull_on_free_sim(
+        jobs_b[:90], cluster_size=2, init_alpha=0.1, cost_gate_threshold=2.0,
+        min_cloud_age_hr=0.1, preempt_overhead_hr=2.0 / 60.0, preempt_overhead_per_gpu_hr=1.0 / 60.0,
+        non_preemptible_mask=np_mask[:90], warmup_jobs=5, adaptive_pull_guard=True,
+    )
+    assert abs(r_a["total_cloud_cost"] - r_b["total_cloud_cost"]) < 1e-12
+    assert r_a["pulled_jobs"] == r_b["pulled_jobs"]
+
+    r_static = run_pull_on_free_sim(
+        jobs_a, cluster_size=2, init_alpha=0.1, cost_gate_threshold=2.0,
+        min_cloud_age_hr=0.1, preempt_overhead_hr=2.0 / 60.0, preempt_overhead_per_gpu_hr=1.0 / 60.0,
+        non_preemptible_mask=np_mask, warmup_jobs=10, adaptive_pull_guard=False,
+    )
+    r_adapt = run_pull_on_free_sim(
+        jobs_a, cluster_size=2, init_alpha=0.1, cost_gate_threshold=2.0,
+        min_cloud_age_hr=0.1, preempt_overhead_hr=2.0 / 60.0, preempt_overhead_per_gpu_hr=1.0 / 60.0,
+        non_preemptible_mask=np_mask, warmup_jobs=10, adaptive_pull_guard=True,
+    )
+    assert r_adapt["pulled_jobs"] <= r_static["pulled_jobs"]
+    # Atomic rollback under 100% injected resume failure must not leak GPUs or pull any job
+    r_rb = run_pull_on_free_sim(
+        jobs_a, cluster_size=2, init_alpha=0.05, cost_gate_threshold=2.0,
+        min_cloud_age_hr=0.1, preempt_overhead_hr=2.0 / 60.0, preempt_overhead_per_gpu_hr=1.0 / 60.0,
+        warmup_jobs=10, adaptive_pull_guard=True, resume_fail_prob=1.0, resume_fail_seed=7,
+    )
+    assert r_rb["pulled_jobs"] == 0
+    print("[PASS] test_adaptive_pull_gate_causality_and_headroom")
+
+
 if __name__ == "__main__":
     test_backward_compatibility_identity()
     test_preemption_bandwidth_contention()
@@ -306,4 +353,5 @@ if __name__ == "__main__":
     test_guardrail_pi_causality_and_overload_brake()
     test_node_faults_straggler_fairness_and_sla()
     test_pull_on_free_causality_and_accounting()
+    test_adaptive_pull_gate_causality_and_headroom()
     print("ALL REALISM EXTENSION TESTS PASSED!")
