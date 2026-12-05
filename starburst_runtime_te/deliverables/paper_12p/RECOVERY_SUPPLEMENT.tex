@@ -1,0 +1,115 @@
+% =========================================================================
+% RECOVERY SUPPLEMENT — Trimmed Secondary Figures, Tables, and Paragraphs
+% (Extracted from main_vi.tex and main.tex so the main paper stays laser-focused
+%  on the 3-tier unified framework. Any block below can be pasted back cleanly.)
+% =========================================================================
+
+% -------------------------------------------------------------------------
+% [RECOVERY-1] Helios Heavy-Tail Distribution Figure (Section 2.3)
+% -------------------------------------------------------------------------
+% --- VI ---
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/helios_duration_cost.png}
+% \caption{Đặc trưng đuôi dài của vết tải Helios Venus: thời lượng chạy phân hóa cực mạnh và tốp $10\%$ việc dài nhất chiếm tới $96{,}4\%$ tổng GPU-giờ.}
+% \label{fig:tail-dist}
+% \end{figure}
+%
+% --- EN ---
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/helios_duration_cost.png}
+% \caption{Heavy-tail workload characterization on Helios Venus: extreme duration dispersion and cost concentration (top $10\%$ of jobs consume $96.4\%$ of total GPU-hours).}
+% \label{fig:tail-dist}
+% \end{figure}
+
+% -------------------------------------------------------------------------
+% [RECOVERY-2] Detailed Five Negative Pilot Lessons (Section 2.3)
+% -------------------------------------------------------------------------
+% --- VI ---
+% Trước khi thiết kế cải tiến, nhóm cũng thử nghiệm năm hướng tiếp cận phổ biến (RL chọn mức chờ, PPO đặt máy, học bắt chước, ghép tái sử dụng VM và gọi LLM chọn hạn chờ); cả năm đều kém quy tắc giải tích của Starburst do phản hồi thưởng bị trễ (tăng chờ lãng phí $45{,}0$ so với $17{,}35$~job-phút; học bắt chước tăng hóa đơn $+135{,}7\%$) và $99{,}9\%$ mức giảm ở thí nghiệm VM đến từ chọn đúng cỡ máy thay vì ghép máy ($<0{,}01\%$).
+%
+% --- EN ---
+% Before designing our remedies, we also tested five common ML/systems alternatives (RL discrete wait selection, PPO placement, conditional imitation learning, cloud VM reuse/packing, and LLM wait-budgeting). None outperformed Starburst's analytical rules---delayed credit assignment inflated wasted wait ($45.0$ vs.\ $17.35$~job-min) or cloud bills ($+135.7\%$ under imitation), and $99.9\%$ of apparent VM-reuse savings came from right-sizing VM shapes rather than packing ($<0.01\%$).
+
+% -------------------------------------------------------------------------
+% [RECOVERY-3] Multi-Axis Realism Summary Table & Figures (Modules A/C5/D/E/F/G/H)
+% -------------------------------------------------------------------------
+% --- VI Table ---
+% \begin{table}[t]
+% \centering
+% \caption{Tổng hợp kiểm chứng thực tế đa chiều (Helios $64$n trừ khi ghi rõ; biên nội suy $+2\%$/$+5\%$ hoặc cấu hình khóa).}
+% \label{tab:realism}
+% \scriptsize
+% \setlength{\tabcolsep}{2.1pt}
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{Trục kiểm chứng} & \textbf{Cơ sở (\texttt{Star-Wait} / Cũ)} & \textbf{Giải pháp đề xuất} \\
+% \midrule
+% Đo thử VIP~$10\%$ (A/E1b) & Đo $100\%$ ($2$p): $57{,}3\%$ ($+2\%$) & VIP $10\%$: $58{,}3\%$ ($56{,}3\%$ nhiễu nặng) \\
+% Dữ liệu thô lỗi/hủy (C5) & Philly thô: $10{,}9\%$ / $17{,}9\%$ & CB-Tweedie: $14{,}1\%$ / $20{,}1\%$ \\
+% VM + Khởi động + Phụ phí (D) & Star-Wait: $34{,}2\%$ / $55{,}7\%$ & CB-Tweedie: $44{,}0\%$ / $58{,}1\%$ \\
+% $33{,}9\%$ đa GPU không dừng (E2) & Star-Wait: $4{,}68$--$4{,}69\%$ ($10$--$40$G) & Lai Tweedie: $44{,}8\%$--$45{,}0\%$ \\
+% Spot + Egress + Thu hồi (F) & Star-Wait: $31{,}3\%$ / $43{,}1\%$ & CB-Tweedie: $46{,}7\%$ / $59{,}9\%$ \\
+% Cloud $1{,}25\times$, WAN 10G (G) & CB-Tw.\ khóa $+2\%$: $28{,}88\%$ & Hetero-Aware khóa: $70{,}39\%$ \\
+% Công bằng \& SLA (H) & CB-Tw.\ vi phạm: $1{,}61\%$ / $3{,}35\%$ & SLA-Fair: $0{,}00\%$ / $0{,}00\%$ \\
+% Quá tải $s=1{,}741$ (I1) & PI cũ: $+18{,}71\%$ JCT ($1{,}24\%$) & Guardrail PI: $+1{,}59\%$ ($5{,}57\%$) \\
+% Trôi $Q_2$--$Q_4$ / Lỗi nút (I2/I3) & Tĩnh $Q_4$ D10: $511{,}9$p & Trượt: $571{,}6$p; I3: $56{,}2$--$59{,}1\%$ \\
+% \bottomrule
+% \end{tabular}}
+% \end{table}
+%
+% --- VI Figures (Modules F & H) ---
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/fig13_module_f_cloud_market.png}
+% \caption{Kiểm chứng thị trường đám mây (Mô-đun~F): tác động của hạn mức GPU, giá Spot biến động, phí egress $\$0{,}09/\text{GB}$ và thu hồi máy Spot $5\%/\text{h}$ lên \texttt{Star-Wait} và \texttt{CatBoost-Tweedie}.}
+% \label{fig:mod_f}
+% \end{figure}
+%
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/fig15_module_h_fairness_sla.png}
+% \caption{Kiểm chứng công bằng và SLA đa người thuê (Mô-đun~H): \texttt{SLA-Fair Tweedie} đưa vi phạm SLA ưu tiên cao về $0{,}00\%$ trên cả Helios và Philly.}
+% \label{fig:mod_h}
+% \end{figure}
+%
+% --- EN Table & Figures (Modules F & H) ---
+% \begin{table}[t]
+% \centering
+% \caption{Summary of multi-axis realism evaluations (Helios $64$n unless noted; Pareto $+2\%$/$+5\%$ or val-frozen as marked).}
+% \label{tab:realism}
+% \scriptsize
+% \setlength{\tabcolsep}{2.2pt}
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{Realism Axis} & \textbf{Baseline (\texttt{Star-Wait} / Old)} & \textbf{Proposed Remedy} \\
+% \midrule
+% VIP-$10\%$ Probe (A/E1b) & $100\%$ probe ($2$m): $57.3\%$ ($+2\%$) & VIP $10\%$: $58.3\%$ ($56.3\%$ heavy-tail) \\
+% Raw Failure Traces (C5) & Philly raw: $10.9\%$ / $17.9\%$ & CB-Tweedie: $14.1\%$ / $20.1\%$ \\
+% VM + Boot + Ovh (D) & Star-Wait: $34.2\%$ / $55.7\%$ & CB-Tweedie: $44.0\%$ / $58.1\%$ \\
+% Correlated 33.9\% NP (E2) & Star-Wait: $4.68\%$--$4.69\%$ ($10$--$40$G) & Sel.\ Hybrid Tw.: $44.8\%$--$45.0\%$ \\
+% Spot+Egress+Revoke (F) & Star-Wait: $31.3\%$ / $43.1\%$ & CB-Tweedie: $46.7\%$ / $59.9\%$ \\
+% Cloud $1.25\times$, WAN 10G (G) & CB-Tw.\ frz $+2\%$: $28.88\%$ & Hetero-Aware frz: $70.39\%$ \\
+% Multi-Tenant SLA (H) & CB-Tw.\ viol.: $1.61\%$ / $3.35\%$ & SLA-Fair: $0.00\%$ / $0.00\%$ \\
+% Overload $s=1.741$ (I1) & Old PI: $+18.71\%$ JCT ($1.24\%$) & Guardrail PI: $+1.59\%$ ($5.57\%$) \\
+% Drift $Q_2$--$Q_4$ / Faults (I2/I3) & Static $Q_4$ D10: $511.9$m & Rolling: $571.6$m; I3: $56.2$--$59.1\%$ \\
+% \bottomrule
+% \end{tabular}}
+% \end{table}
+%
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/fig13_module_f_cloud_market.png}
+% \caption{Cloud market evaluation (Module~F): impact of GPU quotas, diurnal Spot pricing, $\$0.09/\text{GB}$ egress, and $5\%/\text{hr}$ Spot revocations on \texttt{Star-Wait} vs.\ \texttt{CatBoost-Tweedie}.}
+% \label{fig:mod_f}
+% \end{figure}
+%
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{../assets_a4/fig15_module_h_fairness_sla.png}
+% \caption{Multi-tenant fairness and SLA evaluation (Module~H): \texttt{SLA-Fair Tweedie} drives high-priority SLA violations to $0.00\%$ on both Helios and Philly.}
+% \label{fig:mod_h}
+% \end{figure}

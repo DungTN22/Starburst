@@ -4,10 +4,8 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Heavy local caches & raw/per-job CSV intermediates (>= 2 MB)
-results/*.pkl
-results/*_raw*.csv
-results/*predictions*.csv
+# Keep all results/ artifacts tracked (including *_raw*.csv, *predictions*.csv, *.pkl)
+# so teammates can reproduce figures and downstream scripts without re-running raw data prep.
 
 # Generated intermediate plots & temporary page previews
 figures/

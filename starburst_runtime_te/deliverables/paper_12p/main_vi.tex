@@ -111,21 +111,14 @@ Nhóm chạy lại toàn bộ mười nhóm đồ thị mô phỏng (Hình~7--16
 
 \subsection{Đặc trưng dữ liệu thực và ba hạn chế cần khắc phục}
 \label{sec:limitations-starburst}
-Phân tích $246\,708$ bản ghi của Helios Venus~\cite{hu2021helios} ($65\,912$ việc GPU hoàn thành, Hình~\ref{fig:tail-dist}) cho thấy hai đặc trưng cấu trúc quyết định: (1) số GPU yêu cầu hầu như không tương quan với thời lượng chạy (Spearman $0{,}0483$, Pearson $0{,}0761$; trong $34\,090$ việc cùng cấu hình $1$~GPU/$1$~CPU, phân vị $10\%$ là $38$~giây, trung vị $4{,}45$~phút, còn phân vị $90\%$ vượt $3{,}38$~giờ); và (2) tốp $1\%$, $5\%$ và $10\%$ việc dài nhất chiếm tới $61{,}3\%$, $88{,}8\%$ và $96{,}4\%$ tổng GPU-giờ ($97{,}60\%$ chi phí trọng số tập kiểm tra). Đặt thiết kế gốc của Starburst và bộ PI cơ sở vào môi trường thực tế này bộc lộ \textbf{ba hạn chế cốt lõi}:
+Phân tích $246\,708$ bản ghi của Helios Venus~\cite{hu2021helios} ($65\,912$ việc GPU hoàn thành) cho thấy hai đặc trưng cấu trúc quyết định: (1) số GPU yêu cầu hầu như không tương quan với thời lượng chạy (Spearman $0{,}0483$, Pearson $0{,}0761$; trong $34\,090$ việc cùng cấu hình $1$~GPU/$1$~CPU, phân vị $10\%$ là $38$~giây, trung vị $4{,}45$~phút, còn phân vị $90\%$ vượt $3{,}38$~giờ); và (2) tốp $1\%$, $5\%$ và $10\%$ việc dài nhất chiếm tới $61{,}3\%$, $88{,}8\%$ và $96{,}4\%$ tổng GPU-giờ ($97{,}60\%$ chi phí trọng số tập kiểm tra). Đặt thiết kế gốc của Starburst và bộ PI cơ sở vào môi trường thực tế này bộc lộ \textbf{ba hạn chế cốt lõi}:
 \begin{enumerate}
     \item \textbf{Hạn chế 1 --- Giả định nhiễu dự báo lý tưởng, bỏ qua co đuôi:} Phụ lục~A.6 của bài báo gốc chỉ bơm nhiễu Gaussian đối xứng quanh thời lượng thật $t_j$. Trên dữ liệu lệch phải cực đoan, hồi quy học máy thông thường (\texttt{CatBoost-Log}) dù đạt xếp hạng cao ($\rho_{\text{cost}}=0{,}777$) vẫn tụt còn $40{,}52\%$ tiết kiệm tại $+5\%$ JCT --- kém cả quy tắc không nhìn thời lượng \texttt{Resource-Wait} ($48{,}69\%$).
     \item \textbf{Hạn chế 2 --- Phụ phí khởi động/lưu trạng thái và hàng đợi vòng hai của \texttt{Star-Wait}:} Dù bài báo gốc có đề cập việc chạy lại trên đám mây sau tràn lần hai và đánh giá truyền dữ liệu ở Mục~6.6, cấu hình \texttt{Star-Wait} cơ sở chưa xét đồng thời làm tròn gói VM, trễ khởi động, phụ phí checkpoint tỷ lệ số GPU, phí thị trường Spot/egress và $33{,}9\%$ công việc đa GPU không tạm dừng được (trên tổng số việc tập kiểm tra Helios). Khi bổ sung các yếu tố này, \texttt{Star-Wait} suy giảm mạnh từ $44{,}12\%$ xuống còn $4{,}68\%$--$6{,}25\%$ (ở $+2\%$ JCT).
     \item \textbf{Hạn chế 3 --- Phản hồi của bộ PI cơ sở bị trễ khi quá tải và thiếu đánh giá vận hành đa chiều:} Bộ điều khiển PI cơ sở~\eqref{eq:pi-base} chỉ nhìn cửa sổ $150$ việc đã hoàn thành nên tại mục tiêu $+5\%$ ở tải $s=1{,}741$ vẫn để JCT tăng tới $+18{,}71\%$ (vượt trần $+13{,}71$ đ\%); đồng thời bài báo gốc chưa khảo sát đồng thời giá Spot/egress, dị thể WAN, công bằng đa người thuê (SLA), trôi phân phối theo quý hay lỗi nút.
 \end{enumerate}
 
-Trước khi thiết kế cải tiến, nhóm cũng thử nghiệm năm hướng tiếp cận phổ biến (RL chọn mức chờ, PPO đặt máy, học bắt chước, ghép tái sử dụng VM và gọi LLM chọn hạn chờ); cả năm đều kém quy tắc giải tích của Starburst do phản hồi thưởng bị trễ (tăng chờ lãng phí $45{,}0$ so với $17{,}35$~job-phút; học bắt chước tăng hóa đơn $+135{,}7\%$) và $99{,}9\%$ mức giảm ở thí nghiệm VM đến từ chọn đúng cỡ máy thay vì ghép máy ($<0{,}01\%$). Kết quả này chỉ rõ hướng đi đúng ở Mục~\ref{sec:method}: \textit{giữ bộ khung giải tích gọn nhẹ của Starburst nhưng phân tích tận gốc và vá đúng ba hạn chế trên}.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{../assets_a4/helios_duration_cost.png}
-\caption{Đặc trưng đuôi dài của vết tải Helios Venus: thời lượng chạy phân hóa cực mạnh và tốp $10\%$ việc dài nhất chiếm tới $96{,}4\%$ tổng GPU-giờ.}
-\label{fig:tail-dist}
-\end{figure}
+Thử nghiệm tiền khả thi trên năm hướng thay thế phổ biến (RL, PPO, học bắt chước, ghép VM và LLM) đều kém quy tắc giải tích của Starburst do trễ phản hồi thưởng, khẳng định hướng đi ở Mục~\ref{sec:method}: \textit{giữ khung giải tích gọn nhẹ của Starburst và vá đúng ba đứt gãy trên}.
 
 % =========================================================================
 \section{Khung kiến trúc ba tầng thống nhất và phân tích lý thuyết}
@@ -400,53 +393,14 @@ Philly: VM+2p+2p1p & Oracle + Pull (cận trên) & 26,57\% & 29,75\% & 7,65h & 7
 \label{fig:pull}
 \end{figure*}
 
-\subsection{RQ3 (Tầng 3): Guardrail PI và kiểm chứng thực tế đa chiều}
+\subsection{RQ3 (Tầng 3): Guardrail PI dưới quá tải và độ bền vận hành}
 \label{sec:eval-realism}
 
-Bảng~\ref{tab:realism} cùng các Hình~\ref{fig:mod_f}, \ref{fig:mod_h} và \ref{fig:mod_i} tổng hợp các kết quả kiểm chứng hệ thống:
+Hình~\ref{fig:mod_i} tổng hợp hiệu quả điều khiển vòng kín và độ bền hạ tầng của Tầng~3:
 \begin{itemize}
-    \item \textbf{Guardrail PI dưới quá tải nặng ($s>1{,}4$):} Trên đủ $16$ cấu hình Helios ($32$--$96$ nút, $s$ tới $1{,}741$) và $6$ cấu hình Philly ($28$--$44$ nút), \texttt{Guardrail PI} đạt \textbf{$0/22$ cấu hình vượt trần JCT trung bình}. Tại Helios $32$ nút ($s=1{,}741$, mục tiêu $+5\%$), độ tăng JCT giảm từ $+18{,}71\%$ xuống $+1{,}59\%$ trong khi tiết kiệm tăng $4{,}5\times$ ($1{,}24\%\to 5{,}57\%$); tại $72$ nút ($+2\%$), sửa ca lỗ $-5{,}31\%$ thành $+26{,}21\%$, và giữ $36{,}20\%$--$99{,}75\%$ ở $80$--$96$ nút. (Lưu ý cửa sổ ngắn $500$ việc vẫn có thể có tỷ lệ chờ đỉnh tới $33{,}8\%$.)
-    \item \textbf{Đo phần cứng cục bộ \& Đo thử VIP~$10\%$:} Đo thật trên ổ NVMe/CPU cho tốc độ ghi \texttt{write+fsync} trung bình $1\,007{,}9$~MiB/s và độ dao động bước tính $\text{step\_CV}=0{,}179$. Dùng tham số này mô phỏng nhiễu đuôi nặng Student-t ($df=3$) kèm $15\%$ lỗi đo ($2$~phút), đo thử chọn lọc VIP~$10\%$ ($9{,}75\%$ số việc, trừ đủ $100\%$ phí đo) vẫn đạt $56{,}29\%$ ($+2\%$) và $73{,}48\%$ ($+5\%$) tiết kiệm ròng ($58{,}24\%$ / $75{,}03\%$ ở mức $1$~phút Gaussian $e=13\%$).
-    \item \textbf{Thị trường Spot, dị thể WAN, công bằng SLA, trôi tải \& lỗi nút:} Khi có giá Spot ngày đêm, phí egress $\$0{,}09/\text{GB}$ và nhà cung cấp thu hồi máy Spot $5\%/\text{h}$ (hạn mức $256$~GPU), \texttt{Star-Wait} giảm còn $31{,}28\%$ / $43{,}08\%$, còn \texttt{CatBoost-Tweedie} dẫn đầu ở $46{,}69\%$ / $59{,}94\%$ ($+15{,}4$ / $+16{,}9$ đ\%). Dưới đám mây chậm dị thể ($1{,}25\times$, $\delta=0{,}4$) và WAN $10$~Gbps, \texttt{Hetero-Aware Tweedie} nhân quả nâng cấu hình khóa $+2\%$ từ $28{,}88\%$ lên $70{,}39\%$ ($+41{,}51$ đ\%). \texttt{SLA-Fair Tweedie} đưa vi phạm SLA ưu tiên cao từ $1{,}61\%$ (Helios) và $3{,}35\%$ (Philly) về \textbf{$0{,}00\%$} trên cả hai cụm (Jain $0{,}9955$ / $0{,}9510$, đánh đổi $18{,}26$ / $2{,}87$ đ\% biên $+5\%$). Huấn luyện trượt nhân quả qua $Q_1$--$Q_4$ giảm MAE ở mọi quý ($-2{,}4$ đến $-4{,}2$~phút) và tăng đuôi $Q_4$ thêm $+11{,}6\%$; dưới lỗi nút $\text{MTBF}=12\text{h}$ ($3\,831$--$3\,966$ lượt restart), $10\%$ straggler và $5\%$ thu hồi Spot, các chính sách vẫn giữ $56{,}23\%$--$59{,}11\%$ ở $+5\%$ JCT.
+    \item \textbf{Guardrail PI dưới quá tải nặng ($s>1{,}4$):} Trên đủ $16$ cấu hình Helios ($32$--$96$ nút, $s$ tới $1{,}741$) và $6$ cấu hình Philly ($28$--$44$ nút), \texttt{Guardrail PI} đạt \textbf{$0/22$ cấu hình vượt trần JCT trung bình}. Tại Helios $32$ nút ($s=1{,}741$, mục tiêu $+5\%$), độ tăng JCT giảm từ $+18{,}71\%$ xuống $+1{,}59\%$ trong khi tiết kiệm tăng $4{,}5\times$ ($1{,}24\%\to 5{,}57\%$); tại $72$ nút ($+2\%$), sửa ca lỗ $-5{,}31\%$ thành $+26{,}21\%$, và giữ $36{,}20\%$--$99{,}75\%$ ở $80$--$96$ nút.
+    \item \textbf{Trôi tải $Q_1$--$Q_4$, lỗi nút và mở rộng thực tế:} Huấn luyện trượt nhân quả giảm MAE ở mọi quý ($-2{,}4$ đến $-4{,}2$~phút) và tăng đuôi $Q_4$ thêm $+11{,}6\%$; dưới lỗi nút $\text{MTBF}=12\text{h}$, $10\%$ straggler và $5\%$ thu hồi Spot, các chính sách vẫn giữ $56{,}23\%$--$59{,}11\%$ ở $+5\%$ JCT. Các kiểm chứng bổ sung (đo thử VIP~$10\%$ đạt $56{,}3\%$--$75{,}0\%$ ròng; thị trường Spot/egress vượt \texttt{Star-Wait} $+15{,}4$/$+16{,}9$ đ\%; \texttt{Hetero-Aware} vượt $+41{,}5$ đ\% dưới WAN $10$~Gbps; \texttt{SLA-Fair} đưa vi phạm ưu tiên về $0{,}00\%$) được lưu chi tiết tại phụ lục kỹ thuật.
 \end{itemize}
-
-\begin{table}[t]
-\centering
-\caption{Tổng hợp kiểm chứng thực tế đa chiều (Helios $64$n trừ khi ghi rõ; biên nội suy $+2\%$/$+5\%$ hoặc cấu hình khóa).}
-\label{tab:realism}
-\scriptsize
-\setlength{\tabcolsep}{2.1pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Trục kiểm chứng} & \textbf{Cơ sở (\texttt{Star-Wait} / Cũ)} & \textbf{Giải pháp đề xuất} \\
-\midrule
-Đo thử VIP~$10\%$ (A/E1b) & Đo $100\%$ ($2$p): $57{,}3\%$ ($+2\%$) & VIP $10\%$: $58{,}3\%$ ($56{,}3\%$ nhiễu nặng) \\
-Dữ liệu thô lỗi/hủy (C5) & Philly thô: $10{,}9\%$ / $17{,}9\%$ & CB-Tweedie: $14{,}1\%$ / $20{,}1\%$ \\
-VM + Khởi động + Phụ phí (D) & Star-Wait: $34{,}2\%$ / $55{,}7\%$ & CB-Tweedie: $44{,}0\%$ / $58{,}1\%$ \\
-$33{,}9\%$ đa GPU không dừng (E2) & Star-Wait: $4{,}68$--$4{,}69\%$ ($10$--$40$G) & Lai Tweedie: $44{,}8\%$--$45{,}0\%$ \\
-Spot + Egress + Thu hồi (F) & Star-Wait: $31{,}3\%$ / $43{,}1\%$ & CB-Tweedie: $46{,}7\%$ / $59{,}9\%$ \\
-Cloud $1{,}25\times$, WAN 10G (G) & CB-Tw.\ khóa $+2\%$: $28{,}88\%$ & Hetero-Aware khóa: $70{,}39\%$ \\
-Công bằng \& SLA (H) & CB-Tw.\ vi phạm: $1{,}61\%$ / $3{,}35\%$ & SLA-Fair: $0{,}00\%$ / $0{,}00\%$ \\
-Quá tải $s=1{,}741$ (I1) & PI cũ: $+18{,}71\%$ JCT ($1{,}24\%$) & Guardrail PI: $+1{,}59\%$ ($5{,}57\%$) \\
-Trôi $Q_2$--$Q_4$ / Lỗi nút (I2/I3) & Tĩnh $Q_4$ D10: $511{,}9$p & Trượt: $571{,}6$p; I3: $56{,}2$--$59{,}1\%$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{../assets_a4/fig13_module_f_cloud_market.png}
-\caption{Kiểm chứng thị trường đám mây (Mô-đun~F): tác động của hạn mức GPU, giá Spot biến động, phí egress $\$0{,}09/\text{GB}$ và thu hồi máy Spot $5\%/\text{h}$ lên \texttt{Star-Wait} và \texttt{CatBoost-Tweedie}.}
-\label{fig:mod_f}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{../assets_a4/fig15_module_h_fairness_sla.png}
-\caption{Kiểm chứng công bằng và SLA đa người thuê (Mô-đun~H): \texttt{SLA-Fair Tweedie} đưa vi phạm SLA ưu tiên cao về $0{,}00\%$ trên cả Helios và Philly.}
-\label{fig:mod_h}
-\end{figure}
 
 \begin{figure}[t]
 \centering

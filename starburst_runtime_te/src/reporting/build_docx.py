@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -231,6 +232,165 @@ def _add_subsection(doc: Document, text: str) -> None:
     _set_run_font(r, size_pt=13.0, bold=True)
 
 
+_MATH_INLINE_SUBS = {
+    "A_1": ("A", "1", True),
+    "A_2": ("A", "2", True),
+    "CV_thật": ("CV", "thật", False),
+    "Delta_ovh": ("Δ", "ovh", False),
+    "Δ_ovh": ("Δ", "ovh", False),
+    "GPUs_j": ("GPUs", "j", False),
+    "JCT_j": ("JCT", "j", False),
+    "T_max": ("T", "max", True),
+    "W_CPU": ("W", "CPU", True),
+    "W_GPU": ("W", "GPU", True),
+    "W_k": ("W", "k", True),
+    "c_j": ("c", "j", True),
+    "delta_comm": ("δ", "comm", True),
+    "eps_j": ("ε", "j", True),
+    "k_i": ("k", "i", True),
+    "k_p": ("k", "p", True),
+    "kappa_gpu": ("κ", "gpu", True),
+    "kappa_j": ("κ", "j", True),
+    "mu_cha": ("μ", "cha", True),
+    "nodes_j": ("nodes", "j", False),
+    "p_dur": ("p", "dur", True),
+    "p_nonpreempt": ("p", "nonpreempt", True),
+    "r_init": ("r", "init", True),
+    "r_jk": ("r", "jk", True),
+    "r_j": ("r", "j", True),
+    "t_finish": ("t", "finish", True),
+    "t_sub": ("t", "sub", True),
+    "t_j": ("t", "j", True),
+    "w_1": ("w", "1", True),
+    "w_2": ("w", "2", True),
+    "x_j": ("x", "j", True),
+    "α_t": ("α", "t", True),
+    "β_r": ("β", "r", True),
+    "β_star": ("β", "star", True),
+    "ρ_cost": ("ρ", "cost", True),
+    "ρ_rt": ("ρ", "rt", True),
+    "τ_90": ("τ", "90", True),
+    "τ_q": ("τ", "q", True),
+    "p_90": ("p", "90", True),
+    "p_50": ("p", "50", True),
+    "p_95": ("p", "95", True),
+    "p_99": ("p", "99", True),
+}
+
+_MATH_INLINE_OMATH = {
+    "t_hat_j": ("t", "\u0302", "j"),
+    "t_hat_X": ("t", "\u0302", "X"),
+    "t_hat_Y": ("t", "\u0302", "Y"),
+    "t_hat": ("t", "\u0302", ""),
+    "C_hat_j": ("C", "\u0302", "j"),
+    "mu_hat": ("μ", "\u0302", ""),
+    "s_hat": ("s", "\u0302", ""),
+    "y_bar": ("y", "\u0304", ""),
+}
+
+_INLINE_TOKEN_RE = re.compile(
+    r"("
+    + "|".join(re.escape(k) for k in sorted(_MATH_INLINE_OMATH, key=len, reverse=True))
+    + r"|"
+    + "|".join(re.escape(k) for k in sorted(_MATH_INLINE_SUBS, key=len, reverse=True))
+    + r"|w\*(?=\()"
+    + r"|10\^[−\-]?\d+"
+    + r"|t\^0,\d+"
+    + r"|sigma\^2"
+    + r"|\)\^2"
+    + r")"
+)
+
+
+def _inline_omath_accent(base: str, acc: str, sub: str) -> str:
+    acc_xml = (
+        f'<m:acc><m:accPr><m:chr m:val="{acc}"/></m:accPr>'
+        f'<m:e>{_omath_run(base, True)}</m:e></m:acc>'
+    )
+    if sub:
+        inner = f"<m:sSub><m:e>{acc_xml}</m:e><m:sub>{_omath_run(sub, True)}</m:sub></m:sSub>"
+    else:
+        inner = acc_xml
+    return f'<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">{inner}</m:oMath>'
+
+
+def _add_formatted_runs(
+    p,
+    text: str,
+    size_pt: float = 13.0,
+    bold: Optional[bool] = None,
+    italic: Optional[bool] = None,
+    color: Optional[RGBColor] = BLACK,
+) -> None:
+    if not text:
+        return
+    clean = (
+        text.replace(">=", "≥")
+        .replace("<=", "≤")
+        .replace("->", "→")
+        .replace("!=", "≠")
+    )
+    pos = 0
+    for m in _INLINE_TOKEN_RE.finditer(clean):
+        if m.start() > pos:
+            r = p.add_run(clean[pos:m.start()])
+            _set_run_font(r, size_pt=size_pt, bold=bold, italic=italic, color=color)
+        tok = m.group(0)
+        if tok in _MATH_INLINE_OMATH:
+            base, acc, sub = _MATH_INLINE_OMATH[tok]
+            # Use precomposed Unicode where available (ĉ, ŝ, ȳ) or Cambria Math combining accent
+            precomp = {("C", "\u0302"): "Ĉ", ("s", "\u0302"): "ŝ", ("y", "\u0304"): "ȳ"}
+            ch = precomp.get((base, acc), base + acc)
+            rb = p.add_run(ch)
+            _set_run_font(rb, size_pt=size_pt, bold=bold, italic=True, color=color, font_name="Cambria Math")
+            if sub:
+                rs = p.add_run(sub)
+                _set_run_font(rs, size_pt=size_pt, bold=bold, italic=True, color=color)
+                rs.font.subscript = True
+        elif tok in _MATH_INLINE_SUBS:
+            base, sub, base_it = _MATH_INLINE_SUBS[tok]
+            rb = p.add_run(base)
+            _set_run_font(rb, size_pt=size_pt, bold=bold, italic=(True if italic else base_it), color=color)
+            rs = p.add_run(sub)
+            _set_run_font(rs, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            rs.font.subscript = True
+        elif tok == "w*":
+            rw = p.add_run("w")
+            _set_run_font(rw, size_pt=size_pt, bold=bold, italic=True, color=color)
+            rs = p.add_run("*")
+            _set_run_font(rs, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            rs.font.superscript = True
+        elif tok.startswith("10^"):
+            exp = tok[3:].replace("-", "−")
+            r1 = p.add_run("10")
+            _set_run_font(r1, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2 = p.add_run(exp)
+            _set_run_font(r2, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2.font.superscript = True
+        elif tok.startswith("t^"):
+            r1 = p.add_run("t")
+            _set_run_font(r1, size_pt=size_pt, bold=bold, italic=True, color=color)
+            r2 = p.add_run(tok[2:])
+            _set_run_font(r2, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2.font.superscript = True
+        elif tok == "sigma^2":
+            r1 = p.add_run("σ")
+            _set_run_font(r1, size_pt=size_pt, bold=bold, italic=True, color=color)
+            r2 = p.add_run("2")
+            _set_run_font(r2, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2.font.superscript = True
+        elif tok == ")^2":
+            r1 = p.add_run(")")
+            _set_run_font(r1, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2 = p.add_run("2")
+            _set_run_font(r2, size_pt=size_pt, bold=bold, italic=italic, color=color)
+            r2.font.superscript = True
+        pos = m.end()
+    if pos < len(clean):
+        r = p.add_run(clean[pos:])
+        _set_run_font(r, size_pt=size_pt, bold=bold, italic=italic, color=color)
+
+
 def _add_para(
     doc: Document,
     text: str,
@@ -246,10 +406,8 @@ def _add_para(
     if indent:
         p.paragraph_format.first_line_indent = Cm(1.0)
     if bold_lead:
-        r0 = p.add_run(bold_lead)
-        _set_run_font(r0, size_pt=size_pt, bold=True)
-    r1 = p.add_run(text)
-    _set_run_font(r1, size_pt=size_pt)
+        _add_formatted_runs(p, bold_lead, size_pt=size_pt, bold=True)
+    _add_formatted_runs(p, text, size_pt=size_pt)
 
 
 def _add_bullet(doc: Document, lead: str, body: str, numbered: bool = False) -> None:
@@ -259,10 +417,8 @@ def _add_bullet(doc: Document, lead: str, body: str, numbered: bool = False) -> 
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(4)
     if lead:
-        r1 = p.add_run(lead)
-        _set_run_font(r1, size_pt=13.0, bold=True)
-    r2 = p.add_run(body)
-    _set_run_font(r2, size_pt=13.0)
+        _add_formatted_runs(p, lead, size_pt=13.0, bold=True)
+    _add_formatted_runs(p, body, size_pt=13.0)
 
 
 def _omath_run(text: str, italic: bool = True) -> str:
@@ -271,12 +427,38 @@ def _omath_run(text: str, italic: bool = True) -> str:
     return f"<m:r>{sty}<m:t>{esc}</m:t></m:r>"
 
 
-def _omath_sub(base: str, sub: str, base_italic: bool = True) -> str:
-    return f"<m:sSub><m:e>{_omath_run(base, base_italic)}</m:e><m:sub>{_omath_run(sub, False)}</m:sub></m:sSub>"
+def _omath_acc(base: str, acc_char: str = "\u0302") -> str:
+    return (
+        f'<m:acc><m:accPr><m:chr m:val="{acc_char}"/></m:accPr>'
+        f'<m:e>{_omath_run(base, True)}</m:e></m:acc>'
+    )
 
 
-def _omath_sup(base_xml: str, sup: str) -> str:
-    return f"<m:sSup><m:e>{base_xml}</m:e><m:sup>{_omath_run(sup, True)}</m:sup></m:sSup>"
+def _omath_sub(base: str, sub: str, base_italic: bool = True, sub_italic: bool = False) -> str:
+    return f"<m:sSub><m:e>{_omath_run(base, base_italic)}</m:e><m:sub>{_omath_run(sub, sub_italic)}</m:sub></m:sSub>"
+
+
+def _omath_sub_xml(base_xml: str, sub: str, sub_italic: bool = True) -> str:
+    return f"<m:sSub><m:e>{base_xml}</m:e><m:sub>{_omath_run(sub, sub_italic)}</m:sub></m:sSub>"
+
+
+def _omath_sup(base_xml: str, sup: str, sup_italic: bool = True) -> str:
+    return f"<m:sSup><m:e>{base_xml}</m:e><m:sup>{_omath_run(sup, sup_italic)}</m:sup></m:sSup>"
+
+
+def _omath_subsup_xml(base_xml: str, sub: str, sup: str) -> str:
+    return (
+        f"<m:sSubSup><m:e>{base_xml}</m:e>"
+        f"<m:sub>{_omath_run(sub, True)}</m:sub>"
+        f"<m:sup>{_omath_run(sup, True)}</m:sup></m:sSubSup>"
+    )
+
+
+def _omath_paren(inner_xml: str) -> str:
+    return (
+        '<m:d><m:dPr><m:begChr m:val="("/><m:endChr m:val=")"/></m:dPr>'
+        f"<m:e>{inner_xml}</m:e></m:d>"
+    )
 
 
 def _omath_nary_sum(sub: str, expr_xml: str) -> str:
@@ -288,49 +470,68 @@ def _omath_nary_sum(sub: str, expr_xml: str) -> str:
 
 
 def _omath_for_eq(eq_num: str, fallback: str) -> str:
+    sum_cost = _omath_paren(
+        _omath_nary_sum(
+            "k",
+            _omath_sub("W", "k", True, True)
+            + _omath_run(" · ", False)
+            + _omath_sub("r", "jk", True, True),
+        )
+    )
+    w_star_j = (
+        _omath_sup(_omath_run("w", True), "*", sup_italic=False)
+        + _omath_run("(", False)
+        + _omath_run("j", True)
+        + _omath_run(")", False)
+    )
     if eq_num == "1.1":
-        inner = _omath_sub("c", "j") + _omath_run(" = ", False) + _omath_nary_sum(
-            "k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk")
+        inner = (
+            _omath_sub("c", "j", True, True)
+            + _omath_run(" = ", False)
+            + _omath_nary_sum(
+                "k",
+                _omath_sub("W", "k", True, True)
+                + _omath_run(" · ", False)
+                + _omath_sub("r", "jk", True, True),
+            )
         )
     elif eq_num == "1.2":
         inner = (
-            _omath_sub("JCT", "j", False)
+            _omath_sub("JCT", "j", False, True)
             + _omath_run(" = ", False)
-            + _omath_sub("t", "finish")
-            + _omath_run("(j) − ", True)
-            + _omath_sub("t", "sub")
-            + _omath_run("(j)", True)
+            + _omath_sub("t", "finish", True, False)
+            + _omath_run("(", False) + _omath_run("j", True) + _omath_run(") − ", False)
+            + _omath_sub("t", "sub", True, False)
+            + _omath_run("(", False) + _omath_run("j", True) + _omath_run(")", False)
         )
     elif eq_num == "1.3":
-        inner = (
-            _omath_run("w*(j) = β · (", True)
-            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
-            + _omath_run(")", False)
-        )
+        inner = w_star_j + _omath_run(" = ", False) + _omath_run("β", True) + _omath_run(" · ", False) + sum_cost
     elif eq_num == "1.4":
         inner = (
-            _omath_run("w*(j) = α · (", True)
-            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
-            + _omath_run(") · ", False)
-            + _omath_sub("t\u0302", "j")
+            w_star_j
+            + _omath_run(" = ", False) + _omath_run("α", True) + _omath_run(" · ", False)
+            + sum_cost
+            + _omath_run(" · ", False)
+            + _omath_sub_xml(_omath_acc("t"), "j", True)
         )
     elif eq_num in ("1.5", "3.2"):
         suffix = _omath_run(" (giờ)", False) if eq_num == "1.5" else ""
         inner = (
-            _omath_sub("w", "2")
-            + _omath_run("(j) = 3,0 · ", False)
+            _omath_sub("w", "2", True, False)
+            + _omath_run("(", False) + _omath_run("j", True) + _omath_run(") = 3,0 · ", False)
             + _omath_run("max", False)
-            + _omath_run("(0; β · ", False)
-            + _omath_sub("GPUs", "j", False)
+            + _omath_run("(0; ", False) + _omath_run("β", True) + _omath_run(" · ", False)
+            + _omath_sub("GPUs", "j", False, True)
             + _omath_run(" − 0,25)", False)
             + suffix
         )
     elif eq_num == "3.1":
         inner = (
-            _omath_run("w*(j) = α · (", True)
-            + _omath_nary_sum("k", _omath_sub("W", "k") + _omath_run(" · ", False) + _omath_sub("r", "jk"))
-            + _omath_run(") · ", False)
-            + _omath_sup(_omath_sub("t\u0302", "j"), "γ")
+            w_star_j
+            + _omath_run(" = ", False) + _omath_run("α", True) + _omath_run(" · ", False)
+            + sum_cost
+            + _omath_run(" · ", False)
+            + _omath_subsup_xml(_omath_acc("t"), "j", "γ")
         )
     else:
         inner = _omath_run(fallback, True)
@@ -376,8 +577,7 @@ def _add_uet_table(
         cp.paragraph_format.space_before = Pt(6)
         cp.paragraph_format.space_after = Pt(4)
         cp.paragraph_format.keep_with_next = True
-        r = cp.add_run(caption)
-        _set_run_font(r, size_pt=12.0, italic=True)
+        _add_formatted_runs(cp, caption, size_pt=12.0, italic=True)
 
     nrows = len(rows) + (1 if headers else 0)
     ncols = len(headers) if headers else len(rows[0])
@@ -406,8 +606,7 @@ def _add_uet_table(
             p = hdr_cells[j].paragraphs[0]
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(1)
-            run = p.add_run(h)
-            _set_run_font(run, size_pt=font_pt, bold=True)
+            _add_formatted_runs(p, h, size_pt=font_pt, bold=True)
         row_offset = 1
 
     for i, r in enumerate(rows):
@@ -422,8 +621,7 @@ def _add_uet_table(
             p = row_cells[j].paragraphs[0]
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(1)
-            run = p.add_run(val)
-            _set_run_font(run, size_pt=font_pt, italic=is_group)
+            _add_formatted_runs(p, val, size_pt=font_pt, italic=is_group)
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
@@ -450,8 +648,7 @@ def _add_figure(doc: Document, filename: str, caption: str, width_in: float = 5.
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_before = Pt(0)
     cap.paragraph_format.space_after = Pt(6)
-    r = cap.add_run(caption)
-    _set_run_font(r, size_pt=12.0, italic=True)
+    _add_formatted_runs(cap, caption, size_pt=12.0, italic=True)
 
 
 def _add_figure_pair(doc: Document, left_file: str, right_file: str, caption: str, each_width_in: float = 2.95) -> None:
@@ -472,8 +669,7 @@ def _add_figure_pair(doc: Document, left_file: str, right_file: str, caption: st
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_before = Pt(0)
     cap.paragraph_format.space_after = Pt(6)
-    r = cap.add_run(caption)
-    _set_run_font(r, size_pt=12.0, italic=True)
+    _add_formatted_runs(cap, caption, size_pt=12.0, italic=True)
 
 
 def _setup_a4_section(sec, num_fmt: Optional[str] = None, start_at: Optional[int] = 1) -> None:
@@ -1512,6 +1708,17 @@ def main() -> None:
     _add_bullet(doc, "Cộng hưởng rõ giữa dự báo Tweedie và cơ chế chuyển việc về: ", "Khi 33,9% công việc đa GPU không tạm dừng được (kèm VM + khởi động + phụ phí), bản không giữ chờ (Pull Không-TE) giảm về −0,77% vì không đưa được các việc đắt nhất về; ngược lại, Pull-on-Free + Tweedie dùng dự báo ban đầu để giữ nhóm đa GPU khó tạm dừng ở cụm nội bộ và chỉ kéo về các việc hỗ trợ lưu trạng thái, nhờ đó vẫn đạt 41,32% (+2%) và 60,76% (+5%) (tham khảo mức 4,69% / 4,93% của Star-Wait ở kịch bản tương quan E2 băng thông 25 Gbps).")
     _add_bullet(doc, "Ranh giới so sánh minh bạch: ", "Mô-đun J giả định công việc hỗ trợ lưu–phục hồi trạng thái (checkpoint-resume) thay vì chạy lại từ đầu như Star-Wait gốc, đồng thời hạch toán đầy đủ thời gian đã chạy, khởi động máy ảo và phụ phí chuyển giao.")
 
+    _add_subsection(doc, "4.6.11. Cổng kéo thích ứng (Adaptive Pull Gate), đa tải khóa trên tập kiểm định và đo thực trên GPU CUDA")
+    _add_para(
+        doc,
+        "Để xử lý triệt để ranh giới nghẽn tài nguyên khi tỷ lệ việc đa GPU không tạm dừng cao (33,9% trên Helios) và kiểm chứng khả năng triển khai thực tế, nhóm bổ sung cơ chế bảo vệ dung lượng VIP nhân quả (Adaptive Pull Gate) kết hợp ba phép kiểm chứng mở rộng (Hình 4.18 và Hình 4.19):",
+    )
+    _add_bullet(doc, "Cổng kéo thích ứng trên 5 hạt giống và quét đa tải 6 quy mô cụm (val-frozen): ", "Trên Helios 64 nút (33,9% đa GPU không dừng + VM), Adaptive Pull Gate nâng kết quả 5 hạt giống từ 41,28 ± 0,09% / 59,86 ± 1,24% lên 44,07 ± 0,02% / 61,24 ± 0,00% (p_90 = 2,76 giờ), đồng thời thắng toàn bộ 12/12 ô cấu hình khóa trên tập kiểm định (val-frozen) qua 6 quy mô cụm Helios (48/64/80 nút) và Philly (28/36/44 nút) dưới chế độ VM + 2p khởi động + 2p+1p/GPU (Hình 4.18).")
+    _add_bullet(doc, "Độ nhạy siêu tham số, lỗi khôi phục checkpoint 0%–10% và độ trễ CPU: ", "Khi thay đổi ngưỡng tuổi đám mây từ 5–20 phút hoặc quét 9 tổ hợp tham số cổng bảo vệ, tiết kiệm giữ ổn định trong biên hẹp. Dưới tỷ lệ lỗi khôi phục ngẫu nhiên tới 10% (có rollback nguyên tử và hạch toán đủ phí thất bại), tiết kiệm +2% chỉ giảm nhẹ 52,34% -> 50,63% (+5% giữ 65,63%). Thời gian suy luận CatBoost-Tweedie đơn luồng trên CPU đạt p_50 = 1,04 ms, p_95 = 1,46 ms, p_99 = 1,94 ms/việc (0,0035 ms/việc theo lô 1.000 việc) — hoàn toàn không đáng kể.")
+    _add_bullet(doc, "Kiểm chứng chuyển giao thực trên GPU CUDA vật lý và mạng WAN 2 nút: ", "Trên GPU NVIDIA GeForce RTX 2050 (PyTorch 2.11.0+cu128, bài kiểm chuẩn 40 việc với lưu/khôi phục thực 1:1 kích thước 14,53 MB: 64,11 ms lưu NVMe + fsync, 32,11 ms khôi phục CUDA, 100% khớp bước huấn luyện và 1/1 phát hiện hủy an toàn gói lỗi SHA-256), Adaptive Pull + Tweedie chỉ thực hiện 5 lượt kéo chọn lọc (0 tràn lại vòng hai) đạt +19,39% tiết kiệm ở +5,34% JCT so với −2,01% ở +13,49% JCT của Star-Wait+ckpt-res (Hình 4.19b). Thử nghiệm chuyển giao thực qua WAN Tailscale giữa hai máy vật lý (RTX 3060 12GB -> RTX 2050 4GB, gói 27,8 MB) đo được 33,7 ms lưu đĩa, 62,56 giây truyền WAN (0,44 MB/s, chiếm 97,1%) và 1,85 giây khôi phục CUDA (100% khớp SHA-256), xác nhận truyền WAN là nút cổ chai chủ đạo trên liên kết băng thông hẹp.")
+    _add_figure(doc, "fig18_q1_adaptive_multiload.png", "Hình 4.18: Đánh giá mở rộng Cổng kéo thích ứng (Adaptive Pull Gate): (a) trung bình ± độ lệch chuẩn qua 5 hạt giống trên Helios 64 nút (33,9% đa GPU không dừng + VM); (b) quét đa tải qua 6/6 quy mô cụm Helios (48/64/80 nút) và Philly (28/36/44 nút) ở mốc +2% JCT.")
+    _add_figure(doc, "fig19_q1_sensitivity_and_gpu_testbed.png", "Hình 4.19: Độ bền triển khai và đo thực trên GPU CUDA: (a) khả năng chịu lỗi khôi phục checkpoint 0%–10% (rollback nguyên tử) và độ nhạy siêu tham số; (b) bài kiểm chuẩn lập lịch 40 việc thực thi lưu/khôi phục CUDA 1:1 trên NVIDIA GeForce RTX 2050.")
+
     _add_section(doc, "4.7. Thảo luận và giới hạn diễn giải")
     _add_subsection(doc, "4.7.1. Tổng hợp kết quả và phạm vi chứng minh")
     _add_para(
@@ -1578,7 +1785,7 @@ def main() -> None:
     _add_subsection(doc, "4.7.3. Kiểm toán độc lập, giới hạn và hướng kiểm chứng tiếp theo")
     _add_para(
         doc,
-        "Toàn bộ kết quả định lượng trong các bảng chính và mười mô-đun mở rộng (A–J) đã qua quy trình kiểm toán tái tính độc lập kết hợp bộ 23 kiểm thử đơn vị tự động (23/23 đạt) và kiểm toán mã nguồn/biên tập bằng Codex CLI: đợt A–D khớp tuyệt đối 348/348 ô bảng chính và 1.428/1.428 giá trị mở rộng dưới ngưỡng 10^-9; đợt E–J đã vá đồng bộ rò rỉ dung lượng WAN trong hetero_aware, đưa đoạn 15 phút đầu của Star-Wait vào hạch toán Spot/hạn mức/egress, bỏ cộng lặp thời gian WAN, sửa đơn giá khởi động lại sau lỗi nút, tách sạch tập hiệu chuẩn nội bộ 80/20 của Two-Stage Hurdle, siết hạn chờ hàng đợi trong Guardrail PI và kiểm thử nhân quả + hạch toán đầy đủ cho Pull-on-Free Migration. Một số giả định đơn giản hóa còn lại (cổng thu hồi vẫn kiểm tra thời lượng sống quá 15 phút, gián đoạn Spot mô hình hóa như phạt thời gian, trần SLA 1 phút áp cho ngân sách chờ mỗi lượt) được ghi nhận công khai là giới hạn.",
+        "Toàn bộ kết quả định lượng trong các bảng chính và mười mô-đun mở rộng (A–J) đã qua quy trình kiểm toán tái tính độc lập kết hợp bộ 24 kiểm thử đơn vị tự động (24/24 đạt, bao gồm kiểm thử nhân quả và rollback nguyên tử khi lỗi khôi phục) và kiểm toán mã nguồn/biên tập bằng Codex CLI: đợt A–D khớp tuyệt đối 348/348 ô bảng chính và 1.428/1.428 giá trị mở rộng dưới ngưỡng 10^-9; đợt E–J đã vá đồng bộ rò rỉ dung lượng WAN trong hetero_aware, đưa đoạn 15 phút đầu của Star-Wait vào hạch toán Spot/hạn mức/egress, bỏ cộng lặp thời gian WAN, sửa đơn giá khởi động lại sau lỗi nút, tách sạch tập hiệu chuẩn nội bộ 80/20 của Two-Stage Hurdle, siết hạn chờ hàng đợi trong Guardrail PI và kiểm thử nhân quả + hạch toán đầy đủ cho Pull-on-Free Migration cùng Adaptive Pull Gate. Một số giả định đơn giản hóa còn lại (cổng thu hồi vẫn kiểm tra thời lượng sống quá 15 phút, gián đoạn Spot mô hình hóa như phạt thời gian, trần SLA 1 phút áp cho ngân sách chờ mỗi lượt) được ghi nhận công khai là giới hạn.",
     )
     _add_para(
         doc,
