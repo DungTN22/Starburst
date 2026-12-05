@@ -1,18 +1,24 @@
 #!/bin/bash
+set -e
 
-# Get the directory where the script is located
-script_dir="$(cd "$(dirname "../${BASH_SOURCE[0]}")" && pwd)"
+# Đi về thư mục gốc của project
+cd "$(dirname "$0")/.."
 
-# Change to that directory
-cd "$script_dir"
+echo "============================================================"
+echo ">>> [1/3] Dọn dẹp các Job cũ còn sót lại trên Kubernetes..."
+echo "============================================================"
+kubectl delete jobs,pods --all --ignore-not-found=true
 
-# (Re)Deploy Chakra, the scheduler plugin.
-kubectl delete deployment chakra-scheduler
-
+echo "============================================================"
+echo ">>> [2/3] Khởi động lại Chakra scheduler plugin..."
+echo "============================================================"
+kubectl delete deployment chakra-scheduler --ignore-not-found=true
 kubectl apply -f chakra/chakra_admin.yaml
-
 kubectl apply -f chakra/chakra.yaml
+sleep 3
 
+echo "============================================================"
+echo ">>> [3/3] Khởi chạy Sweep: No-Wait Policy (~25 jobs)..."
+echo "============================================================"
 cd starburst/sweep
-
 python submit_sweep.py --config ../sweep_examples/artifact_eval/no-wait.yaml

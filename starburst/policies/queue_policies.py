@@ -133,6 +133,7 @@ class HybridCloudPolicy(BasePolicy):
 def resubmit_job(job: Job, job_queue: List[Job]):
     # Emulates running for 300 - 2 seconds
     time.sleep(waiting_policies.STAR_WAIT_THRESHOLD)
+    job.set_arrival(time.time())
     # Submit job to on-prem
     job.set_timeout(None)
     job_queue.append(job)

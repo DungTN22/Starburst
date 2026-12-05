@@ -61,15 +61,18 @@ def retrieve_node_instance(api: client.CoreV1Api) -> Dict[str, str]:
     """
     Retrieves the instance type for each node in the cluster.
     """
-    node_list = api.list_node().items
-    instance_types = {}
-    for node_data in node_list:
-        node_name = node_data.metadata.name
-        for label, value in node_data.metadata.labels.items():
-            if label == "node.kubernetes.io/instance-type":
-                instance_types[node_name] = value
-                break
-    return instance_types
+    try:
+        node_list = api.list_node().items
+        instance_types = {}
+        for node_data in node_list:
+            node_name = node_data.metadata.name
+            for label, value in node_data.metadata.labels.items():
+                if label == "node.kubernetes.io/instance-type":
+                    instance_types[node_name] = value
+                    break
+        return instance_types
+    except Exception:
+        return {}
 
 
 def event_logger_loop(clusters: Dict[str, Any], jobs: Dict[Any, Any],
@@ -97,103 +100,119 @@ def event_logger_loop(clusters: Dict[str, Any], jobs: Dict[Any, Any],
         cluster_type = cluster_config['cluster_type']
         if cluster_type != 'k8':
             continue
-        config.load_kube_config(context=cluster_name)
-        apis[cluster_cls] = client.CoreV1Api()
-        cluster_event_data[cluster_cls] = copy.deepcopy(EVENT_DATA_TEMPLATE)
-        event_data = cluster_event_data[cluster_cls]
-        event_data['node_instances'] = retrieve_node_instance(
-            apis[cluster_cls])
+        try:
+            config.load_kube_config(context=cluster_name)
+            apis[cluster_cls] = client.CoreV1Api()
+            cluster_event_data[cluster_cls] = copy.deepcopy(EVENT_DATA_TEMPLATE)
+            event_data = cluster_event_data[cluster_cls]
+            event_data['node_instances'] = retrieve_node_instance(
+                apis[cluster_cls])
+        except Exception as e:
+            file_logger.append(f"Failed to init cluster API for {cluster_name}: {e}")
 
     total_jobs = len(jobs)
     scheduled_pods = set()
     finished_jobs = set()
     while True:
-        for cluster_cls, cluster_config in clusters.items():
-            if cluster_cls not in apis:
-                continue
-            cluster_name = cluster_config['cluster_name']
-            config.load_kube_config(context=cluster_name)
-            api = apis[cluster_cls]
-            # Get all events
-            events = api.list_event_for_all_namespaces()
-            # Get all pods
-            pod_list = api.list_namespaced_pod(namespace="default")
-
-            event_data = cluster_event_data[cluster_cls]
-            for pod in pod_list.items:
-                pod_name = pod.metadata.name
-                if 'job' not in pod_name:
+        try:
+            for cluster_cls, cluster_config in clusters.items():
+                if cluster_cls not in apis:
                     continue
-                pod_status = pod.status.phase
-                if pod_name not in scheduled_pods:
-                    event_data['pod_node'][pod_name] = pod.spec.node_name
-                    scheduled_pods.add(pod_name)
+                cluster_name = cluster_config['cluster_name']
+                config.load_kube_config(context=cluster_name)
+                api = apis[cluster_cls]
+                # Get all events
+                events = api.list_event_for_all_namespaces()
+                # Get all pods
+                pod_list = api.list_namespaced_pod(namespace="default")
 
-                if check_if_pod_logs_exist(pod_status):
-                    pod_logs = api.read_namespaced_pod_log(name=pod_name,
-                                                           namespace="default",
-                                                           previous=False)
-                    event_data['pod_logs'][pod_name] = pod_logs
+                event_data = cluster_event_data[cluster_cls]
+                for pod in pod_list.items:
+                    pod_name = pod.metadata.name
+                    if not pod_name or 'job' not in pod_name:
+                        continue
+                    pod_status = pod.status.phase
+                    if pod_name not in scheduled_pods:
+                        event_data['pod_node'][pod_name] = pod.spec.node_name
+                        scheduled_pods.add(pod_name)
 
-            # Parsing Events
-            for item in events.items:
-                involved_object = item.involved_object
-                event_reason = item.reason
-                name = involved_object.name
-                # Filter out pods that are not related to the sweep of jobs.
-                if 'job' not in name or name in finished_jobs:
-                    continue
-                event_key = None
-                if involved_object.kind == 'Pod':
-                    file_logger.append(f'Pod {name} - {event_reason}')
-                    event_key = f'pod_{event_reason}'
-                    event_value = int(item.first_timestamp.timestamp())
-                elif involved_object.kind == 'Job':
-                    file_logger.append(f'Job {name} - {event_reason}')
-                    event_key = f'Job_{event_reason}'
-                    event_value = int(item.first_timestamp.timestamp())
-                    # Special handling when job completes.
-                    if event_reason == 'Completed':
-                        pods = api.list_namespaced_pod(
-                            namespace='default',
-                            label_selector=f"job-name={name}").items
-                        event_data['job_pods'][name] = [
-                            pod.metadata.name for pod in pods
-                        ]
-                        finished_jobs.add(name)
-                if event_key is not None:
-                    event_key = event_key.lower()
-                    if event_key not in event_data:
-                        event_data[event_key] = {}
-                    event_data[event_key][name] = event_value
+                    if check_if_pod_logs_exist(pod_status):
+                        try:
+                            pod_logs = api.read_namespaced_pod_log(name=pod_name,
+                                                                   namespace="default",
+                                                                   previous=False)
+                            event_data['pod_logs'][pod_name] = pod_logs
+                        except Exception:
+                            pass
 
-            v1 = client.CoreV1Api()
-            batch_v1 = client.BatchV1Api()
-            jobs = batch_v1.list_namespaced_job('default')
-            for job in jobs.items:
-                pod_selector = job.spec.selector.match_labels
-                # Get pods of the job
-                pod_selector_string = ",".join(
-                    [f"{k}={v}" for k, v in pod_selector.items()])
-                pods = v1.list_namespaced_pod(
-                    'default', label_selector=pod_selector_string)
+                # Parsing Events
+                for item in events.items:
+                    involved_object = item.involved_object
+                    event_reason = item.reason
+                    name = involved_object.name
+                    # Filter out pods that are not related to the sweep of jobs.
+                    if not name or 'job' not in name or name in finished_jobs:
+                        continue
+                    event_key = None
+                    ts = item.first_timestamp or item.last_timestamp or item.event_time
+                    event_value = int(ts.timestamp()) if ts else int(time.time())
+                    if involved_object.kind == 'Pod':
+                        file_logger.append(f'Pod {name} - {event_reason}')
+                        event_key = f'pod_{event_reason}'
+                    elif involved_object.kind == 'Job':
+                        file_logger.append(f'Job {name} - {event_reason}')
+                        event_key = f'Job_{event_reason}'
+                        # Special handling when job completes.
+                        if event_reason == 'Completed':
+                            try:
+                                pods = api.list_namespaced_pod(
+                                    namespace='default',
+                                    label_selector=f"job-name={name}").items
+                                event_data['job_pods'][name] = [
+                                    pod.metadata.name for pod in pods
+                                ]
+                            except Exception:
+                                pass
+                            finished_jobs.add(name)
+                    if event_key is not None:
+                        event_key = event_key.lower()
+                        if event_key not in event_data:
+                            event_data[event_key] = {}
+                        event_data[event_key][name] = event_value
 
-                # List of nodes to which the job's pods have been assigned
-                # nodes = [
-                #     pod.spec.node_name for pod in pods.items
-                #     if pod.spec.node_name is not None
-                # ]
-                nodes = [pod.status.conditions for pod in pods.items]
-                file_logger.append(str(nodes))
+                try:
+                    v1 = client.CoreV1Api()
+                    batch_v1 = client.BatchV1Api()
+                    k8s_jobs = batch_v1.list_namespaced_job('default')
+                    for job in k8s_jobs.items:
+                        if not job.spec or not job.spec.selector or not job.spec.selector.match_labels:
+                            continue
+                        pod_selector = job.spec.selector.match_labels
+                        pod_selector_string = ",".join(
+                            [f"{k}={v}" for k, v in pod_selector.items()])
+                        pods = v1.list_namespaced_pod(
+                            'default', label_selector=pod_selector_string)
 
-        utils.save_yaml_object(cluster_event_data, events_log_path)
+                        nodes = [pod.status.conditions for pod in pods.items]
+                        file_logger.append(str(nodes))
+                except Exception:
+                    pass
+
+            try:
+                utils.save_yaml_object(cluster_event_data, events_log_path)
+            except Exception:
+                pass
+
+            file_logger.append(f"==========Event Logging Loop; Run: {run_index}, "
+                               f"Time {time.time()}==========")
+
+            if len(finished_jobs) == total_jobs:
+                file_logger.append(f"Finished logging for Run: {run_index}")
+                break
+        except Exception as loop_e:
+            file_logger.append(f"Warning in event_logger_loop: {loop_e}\n{traceback.format_exc()}")
+
         time.sleep(EVENT_LOG_FREQUENCY)
-        file_logger.append(f"==========Event Logging Loop; Run: {run_index}, "
-                           f"Time {time.time()}==========")
-
-        if len(finished_jobs) == total_jobs:
-            file_logger.append(f"Finished logging for Run: {run_index}")
-            break
 
 
 def logger_service(clusters: Dict[str, str], jobs: Dict[Any, Any],

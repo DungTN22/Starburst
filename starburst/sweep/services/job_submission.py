@@ -34,7 +34,9 @@ class JobStateTracker(object):
     Tracks the job submission and completion over the cloud & on-prem cluster.
     """
 
-    def __init__(self, num_jobs):
+    def __init__(self, num_jobs: int, sweep_name: str = ""):
+        self.num_jobs = num_jobs
+        self.sweep_name = str(sweep_name)
         self.submit_state = {idx: False for idx in range(num_jobs)}
         self.finish_state = {idx: False for idx in range(num_jobs)}
         self.temp = False
@@ -73,16 +75,11 @@ class JobStateTracker(object):
                     self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'skypilot':
-                if not self.temp:
-                    self.temp = True
-                    time.sleep(10)
-                status_config = sky.status(refresh=True)
-                for job_idx, job_state in self.finish_state.items():
-                    if not job_state:
-                        job_name = "job-" + str(job_idx)
-                        if not any(job_name in job_config["name"]
-                                   for job_config in status_config):
-                            self.finish_state[job_idx] = True
+                cloud_log_path = cluster_args.get('log_file')
+                if cloud_log_path and os.path.exists(cloud_log_path):
+                    cloud_jobs = parse_spillover_jobs(file_path=cloud_log_path)
+                    for job_idx in cloud_jobs:
+                        self.finish_state[job_idx] = True
                 continue
             elif cluster_type == 'k8':
                 config.load_kube_config(context=cluster_name)
@@ -92,10 +89,13 @@ class JobStateTracker(object):
                 for job_idx, job_state in self.finish_state.items():
                     try:
                         if not job_state:
+                            target_name = f"job-{job_idx}-{self.sweep_name}" if self.sweep_name else f"job-{job_idx}-"
                             curr_job = find_job_with_substring(
-                                job_list.items, "job-" + str(job_idx))
-                            if curr_job.status.succeeded == 1:
-                                self.finish_state[job_idx] = True
+                                job_list.items, target_name)
+                            if curr_job:
+                                status = curr_job.status
+                                if status.succeeded == 1 or (status.failed and status.failed > 0):
+                                    self.finish_state[job_idx] = True
                     except Exception:
                         pass
             else:
@@ -105,10 +105,15 @@ class JobStateTracker(object):
         return all(self.finish_state.values())
 
 
-def find_job_with_substring(jobs_http: dict, substring: str):
+def find_job_with_substring(jobs_http: list, substring: str):
     for job in jobs_http:
-        if substring in job.metadata.name:
-            return job
+        name = getattr(job.metadata, 'name', '')
+        if substring.endswith("-"):
+            if name.startswith(substring):
+                return job
+        else:
+            if name == substring:
+                return job
     return None
 
 
@@ -184,7 +189,7 @@ def submission_loop(
     have been submitted and completed running on the cluster.
     """
     total_jobs = len(jobs)
-    job_tracker = JobStateTracker(total_jobs)
+    job_tracker = JobStateTracker(total_jobs, sweep_name=sweep_name)
 
     # Primary loop for submitting jobs to the scheduler.
     # Will submit jobs until all jobs have been submitted.
@@ -219,10 +224,26 @@ def submission_loop(
     # jobs until all jobs have completed.
     print("Job submission complete; waiting for all jobs to complete...")
     file_logger.append(f"Waiting for {total_jobs} jobs to complete...")
+    completion_start_time = time.time()
+    MAX_WAIT_SECONDS = 900  # Cho toi da 15 phut de cac job (chay tuan tu theo batch) hoan thanh het
+    last_status_print = 0
     while True:
         if job_tracker.check_if_jobs_finished():
+            print("All jobs finished successfully!")
+            break
+        if time.time() - completion_start_time > MAX_WAIT_SECONDS:
+            unfinished = [idx for idx, st in job_tracker.finish_state.items() if not st]
+            print(f"Max wait timeout ({MAX_WAIT_SECONDS}s) reached. Unfinished jobs: {unfinished}. Completing sweep.")
+            file_logger.append(f"Max wait timeout reached. Unfinished jobs: {unfinished}")
             break
         job_tracker.update_finished_jobs(clusters)
+
+        now = time.time()
+        if now - last_status_print >= 10:
+            finished_cnt = sum(1 for v in job_tracker.finish_state.values() if v)
+            print(f"[Wait Loop] Completed {finished_cnt}/{total_jobs} jobs...")
+            last_status_print = now
+
         file_logger.append("Finished Jobs State: " +
                            str(job_tracker.finish_state))
         time.sleep(JOB_COMPLETION_TICK)

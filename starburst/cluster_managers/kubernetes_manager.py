@@ -12,7 +12,7 @@ import yaml
 from starburst.cluster_managers.manager import Manager
 from starburst.types.job import Job
 
-client.rest.logger.setLevel(logging.WARNING)
+logging.getLogger("kubernetes.client.rest").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 def retry_loop(fn, retry_attempts: int=50):
@@ -221,6 +221,16 @@ class KubernetesManager(Manager):
             name=str(job_dict['metadata']['name']),
             labels=job_dict['metadata']['labels'],
             annotations=job_dict['metadata']['annotations'])
+        try:
+            for container in job_dict.get('spec', {}).get('template', {}).get('spec', {}).get('containers', []):
+                if 'resources' in container:
+                    for res_type in ['limits', 'requests']:
+                        if res_type in container['resources']:
+                            container['resources'][res_type] = {
+                                k: str(v) for k, v in container['resources'][res_type].items()
+                            }
+        except Exception:
+            pass
         k8s_job.spec = models.V1JobSpec(template=job_dict['spec']['template'])
         self.batch_v1.create_namespaced_job(namespace=self.namespace,
                                             body=k8s_job)
