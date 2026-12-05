@@ -2,6 +2,9 @@
 \label{chap:theory}
 
 \section{Mô hình hệ thống đám mây lai và hai mục tiêu đánh đổi}
+
+Một chính sách chỉ có ý nghĩa khi phần chi phí tiết kiệm được đi kèm mức tăng thời gian hoàn thành mà người vận hành chấp nhận.
+
 \label{sec:hybrid-model}
 
 Trong kiến trúc tính toán đám mây lai (\textit{hybrid cloud}), một tổ chức sở hữu sẵn cụm máy chủ nội bộ (\textit{on-premise cluster}) gồm $M$ máy chủ vật lý, mỗi máy được trang bị cố định một số lượng GPU và CPU nhất định (chẳng hạn cụm $64$ nút máy, mỗi nút gồm $8$ GPU và $48$ CPU, tương đương tổng cộng $512$ GPU dùng riêng). Vì cụm máy chủ này đã được đầu tư từ trước và tiền điện vận hành gần như không đổi theo thời gian, chi phí sử dụng máy nội bộ được xem là chi phí chìm. Do đó, người quản trị luôn muốn giữ máy nội bộ chạy càng kín càng tốt.
@@ -57,6 +60,9 @@ Ví dụ trục thời gian sáu đơn hàng sau đây minh họa rõ sự khác
 \label{sec:starburst-policies}
 
 \subsection{Họ chính sách chờ có giới hạn thời gian}
+
+Cùng một phút chờ, lợi ích tiềm năng lớn hơn đối với công việc sẽ tiêu tốn nhiều tài nguyên trên đám mây. Các chính sách dưới đây khác nhau ở cách ước lượng lợi ích ấy.
+
 Khung lập lịch của Starburst~\cite{luo2024starburst} vận hành theo nguyên lý ``chờ có hạn rồi mới tràn tải'' (\textit{wait-then-cloud}). Khi công việc $j$ được nộp vào hệ thống mà cụm nội bộ chưa đủ GPU rảnh, thay vì đẩy ngay ra ngoài hay bắt đợi vô hạn, bộ lập lịch cấp cho $j$ một khoảng thời gian chờ tối đa $w^*(j)$ tính bằng giờ. Trong khoảng thời gian $[t_{\mathrm{sub}}(j);\, t_{\mathrm{sub}}(j)+w^*(j)]$, công việc nằm trong hàng đợi nội bộ và lập tức vào chạy tại chỗ ngay khi cụm nhà trống đủ tài nguyên. Chỉ khi đồng hồ đếm ngược chạm $w^*(j)$ mà cụm vẫn chưa đủ máy, công việc mới hết hạn chờ và được chuyển sang đám mây công cộng để chạy nốt.
 
 Tùy vào cách gán giá trị $w^*(j)$, họ chính sách chờ hình thành bốn phương án đại diện:
@@ -79,6 +85,9 @@ Tùy vào cách gán giá trị $w^*(j)$, họ chính sách chờ hình thành b
 Về bản chất kinh tế học hàng đợi, quy tắc trong phương trình~\eqref{eq:compute-wait} giữ cho tỷ số giữa thời gian đợi và số tiền tiết kiệm tiềm năng bằng đúng hằng số $\alpha$ trên mọi công việc. Nhờ vậy, ngân sách thời gian chờ của cả hệ thống được dồn tập trung vào đúng những công việc tạo ra hóa đơn đám mây lớn nhất.
 
 \subsection{Cơ chế tự phát hiện công việc dài \texttt{Star-Wait}}
+
+Việc một công việc vẫn đang chạy sau giai đoạn thăm dò cung cấp tín hiệu về thời lượng. Star-Wait dùng tín hiệu này để quyết định công việc nào đáng thu hồi.
+
 Trong nhiều cụm máy tính dùng chung thực tế, người quản trị không có sẵn ước lượng thời lượng đáng tin cậy ngay lúc công việc được nộp. Để khắc phục điểm yếu của \texttt{Resource-Wait} mà vẫn không cần bộ dự báo trước, nhóm tác giả Starburst đề xuất chính sách \texttt{Star-Wait}. Theo cơ chế này, khi cụm nội bộ thiếu chỗ, mọi công việc được cấp hạn chờ ban đầu bằng $0$ để chạy ngay trên đám mây công cộng. Nếu công việc kết thúc trước ngưỡng thăm dò $T_{\max}=15\text{ phút}=0{,}25\text{ giờ}$, công việc hoàn tất gọn trên đám mây mà không phải đợi. Ngược lại, nếu vượt quá $15$~phút mà vẫn chưa xong, hệ thống nhận diện đây là một công việc dài tốn kém, tiến hành thu hồi (lưu trạng thái và giải phóng máy đám mây) để đưa công việc quay về hàng đợi cụm nội bộ với hạn chờ vòng hai. Trong công bố gốc~\cite{luo2024starburst} (Mục~4.3 và Phụ lục~A.3), hạn chờ vòng hai có dạng tổng quát $\beta_{\mathrm{star}}\sum_k W_k r_{jk}$ với $\beta_{\mathrm{star}}\approx 3\beta_r$; trong bộ mô phỏng kiểm chứng của báo cáo, biến thể chuẩn chỉ tính số GPU và trừ bù $0{,}25$~giờ thăm dò ban đầu:
 \begin{equation}
 	w_2(j) = 3{,}0 \cdot \max\!\left(0;\; \beta \cdot \mathrm{GPUs}_j - 0{,}25\right)\;\text{(giờ)}.
@@ -93,6 +102,9 @@ Nếu hết thời hạn $w_2(j)$ mà cụm nội bộ vẫn chưa đủ chỗ, 
 \end{figure}
 
 \subsection{Lập lịch vượt hàng, ngân sách chờ mục tiêu và ví dụ tính số}
+
+Hạn chờ và thứ tự cấp máy giải quyết hai vấn đề khác nhau. Một việc lớn ở đầu hàng có thể giữ các việc nhỏ lại ngay cả khi cụm đủ chỗ cho chúng.
+
 Song hành cùng các công thức xác định $w^*(j)$, Starburst áp dụng lập lịch vượt hàng (OO) để tránh tắc đầu hàng. Cần phân biệt hai khái niệm ngân sách trong báo cáo: trong công bố gốc~\cite{luo2024starburst}, tỷ lệ ngân sách chờ $P$ quy đổi thành quỹ thời gian chờ $B=PTN/100$ khi chuẩn hóa trên cụm nhiều tải; còn trong đánh giá biên Pareto ở Chương~4, báo cáo cắt trực tiếp đường đánh đổi tại trần phần trăm tăng JCT trung bình thực đo so với \texttt{No-Wait} (ví dụ $+2\%$ hoặc $+5\%$ JCT) và đối chiếu với phương án đóng băng tham số $\alpha,\beta$ từ tập kiểm định.
 
 Một ví dụ tính số đơn giản giúp thấy rõ độ nhạy của công thức~\eqref{eq:compute-wait} khi đặt cùng $\alpha=0{,}5$ và xấp xỉ đơn giá bằng số GPU. Xét đơn~X là một lần thử mã nhỏ dùng $1$~GPU và chạy $3$~phút ($\hat{t}_X=0{,}05$~giờ), có tổng chi phí đám mây chỉ bằng $1\times 0{,}05=0{,}05$~GPU-giờ; công thức~\eqref{eq:compute-wait} chỉ cấp hạn chờ $w^*(X)=0{,}5\times 1\times 0{,}05=0{,}025$~giờ, tức $1{,}5$~phút, quá $1{,}5$~phút lập tức đẩy ra ngoài để người dùng không bị kẹt. Trái lại, xét đơn~Y là một lần huấn luyện lớn dùng $8$~GPU trong $10$~giờ ($\hat{t}_Y=10$~giờ), tạo ra hóa đơn lên tới $8\times 10=80$~GPU-giờ (đắt gấp $1\,600$ lần đơn~X); khi đó hạn chờ được cấp lên tới $w^*(Y)=0{,}5\times 8\times 10=40$~giờ để ráng chờ cụm nội bộ trống máy. Trên cụm thực nghiệm $32$~GPU ở mức tải $s=0{,}75$ trong công bố gốc~\cite{luo2024starburst} (chạy thử một epoch để ước lượng thời lượng), Starburst giảm $80\%$ chi phí đám mây với JCT tăng $5{,}7\%$ (còn \texttt{Star-Wait} giảm $78\%$ với JCT tăng $11{,}4\%$); trên mô phỏng tập Helios $48$--$80$ nút ($0{,}6\le s<1$), mức tiết kiệm đạt $54{,}3\%$--$91{,}3\%$ với độ tăng JCT tối đa $5{,}3\%$.
@@ -103,7 +115,13 @@ Một ví dụ tính số đơn giản giúp thấy rõ độ nhạy của công
 Mặc dù các kết quả công bố rất thuyết phục trong bối cảnh thử nghiệm của bài báo gốc, việc đưa hệ thống vào vận hành thực tế đòi hỏi phải xem xét kỹ hai giả định còn bỏ ngỏ.
 
 \subsection{Khoảng trống 1: Giả định nhiễu đối xứng so với dự báo thực tế lúc nộp đơn}
+
+Độ nhạy với nhiễu nhân tạo chỉ trả lời được một phần câu hỏi về dự báo. Nếu mô hình thường xuyên đánh giá thấp việc dài, sai số sẽ tập trung đúng vào nhóm có ảnh hưởng lớn đến chi phí.
+
 Ở cụm thử nghiệm $32$~GPU, nhóm tác giả dùng công cụ đo thử một epoch rồi nhân với tổng số epoch người dùng khai báo (sai số khoảng $13\%$), nhưng cách này chỉ áp dụng được khi hệ thống đọc được vòng lặp huấn luyện và biết tổng số epoch ngay từ đầu. Trong toàn bộ mô phỏng quy mô lớn (Hình~7 đến Hình~16), hệ thống sử dụng thẳng thời lượng thực $t_j$; chỉ riêng ở Phụ lục~A.6 (Hình~19 của bài báo gốc), tác giả kiểm tra độ nhạy bằng cách cộng nhiễu Gaussian có độ lệch chuẩn tương đối $e\in\{25\%;\, 50\%;\, 100\%\}$, tức $\varepsilon_j\sim\mathcal{N}(0,\,(e\cdot t_j)^2)$ kèm phép cắt biên không âm $\hat{t}_j=\max(0,\, t_j+\varepsilon_j)$. Điểm bất cập của mô hình nhiễu nhân tạo này là phân phối đối xứng giữ nguyên kỳ vọng bằng $t_j$ trước phép cắt biên tại $0$: một công việc $100$~giờ khi bị nhiễu vẫn giữ kỳ vọng xấp xỉ thực tế (và khi cắt giá trị âm ở $e=100\%$, bộ kiểm tra sinh $2\,148$ dự báo bằng $0$ trong tổng số $13\,183$ đơn, đẩy tổng thời lượng dự báo lên gấp $1{,}099$ lần thời lượng thật). Trái lại, ngoài thực tế khi vừa nộp đơn mà chưa can thiệp vào mã nguồn, mọi thuật toán hồi quy học máy thông thường đối diện với dữ liệu đuôi siêu dài đều có xu hướng kéo dự đoán về phía đa số công việc ngắn, gây ra sự sụt giảm có hệ thống chưa từng được phản ánh qua Phụ lục~A.6.
 
 \subsection{Khoảng trống 2: Giả định thu hồi miễn phí và mọi công việc tạm dừng được}
+
+Lợi ích của thu hồi phụ thuộc vào khả năng lưu trạng thái và chi phí chạy lại. Cả hai yếu tố đều cần xuất hiện trong phép so sánh với chính sách cho việc chạy tiếp.
+
 Cơ chế \texttt{Star-Wait} giả định mọi công việc chạy quá $15$~phút trên đám mây công cộng đều có thể bị dừng ngang tức thì, chỉ trả tiền chính xác tới giây cho đoạn $15$~phút đã chạy rồi chuyển về cụm nhà với phụ trội lưu trạng thái và khởi động lại bằng $0$~giây. Trong vận hành thực tế, nhiều tác vụ phân tích nhanh, dịch vụ suy luận hoặc phần mềm đóng gói sẵn không hỗ trợ lưu trạng thái tự động khi bị ép dừng. Kể cả khi hỗ trợ lưu trạng thái, việc ghi hàng chục gigabyte trọng số mô hình trên cụm nhiều GPU rồi nạp lại tại cụm nội bộ đều tiêu tốn thời gian chết và tiền thuê phụ trội tăng theo số GPU. Khi xuất hiện tỷ lệ công việc không thể tạm dừng hoặc chi phí thu hồi tỷ lệ thuận với kích thước công việc, vị thế áp đảo của \texttt{Star-Wait} cần được kiểm chứng lại trước các giải pháp dự báo không dùng thu hồi và các cơ chế lai có cổng lọc chi phí.

@@ -1,0 +1,15 @@
+{
+  "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "cores": 12,
+  "threads": 1,
+  "n_features": 20,
+  "iterations": 400,
+  "depth": 6,
+  "n_single_trials": 1000,
+  "single_job_mean_ms": 1.0945,
+  "single_job_p50_ms": 1.0361,
+  "single_job_p95_ms": 1.4555,
+  "single_job_p99_ms": 1.9408,
+  "batch_1000_ms_per_job": 0.00349,
+  "min_heap_update_us_per_job": 1.35
+}

@@ -1,0 +1,539 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont[Scale=0.88]{Consolas}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{framed}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Khung lập lịch đám mây lai ba tầng cho cụm GPU đuôi dài}}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\definecolor{takeawaybg}{HTML}{F4F7FB}
+\definecolor{takeawaybd}{HTML}{2B5B84}
+\newcommand{\takeaway}[2]{%
+\par\vspace{3pt}\noindent\fcolorbox{takeawaybd}{takeawaybg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{#1:} #2}}\par\vspace{3pt}%
+}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\proofname}{Chứng minh}
+
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+
+\newtheorem{proposition}{Mệnh đề}
+\newtheorem{corollary}{Hệ quả}
+
+\title{\Large\bfseries Khung lập lịch đám mây lai ba tầng cho cụm GPU đuôi dài:\\Tiếp nhận bảo toàn đuôi, chuyển việc thích ứng khi GPU trống và điều khiển Guardrail PI}
+
+\author{
+\normalsize Nhóm 3 (Lê Hoàng Anh, Nguyễn Việt Anh, Nguyễn Tiến Dũng, Bùi Đức Hòa, Nguyễn Hữu Hồng Phúc) \\
+\small Trường Đại học Công nghệ -- Đại học Quốc gia Hà Nội (VNU-UET) \\
+\small Giảng viên hướng dẫn: TS.\ Dương Lê Minh
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kiến trúc đám mây lai (\textit{cloud bursting}) giúp cụm GPU học sâu hấp thụ đỉnh tải bằng cách chạy tải nền tại cụm nội bộ và đẩy phần dư lên đám mây công cộng. Qua tái lập độc lập bộ mô phỏng \textit{Starburst} (USENIX ATC'24; $10/14$ đường cong vector khớp trong sai số $\le 9{,}1\times 10^{-9}$) và đánh giá trên hai vết tải sản xuất Helios Venus ($65\,912$ việc) và Microsoft Philly ($83\,140$ việc), bài báo chỉ ra ba đứt gãy nối tiếp dọc theo vòng đời công việc: (i) hồi quy log-MSE nén vùng đuôi $11{,}5\times$, khiến \texttt{Compute-Wait} tụt còn $40{,}52\%$ dù xếp hạng cao ($\rho_{\text{cost}}=0{,}777$); (ii) hàng đợi vòng hai của \texttt{Star-Wait} suy giảm mạnh trước bậc VM, khởi động, phụ phí và $33{,}9\%$ việc đa GPU không tạm dừng ($44{,}12\%\to 4{,}68\%$ ở $+2\%$ JCT); và (iii) bộ điều khiển PI cơ sở vượt trần tới $+18{,}71\%$ khi quá tải $s=1{,}741$. Chúng tôi đề xuất một \textbf{khung lập lịch nhân quả ba tầng thống nhất} gồm: \textbf{Tầng~1} (dự báo bảo toàn đuôi Tweedie/Hurdle + hiệu chỉnh lũy thừa + cổng VIP $\tau_q$, đạt $58{,}53\%$--$62{,}24\%$ trên Helios với $0$ thu hồi), \textbf{Tầng~2} (\texttt{Adaptive Pull-on-Free} kèm chốt bảo vệ khoảng trống VIP, thắng $12/12$ ô khóa \texttt{val-frozen} qua $6$ quy mô cụm dưới VM+boot+phụ phí và đạt $44{,}07\pm 0{,}02\%$ / $61{,}24\%$ dưới mặt nạ $33{,}9\%$ không tạm dừng; lưu ý hai ca Philly vượt nhẹ $+0{,}25$/$+0{,}87$ đ\%), và \textbf{Tầng~3} (\texttt{Guardrail PI} phanh mũ theo tồn đọng, đạt $0/22$ ca vượt trần JCT). Khung đề xuất tốn chỉ $p_{50}=1{,}04$~ms suy luận CPU và được xác thực qua đo handoff CUDA thật trên \texttt{RTX 2050} cùng truyền WAN giữa \texttt{RTX 3060} và \texttt{RTX 2050}.
+\end{abstract}
+\noindent\textbf{\small Từ khóa:} {\small Đám mây lai; Lập lịch GPU; Dự báo thời lượng đuôi nặng; Chuyển việc bảo toàn công việc; Điều khiển phản hồi quá tải.}
+\vspace{4pt}
+
+% =========================================================================
+\section{Giới thiệu}
+\label{sec:intro}
+
+Trong các trung tâm nghiên cứu học sâu, nhu cầu GPU tăng vọt theo kỳ hạn nộp bài hoặc các đợt quét siêu tham số~\cite{hu2021helios,jeon2019philly}. Đầu tư cụm nội bộ đủ gánh mọi đỉnh tải gây lãng phí GPU nhàn rỗi vào ngày thường, còn thuê hoàn toàn trên đám mây công cộng làm hóa đơn tăng nhanh vì một tỷ lệ nhỏ công việc nhiều GPU chạy dài chiếm phần lớn tổng GPU-giờ. Kiến trúc \textit{đám mây lai} (\textit{cloud bursting})~\cite{luo2024starburst,yang2023skypilot} dung hòa hai thái cực này bằng cách chạy tải nền tại cụm nội bộ và chỉ thuê thêm máy ngoài khi hàng đợi dồn ứ.
+
+Công trình \textit{Starburst} (USENIX ATC'24)~\cite{luo2024starburst} đưa ra hai quy tắc giải tích tinh gọn kết hợp lập lịch vượt hàng (OO): \texttt{Compute-Wait} cấp hạn chờ $w^*(j) = \alpha c_j \hat{t}_j$ tỷ lệ với chi phí đám mây ước tính, còn \texttt{Star-Wait} tránh dự báo ban đầu bằng cách cho việc bị tràn chạy thăm dò $15$~phút trên đám mây rồi đưa việc chạy lâu hơn về chờ vòng hai tại cụm nội bộ.
+
+Tuy nhiên, khi đưa Starburst vào môi trường vận hành thực tế, ba điểm nghẽn cốt lõi xuất hiện:
+\begin{itemize}
+    \item \textbf{Khoảng trống 1 (Co biên độ đuôi so với nhiễu đối xứng):} Phụ lục~A.6 của bài báo gốc chỉ kiểm tra nhiễu Gaussian đối xứng quanh thời lượng thật $t_j$. Ngược lại, các mô hình hồi quy log-MSE thông thường huấn luyện trên nhật ký lệch phải cực đoan (nơi tốp $10\%$ công việc chiếm $96{,}4\%$ GPU-giờ) kéo dự báo nhóm cực dài về gần trung bình chung. Chúng tôi chứng minh rằng ngay cả khi tương quan xếp hạng Spearman đạt tuyệt đối ($\rho=1{,}000$), phép co lũy thừa vẫn làm giảm ngặt tỷ trọng ngân sách chờ dành cho nhóm đuôi, và kiểm chứng thực nghiệm rằng điều này khiến \texttt{Compute-Wait} đẩy sớm những công việc đắt nhất lên đám mây.
+    \item \textbf{Khoảng trống 2 (Phụ phí thu hồi và chờ vòng hai):} Dù bài báo gốc có khảo sát truyền dữ liệu ở Mục~6.6, cấu hình \texttt{Star-Wait} tiêu chuẩn chưa tính đồng thời thời gian khởi động máy ảo rời rạc, phụ phí lưu trạng thái theo số GPU, thị trường Spot/egress và nhóm việc đa GPU không tạm dừng được ($33{,}9\%$ tổng số việc tập kiểm tra Helios), khiến hiệu quả \texttt{Star-Wait} suy giảm mạnh.
+    \item \textbf{Khoảng trống 3 (Phản hồi PI trễ dưới quá tải nặng):} Bộ điều khiển PI cơ sở do nhóm cài đặt chỉ nhìn cửa sổ công việc đã hoàn thành sẽ phản ứng quá muộn khi cụm quá tải nặng ($s>1{,}4$).
+\end{itemize}
+
+Bài báo đề xuất một \textbf{khung lập lịch đám mây lai nhân quả ba tầng thống nhất} bám sát trọn vòng đời công việc GPU (Tiếp nhận $\to$ Di chuyển $\to$ Điều khiển vòng kín), kiểm chứng trên Helios Venus, Microsoft Philly, dữ liệu thô lỗi/hủy và $24/24$ kiểm thử đơn vị tự động xác minh không rò rỉ tương lai và bất biến hạch toán:
+\begin{enumerate}
+    \item \textbf{Tầng 1 --- Tiếp nhận bảo toàn đuôi (\textit{Tail-Preserving Admission}, Mục~\ref{sec:theory}--\ref{sec:tweedie}):} Chứng minh lý thuyết vì sao phép co $\hat{t}=\kappa t^\eta$ ($0<\eta<1$) làm giảm ngặt tỷ trọng ngân sách chờ vùng đuôi (Mệnh đề~\ref{prop:shrink}), đề xuất hiệu chỉnh lũy thừa $w^*(j)=\alpha c_j \hat{t}_j^\gamma$ kết hợp \texttt{min-heap} nhân quả, hồi quy Tweedie/Hurdle và cổng chi phí VIP $\tau_q$, đạt $58{,}53\%$--$62{,}24\%$ trên Helios ($0$ lần đưa việc về) và khái quát hóa sang Philly ($80{,}7\%$ / $72{,}9\%$ mức biết trước thật).
+    \item \textbf{Tầng 2 --- Di chuyển thích ứng khi GPU trống (\textit{Adaptive Pull-on-Free}, Mục~\ref{sec:pull}):} Thiết lập điều kiện lợi ích ròng giải tích so với \texttt{Star-Wait + ckpt-resume} và tổn thất đẩy tràn việc không tạm dừng (Mệnh đề~\ref{prop:pull}), loại bỏ hàng đợi vòng hai bằng cơ chế kéo bảo toàn công việc theo xếp hạng Lindy kết hợp \textit{Cổng kéo thích ứng bảo vệ khoảng trống VIP}. Dưới mô hình chi phí mô phỏng gồm bậc VM, khởi động và phụ phí, cơ chế này vượt \texttt{Star-Wait} gốc trên cả Helios ($57{,}86\%$ / $70{,}55\%$ lý tưởng; $52{,}34\%$ / $65{,}38\%$ VM) lẫn Philly ($26{,}37\%$ / $28{,}21\%$ lý tưởng; $24{,}34\%$ / $27{,}79\%$ VM), thắng $12/12$ ô khóa \texttt{val-frozen} qua $6$ quy mô cụm và khép kín khoảng cách với \texttt{Tweedie tắt Pull} dưới mặt nạ $33{,}9\%$ đa GPU không tạm dừng ($44{,}07\pm 0{,}02\%$ / $61{,}24\pm 0{,}00\%$ qua $5$ hạt giống).
+    \item \textbf{Tầng 3 --- Điều khiển vòng kín \texttt{Guardrail PI} \& Kiểm chứng thực tế đa chiều (Mục~\ref{sec:guardrail}):} Bổ sung phanh tiền tiếp dạng mũ theo tồn đọng hàng đợi và chống bão hòa tích phân bất đối xứng, đưa số ca vượt trần JCT trung bình của bộ PI cơ sở về $0/22$ kể cả tại $s=1{,}741$; đồng thời đánh giá xuyên suốt dưới số đo NVMe/CPU, độ trễ suy luận $p_{50}=1{,}04$~ms, thị trường Spot/egress, dị thể WAN, công bằng SLA, trôi tải, lỗi nút và đo handoff CUDA thực trên GPU vật lý (\texttt{RTX 2050} và truyền WAN \texttt{RTX 3060} $\to$ \texttt{RTX 2050}).
+\end{enumerate}
+
+% =========================================================================
+\section{Đặc trưng của Starburst, tái lập và hạn chế}
+\label{sec:bg}
+
+\subsection{Đặc trưng kiến trúc và cơ chế cốt lõi của Starburst}
+Trước khi đi vào phân tích hạn chế và đề xuất cải thiện, cần làm rõ ba đặc trưng thiết kế tạo nên hiệu quả của \textit{Starburst} (USENIX ATC'24)~\cite{luo2024starburst} trên cụm đám mây lai gồm cụm nội bộ $M$ nút (chi phí chìm) và đám mây công cộng tính phí theo đơn giá tài nguyên $c_j = \sum_k W_k r_{jk}$ (trên Helios, $W_{\text{GPU}}=1$, $W_{\text{CPU}}=1/53$):
+\begin{enumerate}
+    \item \textbf{Chờ trước khi tràn kèm lập lịch vượt hàng (Wait-then-Cloud + Out-of-Order):} Thay vì đẩy việc tràn ngay lên đám mây hoặc xếp hàng FIFO dễ gây tắc nghẽn đầu hàng (\textit{head-of-line blocking}) khi việc nhiều GPU phải chờ, Starburst cho phép mỗi công việc $j$ (nộp lúc $t_{\text{sub}}(j)$, nhu cầu $r_{jk}$, thời lượng thật $t_j$ chưa biết lúc nộp) chờ tối đa một \textit{hạn chờ} $w^*(j)$ trong hàng đợi nội bộ. Bất cứ khi nào cụm nội bộ trống đủ GPU, bộ lập lịch duyệt \textit{vượt hàng} (OO) để chạy ngay các việc vừa khít thay vì để GPU nhàn rỗi; chỉ khi quá hạn $w^*(j)$ mà chưa được cấp máy, việc mới tràn ra đám mây.
+    \item \textbf{Hạn chờ theo chi phí (\texttt{Compute-Wait}) và tự phát hiện việc dài (\texttt{Star-Wait}):} Starburst chứng minh việc càng đắt (nhiều GPU $\times$ chạy lâu) càng xứng đáng chờ lâu hơn để hưởng cụm nội bộ miễn phí, còn việc nhỏ nên tràn sớm để giữ JCT trung bình thấp. Bốn chính sách nền gồm: \texttt{No-Wait} ($w^*(j)=0$, mốc JCT thấp nhất), \texttt{Resource-Wait} ($w^*(j)=\beta\sum_k W_k r_{jk}$, không cần dự báo thời lượng), \texttt{Compute-Wait} ($w^*(j)=\alpha c_j \hat{t}_j$), và \texttt{Star-Wait} ($w_1(j)=0$; nếu việc chạy trên đám mây quá ngưỡng thăm dò $T_{\max}$ thì thu hồi về hàng đợi nội bộ với hạn chờ vòng hai tổng quát $w_2(j)=\beta\sum_k W_k r_{jk}$ trong bài báo gốc~\cite{luo2024starburst}, Mục~4.1). Trong cấu hình kiểm chứng của báo cáo (khớp mã mô phỏng đối chứng), ta cố định $T_{\max}=15$~phút ($0{,}25$~giờ) và $w_2(j)=3{,}0\max(0;\,\beta\cdot\text{GPUs}_j - 0{,}25)$~giờ.
+    \item \textbf{Quy đổi ngân sách chờ của Starburst và bộ điều khiển PI cơ sở:} Trong bài báo gốc~\cite{luo2024starburst} (Mục~4.3), tỷ lệ ngân sách chờ $P$ quy đổi thành tổng quỹ chờ $B = (P/100)\,N\bar{t}$ (với $\bar{t}$ là \textit{thời lượng chạy trung bình}, $N$ là số việc), từ đó suy ra $\alpha = B/\sum_j c_j t_j$ và cập nhật theo thống kê lưu lượng. Để bám sát trần mục tiêu $\delta$ trực tuyến khi không biết trước toàn bộ vết tải, nhóm cài đặt thêm \textit{bộ điều khiển PI cơ sở} (Mô-đun~B/I1) cập nhật mỗi $20$ việc hoàn thành (sau tối thiểu $30$ mẫu) trên cửa sổ $W=150$ việc đã xong với tín hiệu phản hồi $\rho_t = \sum w_i / \sum t_{\text{orig},i}$, $e_t = \delta - \rho_t$, $I_t = \mathrm{clip}(I_{t-1}+e_t,\,-0{,}5,\,0{,}5)$ ($K_p=2{,}0$, $K_i=0{,}25$):
+    \begin{equation}
+    \alpha_{t+1} = \mathrm{clip}\!\left(\alpha_t \cdot \exp\bigl(K_p e_t + K_i I_t\bigr),\; \alpha_{\min},\; \alpha_{\max}\right).
+    \label{eq:pi-base}
+    \end{equation}
+\end{enumerate}
+Hình~\ref{fig:arch} minh họa tổng quan kiến trúc đám mây lai của Starburst cùng vị trí xuất hiện của các khoảng trống thực tiễn.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../assets_a4/fig1_2_hybrid_architecture.png}
+\caption{Kiến trúc lập lịch đám mây lai của Starburst (nhánh cụm nội bộ, hàng đợi vượt hàng OO với hạn chờ $w^*(j)$, nhánh tràn đám mây và vòng thu hồi \texttt{Star-Wait}) cùng vị trí các khoảng trống thực tiễn.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Tái lập độc lập bài báo gốc}
+Nhóm chạy lại toàn bộ mười nhóm đồ thị mô phỏng (Hình~7--16) trên mã nguồn nguyên bản \texttt{skyburst} không sửa logic cốt lõi. Đối chiếu trực tiếp tọa độ nét vector trích từ PDF công bố USENIX ATC'24 cho thấy $10/14$ chuỗi đạt sai số hình học chuẩn hóa $\le 9{,}10\times 10^{-9}$, còn $4$ chuỗi biên lệch $2{,}98\times 10^{-3}$--$8{,}63\times 10^{-2}$ nhưng giữ nguyên mọi xu hướng.
+
+\subsection{Đặc trưng dữ liệu thực và ba hạn chế cần khắc phục}
+\label{sec:limitations-starburst}
+Phân tích $246\,708$ bản ghi của Helios Venus~\cite{hu2021helios} ($65\,912$ việc GPU hoàn thành, Hình~\ref{fig:tail-dist}) cho thấy hai đặc trưng cấu trúc quyết định: (1) số GPU yêu cầu hầu như không tương quan với thời lượng chạy (Spearman $0{,}0483$, Pearson $0{,}0761$; trong $34\,090$ việc cùng cấu hình $1$~GPU/$1$~CPU, phân vị $10\%$ là $38$~giây, trung vị $4{,}45$~phút, còn phân vị $90\%$ vượt $3{,}38$~giờ); và (2) tốp $1\%$, $5\%$ và $10\%$ việc dài nhất chiếm tới $61{,}3\%$, $88{,}8\%$ và $96{,}4\%$ tổng GPU-giờ ($97{,}60\%$ chi phí trọng số tập kiểm tra). Đặt thiết kế gốc của Starburst và bộ PI cơ sở vào môi trường thực tế này bộc lộ \textbf{ba hạn chế cốt lõi}:
+\begin{enumerate}
+    \item \textbf{Hạn chế 1 --- Giả định nhiễu dự báo lý tưởng, bỏ qua co đuôi:} Phụ lục~A.6 của bài báo gốc chỉ bơm nhiễu Gaussian đối xứng quanh thời lượng thật $t_j$. Trên dữ liệu lệch phải cực đoan, hồi quy học máy thông thường (\texttt{CatBoost-Log}) dù đạt xếp hạng cao ($\rho_{\text{cost}}=0{,}777$) vẫn tụt còn $40{,}52\%$ tiết kiệm tại $+5\%$ JCT --- kém cả quy tắc không nhìn thời lượng \texttt{Resource-Wait} ($48{,}69\%$).
+    \item \textbf{Hạn chế 2 --- Phụ phí khởi động/lưu trạng thái và hàng đợi vòng hai của \texttt{Star-Wait}:} Dù bài báo gốc có đề cập việc chạy lại trên đám mây sau tràn lần hai và đánh giá truyền dữ liệu ở Mục~6.6, cấu hình \texttt{Star-Wait} cơ sở chưa xét đồng thời làm tròn gói VM, trễ khởi động, phụ phí checkpoint tỷ lệ số GPU, phí thị trường Spot/egress và $33{,}9\%$ công việc đa GPU không tạm dừng được (trên tổng số việc tập kiểm tra Helios). Khi bổ sung các yếu tố này, \texttt{Star-Wait} suy giảm mạnh từ $44{,}12\%$ xuống còn $4{,}68\%$--$6{,}25\%$ (ở $+2\%$ JCT).
+    \item \textbf{Hạn chế 3 --- Phản hồi của bộ PI cơ sở bị trễ khi quá tải và thiếu đánh giá vận hành đa chiều:} Bộ điều khiển PI cơ sở~\eqref{eq:pi-base} chỉ nhìn cửa sổ $150$ việc đã hoàn thành nên tại mục tiêu $+5\%$ ở tải $s=1{,}741$ vẫn để JCT tăng tới $+18{,}71\%$ (vượt trần $+13{,}71$ đ\%); đồng thời bài báo gốc chưa khảo sát đồng thời giá Spot/egress, dị thể WAN, công bằng đa người thuê (SLA), trôi phân phối theo quý hay lỗi nút.
+\end{enumerate}
+
+Trước khi thiết kế cải tiến, nhóm cũng thử nghiệm năm hướng tiếp cận phổ biến (RL chọn mức chờ, PPO đặt máy, học bắt chước, ghép tái sử dụng VM và gọi LLM chọn hạn chờ); cả năm đều kém quy tắc giải tích của Starburst do phản hồi thưởng bị trễ (tăng chờ lãng phí $45{,}0$ so với $17{,}35$~job-phút; học bắt chước tăng hóa đơn $+135{,}7\%$) và $99{,}9\%$ mức giảm ở thí nghiệm VM đến từ chọn đúng cỡ máy thay vì ghép máy ($<0{,}01\%$). Kết quả này chỉ rõ hướng đi đúng ở Mục~\ref{sec:method}: \textit{giữ bộ khung giải tích gọn nhẹ của Starburst nhưng phân tích tận gốc và vá đúng ba hạn chế trên}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/helios_duration_cost.png}
+\caption{Đặc trưng đuôi dài của vết tải Helios Venus: thời lượng chạy phân hóa cực mạnh và tốp $10\%$ việc dài nhất chiếm tới $96{,}4\%$ tổng GPU-giờ.}
+\label{fig:tail-dist}
+\end{figure}
+
+% =========================================================================
+\section{Khung kiến trúc ba tầng thống nhất và phân tích lý thuyết}
+\label{sec:method}
+
+Thay vì chắp vá ba biện pháp tách rời, chúng tôi tổ chức toàn bộ giải pháp thành một \textbf{khung lập lịch nhân quả ba tầng nối tiếp theo đúng vòng đời công việc GPU} (Hình~\ref{fig:pipe} và Bảng~\ref{tab:design-map}): khi một việc $j$ đến cụm đang bận, \textbf{Tầng~1} định giá chi phí bảo toàn đuôi và lọc qua cổng VIP để gán hạn chờ vòng đầu $w_1(j)$; nếu hết hạn chờ và tràn lên đám mây, \textbf{Tầng~2} giữ việc chạy liên tục và chỉ kéo về cụm nội bộ đúng lúc có GPU trống qua cổng bảo vệ khoảng trống VIP; song song đó, \textbf{Tầng~3} giám sát tồn đọng hàng đợi để hiệu chỉnh trực tuyến hệ số chờ $\alpha_{\text{eff}}(t)$ nhằm giữ chặt trần JCT toàn cụm. Thuật toán~\ref{fig:algo1} tóm gọn toàn bộ vòng lặp trực tuyến chỉ trong vài dòng mã $O(\log N)$ mỗi sự kiện.
+
+\begin{table}[t]
+\centering
+\caption{Bản đồ khung kiến trúc ba tầng theo vòng đời công việc GPU: liên kết trực tiếp từng đứt gãy thực tế với cơ chế đề xuất và kết quả thực đo.}
+\label{tab:design-map}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tầng / Chặng} & \textbf{Đứt gãy thực tế} & \textbf{Cơ chế nhân quả} & \textbf{Hiệu quả tiêu biểu} \\
+\midrule
+T1: Tiếp nhận & Co đuôi log-MSE ($11{,}5\times$) & Tweedie + $\hat{t}^\gamma$ + Cổng $\tau_q$ & $58{,}5$--$62{,}2\%$ ($0$ thu hồi) \\
+T2: Di chuyển & Tràn vòng hai \& đẩy tràn NP & Adaptive Pull + VIP Guard & Thắng $12/12$ ô khóa đa tải \\
+T3: Điều khiển & PI trễ khi $s>1{,}4$ ($+18{,}7\%$) & Guardrail PI (phanh mũ) & $0/22$ ca vượt trần JCT \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fcolorbox{takeawaybd}{takeawaybg}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\scriptsize\ttfamily
+\textbf{\rmfamily Thuật toán 1: Vòng lặp lập lịch trực tuyến ba tầng (100\% nhân quả)}\\[2pt]
+\textbf{OnSubmit($j, t$):} \textrm{// Tầng 1 -- Tiếp nhận bảo toàn đuôi}\\
+\hspace*{0.8em}Rút mọi việc có $t_{\text{finish}} < t$ khỏi min-heap; cập nhật đặc trưng\\
+\hspace*{0.8em}$\hat{t}_j \leftarrow \text{Tweedie}(x_j)$;\quad $\hat{C}_j \leftarrow c_j \hat{t}_j$;\quad cập nhật cửa sổ $\hat{p}_{\text{np}}(t)$\\
+\hspace*{0.8em}\textbf{if} $\hat{C}_j \ge \tau_q$: $w_1(j) \leftarrow \alpha_{\text{eff}}(t)\, c_j\, \hat{t}_j^{\,\gamma}$ \textbf{else} $w_1(j) \leftarrow 0$\\
+\hspace*{0.8em}Đưa $j$ vào hàng đợi OO (hết hạn $w_1(j)$ mới tràn lên đám mây)\\[3pt]
+\textbf{OnLocalGPUFree($t$):} \textrm{// Tầng 2 -- Di chuyển thích ứng khi GPU trống}\\
+\hspace*{0.8em}Ưu tiên nạp việc vừa khít từ hàng đợi nội bộ (OO) trước\\
+\hspace*{0.8em}$C_{q,\max} \leftarrow \max_{q\in\text{queue},\,\text{np}(q)} c_q\hat{t}_q$;\quad quét ứng viên mây ($\text{elapsed}\ge 15\text{p}$)\\
+\hspace*{0.8em}\textbf{for} $j$ xếp giảm dần theo $S(j,t)$: kiểm tra chốt VIP ($S>C_{q,\max}$)\\
+\hspace*{0.8em}\hspace*{0.8em}và biên ròng $\hat{t}_{\text{rem}}\ge m_{\text{ovh}}\Delta_{\text{ovh}}$; kéo về (\textit{ckpt-resume}, rollback nếu lỗi)\\[3pt]
+\textbf{OnPIUpdate($t$):} \textrm{// Tầng 3 -- Điều khiển vòng kín Guardrail PI}\\
+\hspace*{0.8em}Tính $\rho_t$, tồn đọng $b_{\text{q},t}$ và phanh mũ $b_{\text{now}}\in[0{,}02;\,1]$\\
+\hspace*{0.8em}Cập nhật $I_t$ bất đối xứng, $\alpha_{t+1}$, $\alpha_{\text{eff}}(t)$; siết hạn hàng đợi nếu $b_{\text{now}}<0{,}70$
+}}
+\caption{Mã giả thống nhất của khung lập lịch trực tuyến ba tầng: kết nối liền mạch Tầng~1 (Tiếp nhận), Tầng~2 (Di chuyển) và Tầng~3 (Điều khiển).}
+\label{fig:algo1}
+\end{figure}
+
+\subsection{Tầng 1 (Lý thuyết): Vì sao co biên độ đuôi làm lệch phân bổ hạn chờ}
+\label{sec:theory}
+Xét $N$ công việc bị tràn có đơn giá $c_j > 0$, thời lượng thật $t_j > 0$ và chi phí đám mây mô phỏng $C_j = c_j t_j$. Trong cơ chế \texttt{Compute-Wait} lý tưởng biết thời lượng thật, hạn chờ được đặt tỷ lệ thuận với chi phí $w^*(j) = \alpha c_j t_j$ (tương ứng nghiệm KKT $C_j p_j'(w_j^*)=\lambda$ dưới giả thiết đồng nhất về tốc độ giải phóng hàng đợi $p_j'(w) \propto w^{-1}$ hoặc phân bổ tỷ lệ tuyến tính theo $C_j$).
+
+Giả sử bộ dự báo thực tế chịu \textit{phép co đuôi bảo toàn thứ hạng} dạng $\hat{t}_j = \kappa t_j^\eta$ với $\kappa > 0$ và $0 < \eta < 1$ (như hồi quy log-MSE hướng tới trung bình nhân $\exp(\mathbb{E}[\log t\mid x])$ thay vì kỳ vọng số học $\mathbb{E}[t\mid x]$).
+
+\begin{proposition}[Lệch phân bổ ngân sách hạn chờ dưới phép co đuôi]
+\label{prop:shrink}
+Giả sử tồn tại ngưỡng đuôi $\tau > 0$ sao cho cả nhóm ngắn $\{k : t_k < \tau\}$ và nhóm đuôi $\{j : t_j \ge \tau\}$ đều khác rỗng với tổng đơn giá dương. Thay $\hat{t}_j = \kappa t_j^\eta$ ($0<\eta<1$) vào \texttt{Compute-Wait} và chuẩn hóa lại $\alpha\to\alpha'$ để giữ nguyên tổng hạn chờ $\sum_j w_j = B$. Dù tương quan xếp hạng Spearman giữ nguyên $\rho(\hat{t}, t) = 1$, tỷ số hạn chờ trên chi phí $w_j / (c_j t_j) = \alpha'\kappa t_j^{\eta-1}$ giảm ngặt theo $t_j$. Với mọi cặp việc $c_i=c_j$ và $t_j > t_i$, tỷ số hạn chờ bị ép từ $t_j/t_i$ xuống $(t_j/t_i)^\eta$. Do đó, tỷ trọng ngân sách hạn chờ dành cho nhóm đuôi,
+\begin{equation}
+\Phi_\tau(\eta) = \frac{\sum_{t_j \ge \tau} c_j t_j^\eta}{\sum_{k=1}^N c_k t_k^\eta},
+\label{eq:tail-share}
+\end{equation}
+tăng ngặt theo $\eta$ (tức giảm ngặt khi mức co $1-\eta$ tăng).
+\end{proposition}
+
+\begin{proof}
+Viết $\Phi_\tau(\eta) = \left(1 + \frac{\sum_{t_k < \tau} c_k t_k^\eta}{\sum_{t_j \ge \tau} c_j t_j^\eta}\right)^{-1}$. Vì cả tử và mẫu đều dương và mọi cặp $t_k < \tau \le t_j$ thỏa $t_k/t_j < 1$, mỗi số hạng $(t_k/t_j)^\eta$ giảm ngặt theo $\eta$. Suy ra $\Phi_\tau(\eta)$ tăng ngặt theo $\eta$.
+\end{proof}
+
+\noindent\textbf{Ý nghĩa và phạm vi mệnh đề.} Với đơn $1$~giờ và đơn $100$~giờ cùng số GPU, $\eta=0{,}5$ giữ đúng $100\%$ thứ tự ($\rho=1$) nhưng ép tỷ số hạn chờ từ $100{:}1$ xuống $10{:}1$. Lưu ý rằng Mệnh đề~\ref{prop:shrink} phát biểu về \textit{tỷ trọng ngân sách hạn chờ} $\Phi_\tau(\eta)$, không khẳng định định lý chung cho mọi hàm xác suất $p_j(w)$ hay mọi trần JCT khi các việc tranh chấp GPU; tác động lên chi phí đám mây và JCT thực đo được kiểm chứng thực nghiệm qua đối chứng tổng hợp biết trước thời lượng ở Mục~\ref{sec:eval-gap1}.
+
+\begin{corollary}[Hiệu chỉnh lũy thừa khôi phục tỷ lệ đuôi]
+\label{cor:power}
+Thay $\hat{t}_j$ bằng quy tắc lũy thừa:
+\begin{equation}
+w^*(j) = \alpha \cdot \left(\sum_k W_k r_{jk}\right) \cdot \hat{t}_j^{\,\gamma} \quad (\hat{t}_j\ \text{tính bằng giờ}),
+\label{eq:power-law}
+\end{equation}
+cho $w_j/(c_j t_j) \propto t_j^{\eta\gamma - 1}$. Chọn $\gamma \approx 1/\eta$ trên tập kiểm định giúp khôi phục tỷ lệ chờ--chi phí ở vùng đuôi.
+\end{corollary}
+
+\subsection{Tầng 1 (Thiết kế): Dự báo nhân quả bảo toàn đuôi và cổng VIP}
+\label{sec:tweedie}
+\noindent\textbf{Trích xuất đặc trưng nhân quả không rò rỉ.} Hai vết tải được chia ngặt theo thời gian nộp (Helios: $39\,547$ huấn luyện / $13\,182$ kiểm định / $13\,183$ kiểm tra; Philly: $49\,884$ / $16\,628$ / $16\,628$). Hàng đợi ưu tiên \texttt{min-heap} ($O(N\log N)$) sắp theo thời điểm kết thúc chỉ rút ra những việc hoàn tất trước ngặt $t_{\text{sub}}(j)$ để cập nhật thống kê trượt; mọi việc đang chạy dở tại lúc nộp đều bị loại tuyệt đối (và kiểm toán C2 xác nhận các việc vắt qua mốc cắt chỉ đổi kết quả $<0{,}02$ đ\%).
+
+\noindent\textbf{Tweedie, Two-Stage Hurdle và cổng chi phí.} Thay vì log-MSE, \texttt{CatBoost-Tweedie}~\cite{jorgensen1987tweedie,prokhorenkova2018catboost} ($p=1{,}5$ Helios, $p=1{,}7$ Philly) tối ưu trực tiếp hàm mất mát Tweedie trên thang tuyến tính với $\mu=e^{f(x)}$:
+\begin{equation}
+\ell_p(y,\mu) = \frac{\mu^{\,2-p}}{2-p} - \frac{y\,\mu^{\,1-p}}{1-p}\qquad (1 < p < 2),
+\label{eq:tweedie-loss}
+\end{equation}
+có điều kiện tối ưu bậc nhất $\partial\mathbb{E}[\ell_p]/\partial\mu = 0 \Leftrightarrow \mu=\mathbb{E}[y\mid x]$, hướng trực tiếp tới kỳ vọng có điều kiện thay vì trung bình nhân như log-MSE. Biến thể hai tầng \texttt{Two-Stage Hurdle} kết hợp xác suất phân loại $p_{\text{long}}(x)=P(t_j\ge 1\text{h}\mid x)$ với hai bộ hồi quy Tweedie (nhánh ngắn huấn luyện trên toàn bộ tập huấn luyện; nhánh đuôi trên tập $t_j\ge 0{,}5\text{h}$) theo tổ hợp $\hat{t}_{\text{H}}=(1-p_{\text{long}})\hat{t}_{\text{short}} + p_{\text{long}}\hat{t}_{\text{tail}}$, rồi áp hiệu chỉnh lũy thừa $\hat{t}_{\text{H}}^{\,\gamma}$ với $\gamma=1{,}35$ chọn trên phần tách nội bộ $80/20$. Để tránh giữ chờ oan $69{,}4\%$ việc nhỏ, \textit{quy tắc chọn việc đáng giữ chờ} (\texttt{Selective Cost Gate}) chỉ cấp $w_1(j)=r_{\text{init}}\alpha c_j \hat{t}_j$ (với $r_{\text{init}}\in(0,1]$ là hệ số rút gọn vòng đầu) khi $\hat{C}_j=c_j\hat{t}_j \ge \tau_q$ (ngưỡng tốp $10\%$ khóa từ tập kiểm định; bản lai với \texttt{Star-Wait} ghép thêm điều kiện $\hat{t}_j>0{,}25\text{h}$, còn động cơ Mô-đun~J lọc trực tiếp theo $\hat{C}_j \ge \tau_q$), kéo tỷ lệ giữ chờ ban đầu từ $69{,}41\%$ xuống $8{,}96\%$. Hình~\ref{fig:pipe} tóm tắt quy trình bốn bước tích hợp kết nối tới các mô-đun kiểm chứng thực tế.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../assets_a4/fig3_1_method_pipeline.png}
+\caption{Quy trình bốn bước đề xuất: trích xuất đặc trưng nhân quả \texttt{min-heap}, dự báo bảo toàn đuôi Tweedie / hiệu chỉnh lũy thừa, cổng chọn lọc chi phí khóa trên kiểm định, và lập lịch lai / \texttt{Pull-on-Free} kèm \texttt{Guardrail PI}.}
+\label{fig:pipe}
+\end{figure*}
+
+\subsection{Tầng 2: Chuyển việc thích ứng khi GPU trống (Adaptive Pull-on-Free)}
+\label{sec:pull}
+Điểm nghẽn của \texttt{Star-Wait} là rút công việc từ đám mây về chờ thêm một lượt trong hàng đợi nội bộ: nếu cụm vẫn bận, việc vừa trễ JCT vừa phải đẩy lại ra đám mây chịu phí khởi động và chuyển dữ liệu hai lần. Cơ chế \textbf{Pull-on-Free Migration} đảo ngược trình tự một cách nhân quả (chỉ đọc đặc trưng đã hoàn tất trước $t_{\text{sub}}(j)$ và thời gian đã chạy $\text{elapsed}$):
+\begin{enumerate}
+    \item \textbf{Chờ vòng đầu chọn lọc:} Việc mới vào hàng đợi OO với hạn chờ $w_1(j)$ từ Tweedie (hoặc $0$ ở bản Không-TE). Việc tràn lên đám mây chạy liên tục sau độ trễ khởi động $b_{\text{boot}}$ (không chờ vòng hai).
+    \item \textbf{Kéo việc khi cụm nội bộ có GPU trống:} Ngay khi một việc nội bộ xong và giải phóng GPU tại thời điểm $t$, bộ lập lịch quét các việc đang chạy trên đám mây thỏa: (a) hỗ trợ tạm dừng, (b) đã chạy $\text{elapsed} \ge 15$~phút, (c) vừa khít số GPU trống hiện tại, và (d) thỏa ngưỡng lợi ích ròng $\hat{t}_{\text{rem}} \ge 1{,}5\cdot\Delta_{\text{ovh}}(j)$ (với $\hat{t}_{\text{rem}}$ dùng chính ước lượng Lindy ở~\eqref{eq:pull-score}) khi phụ phí $\Delta_{\text{ovh}}(j)=\max(0,\, o_0 + o_g g_j) > 0$ ($g_j$ là số GPU của việc $j$; chế độ VM dùng $o_0=2$~phút, $o_g=1$~phút/GPU và $b_{\text{boot}}=2$~phút).
+    \item \textbf{Xếp hạng Lindy nhân quả và hạch toán chặt:} Các ứng viên được xếp theo chi phí còn lại ước tính (đơn vị giờ, sàn $0{,}25$~giờ):
+    \begin{equation}
+    S(j,t) = c_j \cdot \max\!\left(\hat{t}_j - \text{elapsed},\; 0{,}5\cdot\text{elapsed},\; 0{,}25\right).
+    \label{eq:pull-score}
+    \end{equation}
+    Việc được chuyển về chạy tiếp ngay từ điểm lưu trạng thái (\textit{checkpoint-resume}). Chi phí đám mây mô phỏng trên tập chấm điểm tính đủ $\text{elapsed}+b_{\text{boot}}+\Delta_{\text{ovh}}(j)$ (làm tròn số GPU lên bậc VM $\{1,2,4,8\}$ và bội của $8$ khi bật chế độ VM), còn cụm nội bộ gánh $t_{\text{rem}}+\Delta_{\text{ovh}}(j)$ và cộng trọn phụ phí vào JCT (chưa mô hình hóa nghẽn WAN/egress hay lỗi resume ngay bên trong động cơ Pull). Báo cáo tách bạch rành mạch giả định \textit{checkpoint-resume} này với cơ chế chạy lại từ đầu của \texttt{Star-Wait} gốc.
+\end{enumerate}
+
+\begin{proposition}[Điều kiện lợi ích ròng của \texttt{Pull-on-Free} và hiện tượng đẩy tràn việc không tạm dừng]
+\label{prop:pull}
+Xét một công việc tạm dừng được $j$ (đơn giá $c_j$) còn thời lượng $t_{\text{rem}}>0$ sau $15$~phút thăm dò, dưới trễ khởi động $b_{\text{boot}}\ge 0$ và phụ phí $\Delta_{\text{ovh}}\ge 0$. Nếu \texttt{Star-Wait + ckpt-resume} đưa $j$ vào hàng đợi vòng hai với thời gian chờ kỳ vọng $\bar{w}_2\ge 0$ và xác suất tràn lại lần hai $q_2\in[0,1]$, còn \texttt{Pull-on-Free} kéo $j$ về khi cụm trống sau thời gian chạy thêm trên đám mây $\delta_p \in [0, t_{\text{rem}})$, thì chênh lệch chi phí sau thăm dò và chênh lệch JCT là:
+\begin{equation}
+\begin{aligned}
+\mathbb{E}[C_{\text{SW}}^{\text{post}}] - C_{\text{Pull}}^{\text{post}} &= c_j\!\left[q_2(t_{\text{rem}} + b_{\text{boot}}) - \delta_p\right],\\
+\mathbb{E}[\text{JCT}_{\text{SW}}] - \text{JCT}_{\text{Pull}} &= \bar{w}_2 + q_2 b_{\text{boot}} \ge 0.
+\end{aligned}
+\label{eq:pull-advantage}
+\end{equation}
+Do đó, dưới cùng tốc độ thực thi và phụ phí lưu--phục hồi bằng nhau ở hai nhánh, bất cứ khi nào $\delta_p < q_2(t_{\text{rem}}+b_{\text{boot}})$, \texttt{Pull-on-Free} giảm ngặt chi phí đám mây và không làm tăng JCT (giảm ngặt cả hai khi $\bar{w}_2+q_2 b_{\text{boot}}>0$). Ngược lại, so với kịch bản không kéo (các việc khác giữ nguyên), nếu kéo một việc nhỏ $j$ làm một việc \emph{không tạm dừng được} $k$ đang chờ trong hàng đợi nội bộ bị tràn vĩnh viễn lên đám mây, chênh lệch chi phí hai việc tăng ròng $c_k t_k - c_j(t_{\text{rem},j} - \Delta_{\text{ovh},j}) > 0$ bất cứ khi nào $c_k t_k > c_j(t_{\text{rem},j}-\Delta_{\text{ovh},j})$.
+\end{proposition}
+
+\noindent\textbf{Cổng kéo thích ứng bảo vệ khoảng trống VIP (\texttt{Adaptive Pull Gate}).} Để giảm thiểu nguy cơ đẩy tràn ở vế sau của Mệnh đề~\ref{prop:pull} một cách hoàn toàn nhân quả, bộ lập lịch theo dõi tỷ trọng GPU không tạm dừng $\hat{p}_{\text{np}}(t)$ trên cửa sổ $200$ việc gần nhất đã nộp và áp dụng hai chốt bảo vệ trước khi kéo ứng viên $j$: (i) nếu đang có việc không tạm dừng chờ trong hàng đợi nội bộ, không kéo $j$ khi $S(j,t) \le \max_{q\in\text{queue},\,\text{np}(q)} c_q\hat{t}_q$; và (ii) khi $\hat{p}_{\text{np}}(t) \ge 0{,}25$ kèm $\Delta_{\text{ovh}}(j)>0$, nâng biên lợi ích ròng lên $\hat{t}_{\text{rem}} \ge 2{,}5\Delta_{\text{ovh}}(j)$ và yêu cầu $S(j,t)\ge\tau_q$.
+
+\subsection{Tầng 3: Điều khiển vòng kín Guardrail PI và hệ kiểm chứng thực tế}
+\label{sec:guardrail}
+Bộ điều khiển PI cơ sở~\eqref{eq:pi-base} theo cửa sổ $150$ việc đã xong hoạt động tốt ở cụm nhẹ tải ($80$--$96$ nút) nhưng để JCT tăng tới $+18{,}71\%$ (vượt trần $+13{,}71$ đ\% so với mục tiêu $+5\%$) ở vùng quá tải ($s=1{,}741$). Bộ điều khiển \textbf{Guardrail PI} (mã \texttt{run\_overload\_safe\_pi\_sim} sinh kết quả $0/22$ ở Mô-đun~I1) kết hợp tín hiệu tồn đọng hàng đợi tức thời $b_{\text{q},t}$ với phanh tiền tiếp $b_{\text{now}}\in[0{,}02;\,1]$ và chống bão hòa tích phân bất đối xứng:
+\begin{equation}
+\begin{aligned}
+e_t &= 0{,}85\,\delta - \max(\rho_t,\; 0{,}7\,b_{\text{q},t}),\\
+\alpha_{\text{eff}}(t) &= \max(\alpha_{\min},\,\alpha_t\,b_{\text{now}}),\\
+I_t &= \mathrm{clip}\!\left(\min(I_{t-1},0) + 1{,}5\,e_t,\; -0{,}6,\; 0{,}25\right),
+\end{aligned}
+\label{eq:guardrail-pi}
+\end{equation}
+trong đó nhánh cập nhật $I_t$ ở~\eqref{eq:guardrail-pi} áp dụng khi $e_t<0$ hoặc $b_{\text{now}}<0{,}85$ (trái lại $I_t=\mathrm{clip}(I_{t-1}+e_t,-0{,}6,0{,}25)$), $b_{\text{now}}=\mathrm{clip}(\exp(-k_{\text{ff}}\,\text{excess}_t),\,0{,}02,\,1)$ ở nhánh vận hành thường (với $k_{\text{ff}}=8{,}0$ và $\text{excess}_t$ lấy cực đại từ tồn đọng $b_{\text{q},t}$, tuổi hàng đợi và tải dự báo), hệ số tỷ lệ tăng lên $1{,}5 K_p$ khi $e_t<0$ trong phép cập nhật~\eqref{eq:pi-base}, áp $\alpha_{\text{eff}}(t)$ lúc nhận việc và siết hạn chờ của việc đang xếp hàng tại kỳ cập nhật PI khi $b_{\text{now}}<0{,}70$ (biến thể thử nghiệm cụm lai dùng bản giản lược cùng nguyên lý). Ngoài ra, khung thực nghiệm thống nhất kiểm chứng đồng thời: đo thử chọn lọc VIP~$10\%$ ($1$-epoch), dữ liệu thô lỗi/hủy (C5), gói VM rời rạc kèm khởi động (D), phép đo thật NVMe/CPU và nhóm đa GPU không tạm dừng có tương quan kèm nghẽn $10$--$40$~Gbps (E), hạn mức GPU/giá Spot/egress/thu hồi Spot (F), dị thể GPU--WAN với \texttt{Hetero-Aware Tweedie} (G), công bằng Jain và cam kết SLA ưu tiên với \texttt{SLA-Fair Tweedie} (H), và cập nhật trượt $Q_1$--$Q_4$ kèm lỗi nút/straggler (I).
+
+% =========================================================================
+\section{Kết quả thực nghiệm}
+\label{sec:eval}
+
+\subsection{Thiết lập, định nghĩa thước đo và quy ước đánh giá}
+Thí nghiệm chạy trên Helios Venus ($64$ nút, $512$~GPU, $s=0{,}911$; chấm $11\,184$ việc kiểm tra trên động cơ gốc và $11\,183$ trên động cơ mở rộng) và Microsoft Philly ($36$ nút, $288$~GPU, $s=0{,}9125$; $14\,628$ việc chấm điểm), cùng dữ liệu thô (Helios $125\,303$ việc, $44{,}11\%$ không hoàn thành; Philly $111\,639$ việc, $32{,}47\%$ lỗi/hủy). Với mỗi chính sách $\pi$ và mốc \texttt{No-Wait} ($0$) chạy trên cùng vết tải, tập chấm điểm và chế độ hạch toán, hai thước đo chính là:
+\begin{equation}
+\begin{aligned}
+\text{Savings} &= 100\!\left(1 - \frac{C_\pi}{C_0}\right),\\
+\Delta\text{JCT} &= 100\!\left(\frac{\overline{\text{JCT}}_\pi}{\overline{\text{JCT}}_0} - 1\right),
+\end{aligned}
+\label{eq:metrics}
+\end{equation}
+trong đó $\text{JCT}_j = t_{\text{finish},j} - t_{\text{sub},j}$, còn $C_\pi, C_0$ là tổng chi phí đám mây mô phỏng trên tập chấm điểm. Mọi bảng phân biệt rõ: \textbf{biên nội suy} (tại đúng $+2\%$/$+5\%$ JCT), \textbf{điểm lưới} (cấu hình thực đo dưới trần) và \textbf{cấu hình đã khóa} (chọn tham số trên kiểm định, báo đồng thời tiết kiệm và $\Delta\text{JCT}$ thực đo trên kiểm tra). Toàn bộ mã mô phỏng đạt $24/24$ kiểm thử đơn vị tự động.
+
+\subsection{RQ1 (Tầng 1): Bảo toàn đuôi khôi phục hiệu quả tiếp nhận}
+\label{sec:eval-gap1}
+
+Bảng~\ref{tab:gap1} và Hình~\ref{fig:gap1} xác nhận trực tiếp Mệnh đề~\ref{prop:shrink} và Hệ quả~\ref{cor:power} trên Helios ($64$ nút):
+\begin{itemize}
+    \item \textbf{Xếp hạng cao vẫn thất bại khi bị co đuôi:} \texttt{CatBoost-Log} đạt MedAE thấp nhất ($3{,}60$~phút) và $\rho_{\text{cost}}=0{,}777$ cao nhất nhóm thực tế, nhưng chỉ tiết kiệm $40{,}52\%$ ở $+5\%$ JCT --- kém cả \texttt{Resource-Wait} ($48{,}69\%$) --- vì nén trung bình nhóm $10\%$ dài nhất (\texttt{D10}) từ $1\,549{,}8$ xuống $134{,}5$~phút (tỷ lệ chi phí trọng số $0{,}122$).
+    \item \textbf{Đối chứng tổng hợp biết trước thời lượng:} Ba phép co giữ nguyên thứ hạng $100\%$ ($t^{0{,}5}$, $t^{0{,}3}$, $0{,}25t+0{,}75\mu$) tụt từ $82{,}06\%$ xuống $64{,}37\%$--$73{,}78\%$; trái lại, nhiễu nhân không chệch ($\sigma=1$, $\rho_{\text{rt}}=0{,}847$) vẫn giữ $77{,}54\%$ ($94{,}5\%$ biết trước thật).
+    \item \textbf{Tweedie + Lũy thừa khôi phục đuôi và khái quát hóa:} \texttt{CatBoost-Tweedie} ($p=1{,}5$) nâng \texttt{D10} lên $521{,}4$~phút (tỷ lệ chi phí trọng số $1{,}107$) đạt $58{,}53\%$ ($0$ lần đưa việc về); hiệu chỉnh lũy thừa ($\gamma=1{,}6$) đạt $62{,}24\%$ tại $+5\%$ và $+7{,}6$ đ\% tại $+1\%$ ($35{,}99\%$); \texttt{Hurdle-Power 1.35} đạt $61{,}60\%$ (giảm MAE $184{,}9\to 158{,}6$~phút). Trên Philly ($36$ nút, Hình~\ref{fig:philly}), \texttt{CatBoost-Tweedie} ($p=1{,}7$) dẫn đầu nhóm dự báo thực tế ở $12{,}76\%$ ($+2\%$) và $20{,}17\%$ ($+5\%$), giữ $80{,}7\%$ và $72{,}9\%$ mức biết trước thật (tương đồng với $75{,}1\%$ / $71{,}3\%$ trên Helios) và vượt \texttt{Star-Wait} ($6{,}16\%$ / $14{,}86\%$) ngay cả khi phụ phí bằng $0$.
+\end{itemize}
+\takeaway{Thông điệp RQ1 (Biên độ đuôi $>$ Xếp hạng)}{Với lập lịch chờ theo chi phí trên tải lệch phải cực đoan, giữ đúng \emph{tỷ lệ độ lớn vùng đuôi} quan trọng hơn tương quan xếp hạng: \texttt{CatBoost-Tweedie} + hiệu chỉnh lũy thừa khôi phục tới $62{,}24\%$ trên Helios mà không cần một lần thu hồi nào.}
+
+\begin{table}[t]
+\centering
+\caption{Khả năng bảo toàn vùng đuôi và tiết kiệm trên Helios $64$ nút (biên nội suy $+5\%$ JCT). T10\% là tỷ trọng chi phí thật nằm trong tốp $10\%$ dự báo đắt nhất (mức thật: $97{,}6\%$).}
+\label{tab:gap1}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Bộ dự báo} & \textbf{MedAE} & \textbf{$\rho_{\text{cost}}$} & \textbf{T10\%} & \textbf{D10 (p)} & \textbf{+5\% JCT} \\
+\midrule
+Biết trước thật ($t_j$) & 0,00 & 1,000 & 97,6 & 1.549,8 & 82,06\% \\
+Gaussian $e=50\%$ (A.6) & 1,36 & 0,904 & 94,9 & 1.557,7 & 73,60\% \\
+Nhiễu nhân không chệch $\sigma=1$ & --- & 0,885 & 96,7 & --- & 77,54\% \\
+Phép co $t^{0,5}$ ($\rho_{\text{rt}}=1$) & --- & 0,961 & 96,6 & --- & 73,78\% \\
+Phép co $t^{0,3}$ ($\rho_{\text{rt}}=1$) & --- & 0,912 & 90,9 & --- & 64,94\% \\
+Phép co $0{,}25t+0{,}75\mu$ ($\rho_{\text{rt}}=1$) & --- & 0,842 & 88,7 & --- & 64,37\% \\
+\midrule
+Resource-Wait (No-TE, $0$ thu hồi) & --- & --- & --- & --- & 48,69\% \\
+Star-Wait gốc (No-TE, có thu hồi) & --- & --- & --- & --- & 66,26\% \\
+TV / TB lịch sử (No-AI) & 5,28/79,1 & 0,66/0,64 & 47/62 & 286/381 & 25,6/49,7\% \\
+CatBoost-Log & 3,60 & 0,777 & 77,5 & 134,5 & 40,52\% \\
+CatBoost-Q80 & 10,01 & 0,759 & 73,4 & 629,7 & 44,71\% \\
+\textbf{CatBoost-Tweedie ($p=1{,}5$)} & 20,10 & 0,725 & 74,1 & 521,4 & \textbf{58,53\%} \\
+\textbf{Tweedie + Lũy thừa ($\gamma=1{,}6$)} & --- & 0,723 & 73,6 & --- & \textbf{62,24\%} \\
+\textbf{Hurdle-Power ($\gamma=1{,}35$)} & 7,61 & --- & --- & --- & \textbf{61,60\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/fig5_gap1_mechanism_and_power.png}
+\caption{Chứng minh cơ chế Khoảng trống~1 trên Helios ($64$ nút): (a) các phép co giữ nguyên thứ hạng vẫn tụt dưới nhiễu không chệch; (b) hiệu chỉnh lũy thừa ($\gamma=1{,}6$) nâng hiệu quả Tweedie tại $+1\%$ và $+5\%$ JCT.}
+\label{fig:gap1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/fig6_philly_cross_trace.png}
+\caption{Kiểm chứng chéo trên Microsoft Philly ($36$ nút, $s=0{,}9125$): (a) biên nội suy; (b) tỷ lệ bảo toàn hiệu quả tại $+5\%$ JCT giữa Helios và Philly.}
+\label{fig:philly}
+\end{figure}
+
+\subsection{RQ2 (Tầng 2): Đối chứng tách bạch, đa tải và độ bền của Adaptive Pull}
+\label{sec:eval-pull}
+
+Để cô lập riêng lợi ích của nguyên tắc \textit{``chờ GPU trống rồi mới kéo''} khỏi lợi ích của \textit{checkpoint-resume}, Bảng~\ref{tab:pull} và Hình~\ref{fig:pull} đối chứng năm chính sách trên \textbf{cùng một động cơ, cùng tập chấm điểm, cùng cơ chế đặt máy, cùng mặt nạ không tạm dừng và cùng cách tính chi phí đám mây mô phỏng}: (i) \texttt{Tweedie tắt Pull} (giữ nguyên cổng chờ vòng đầu Tweedie, tắt kéo việc --- cặp đối chứng trực tiếp cô lập riêng bước kéo việc), (ii) \texttt{Star-Wait + ckpt-resume} (nâng cấp \texttt{Star-Wait} gốc với $w_1=0$ lên lưu--phục hồi trạng thái nhưng vẫn dùng hàng đợi chờ vòng hai), (iii) \texttt{Pull Không-TE}, (iv) \texttt{Pull + Tweedie} ($100\%$ nhân quả), và (v) \texttt{Oracle + Pull} (cận trên biết trước thời lượng có quyền kéo việc). Bảng cũng báo kèm độ trễ đuôi $p_{90}$ JCT tại điểm lưới tốt nhất dưới trần.
+\begin{itemize}
+    \item \textbf{So sánh gộp (vòng đầu + Pull) với \texttt{Star-Wait + ckpt-resume} và tách bạch trực tiếp với \texttt{Tweedie tắt Pull}:} Ngay cả khi \texttt{Star-Wait} được cấp quyền \textit{checkpoint-resume}, trên Helios lý tưởng \texttt{Pull + Tweedie} vẫn vượt $+12{,}59$ đ\% tại $+2\%$ JCT ($57{,}86\%$ so với $45{,}27\%$; đạt $86{,}2\%$ mức \texttt{Oracle + Pull} $67{,}12\%$; tại $+5\%$ lý tưởng \texttt{Star-Wait + ckpt-resume} đuổi kịp ở $71{,}48\%$ so với $70{,}55\%$). Khi có gói VM + $2$~phút khởi động + phụ phí $2\text{p}+1\text{p/GPU}$, \texttt{Star-Wait + ckpt-resume} tụt xuống $29{,}92\%$ / $44{,}65\%$ do vẫn chịu tràn lần hai, còn \texttt{Pull + Tweedie} giữ $52{,}35\%$ / $65{,}42\%$ (vượt $+22{,}43$ và $+20{,}77$ đ\%, và vượt cặp đối chứng trực tiếp \texttt{Tweedie tắt Pull} $+7{,}96$ / $+4{,}18$ đ\%).
+    \item \textbf{Vượt trội và sát cận trên \texttt{Oracle + Pull} trên Microsoft Philly ($36$ nút):} Ở chế độ lý tưởng, \texttt{Pull + Tweedie} đạt $26{,}37\%$ / $28{,}21\%$ --- vượt \texttt{Star-Wait + ckpt-resume} ($13{,}07\%$ / $17{,}33\%$) và \texttt{Tweedie tắt Pull} ($13{,}73\%$ / $19{,}77\%$) từ $+8{,}4$ đến $+13{,}3$ đ\%, đạt $98{,}5\%$ / $92{,}2\%$ cận trên \texttt{Oracle + Pull} ($26{,}78\%$ / $30{,}60\%$). Dưới gói VM thực tế, \texttt{Pull + Tweedie} giữ $24{,}34\%$ / $27{,}79\%$ (vượt \texttt{Star-Wait + ckpt-resume} $9{,}48\%$ / $14{,}68\%$ tới $+14{,}86$ / $+13{,}11$ đ\%). Cấu hình khóa $+2\%$ tuân thủ trần ($25{,}82\%$ ở $+1{,}58\%$ lý tưởng; $24{,}17\%$ ở $+1{,}89\%$ VM), còn cấu hình khóa $+5\%$ vượt nhẹ trần ($+5{,}55\%$ và $+5{,}87\%$ JCT).
+    \item \textbf{Giới hạn của Pull tĩnh và khắc phục bằng \texttt{Adaptive Pull Gate} (5 hạt giống + đa mức tải, Hình~\ref{fig:q1-ml}):} Trên kịch bản $33{,}9\%$ đa GPU không tạm dừng + VM + khởi động + phụ phí (Helios $64$n), \texttt{Star-Wait + ckpt-resume} rơi còn $2{,}88\%$ và \texttt{Pull + Tweedie} tĩnh đạt $41{,}32\%$ / $60{,}76\%$ ($p_{90}=2{,}82\text{h}$), kém \texttt{Tweedie tắt Pull} ($44{,}39\%$ / $61{,}24\%$, $p_{90}=2{,}76\text{h}$). Khi bật \textbf{Cổng kéo thích ứng (\texttt{Adaptive Pull Gate})} bảo vệ khoảng trống VIP, trên trung bình $5$ hạt giống ngẫu nhiên, \texttt{Adaptive Pull + Tweedie} tăng từ $41{,}28\pm 0{,}09\%$ / $59{,}86\pm 1{,}24\%$ lên \textbf{$44{,}07\pm 0{,}02\%$ / $61{,}24\pm 0{,}00\%$} ($p_{90}=2{,}76\pm 0{,}00\text{h}$), khép sát \texttt{Tweedie tắt Pull} trên biên nội suy và thậm chí \textbf{vượt $+2{,}07$ đ\% ở cấu hình khóa $+2\%$} ($25{,}99\%$ ở $+0{,}79\%$ JCT so với $23{,}92\%$ ở $+0{,}75\%$ JCT; mục tiêu $+5\%$ cùng đạt $48{,}90\%$ ở $+2{,}69\%$). Quan trọng hơn, khi quét \textbf{đa mức tải $s$} dưới chế độ VM + $2$p khởi động + $2\text{p}+1\text{p/GPU}$ (Hình~\ref{fig:q1-ml}b), \texttt{Adaptive Pull + Tweedie} dẫn đầu biên hậu nghiệm trên cả $6/6$ quy mô cụm tại $+2\%$ JCT (riêng Helios $80$n dùng điểm lưới tốt nhất dưới trần vì $\Delta\text{JCT}\le +0{,}80\%$): Helios $48$n ($s=1{,}22$: $30{,}99\%$ so với $7{,}33\%$ của \texttt{Star-Wait + ckpt-res} và $13{,}90\%$ của \texttt{Tweedie tắt Pull}), $64$n ($52{,}34\%$; khóa $+2\%$: $41{,}80\%$ ở $+0{,}64\%$ so với $23{,}92\%$ của \texttt{Tweedie tắt Pull}), $80$n ($s=0{,}73$: $92{,}91\%$ tại chỉ $+0{,}80\%$ JCT, so với $88{,}74\%$ và $82{,}83\%$); Philly $28$n ($s=1{,}17$: $16{,}24\%$ so với $3{,}61\%$ / $6{,}66\%$), $36$n ($24{,}34\%$), và $44$n ($s=0{,}75$: $33{,}40\%$ so với $16{,}31\%$ / $19{,}96\%$). Ngoài ra, phép đo thực tế trên $12$ CPU logic (đơn luồng, $400$ cây, độ sâu $6$, $20$ đặc trưng) cho độ trễ suy luận \texttt{CatBoost-Tweedie} chỉ $p_{50}=1{,}04$~ms, $p_{95}=1{,}46$~ms, $p_{99}=1{,}94$~ms/việc (đơn lẻ) và $0{,}0035$~ms/việc (lô $1\,000$ việc) --- không đáng kể so với thời lượng chạy hàng phút đến hàng giờ của tác vụ GPU.
+\end{itemize}
+\takeaway{Thông điệp RQ2 (Bảo toàn công việc + Chốt VIP)}{Chờ GPU trống rồi mới kéo giúp tránh hoàn toàn tràn vòng hai (vượt \texttt{Star-Wait+ckpt-res} tới $+22{,}4$ đ\% dưới VM+boot), còn chốt bảo vệ khoảng trống VIP triệt tiêu rủi ro đẩy tràn việc đa GPU không tạm dừng ($44{,}07\pm 0{,}02\%$ / $61{,}24\%$ qua $5$ hạt giống).}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../assets_a4/fig18_q1_adaptive_multiload.png}
+\caption{Đánh giá mở rộng cho \texttt{Adaptive Pull Gate}: (a) trung bình $\pm$ độ lệch chuẩn qua $5$ hạt giống trên Helios $64$n ($33{,}9\%$ đa GPU không dừng + VM), khép kín khoảng cách với \texttt{Tweedie tắt Pull}; (b) quét đa mức tải $s$ dưới VM + $2$p khởi động + $2\text{p}+1\text{p/GPU}$ trên $6/6$ cấu hình cụm Helios ($48/64/80$n) và Philly ($28/36/44$n) tại $+2\%$ JCT.}
+\label{fig:q1-ml}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Đối chứng tách bạch trên cùng động cơ, cùng tập chấm điểm và cùng \textit{checkpoint-resume} (Helios $64$n: $p_{90}$ gốc $2{,}48\text{h}$; Philly $36$n: $p_{90}$ gốc $7{,}60$--$7{,}65\text{h}$). Cột $+2\%/+5\%$ là biên nội suy hậu nghiệm; cột $p_{90}$ đo tại điểm lưới tốt nhất dưới trần JCT trung bình; cấu hình khóa của \texttt{Pull+Tw.} nêu trong văn bản.}
+\label{tab:pull}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Cụm / Chế độ} & \textbf{Chính sách} & \textbf{+2\%} & \textbf{+5\%} & \textbf{$p_{90}$ (+2\%)} & \textbf{$p_{90}$ (+5\%)} \\
+\midrule
+Helios: Lý tưởng & Tweedie tắt Pull & 44,79\% & 61,68\% & 2,61h & 2,76h \\
+Helios: Lý tưởng & Star-Wait + ckpt-res & 45,27\% & 71,48\% & 2,63h & 2,82h \\
+Helios: Lý tưởng & \textbf{Pull + Tweedie} & \textbf{57,86\%} & \textbf{70,55\%} & 2,65h & 2,81h \\
+Helios: Lý tưởng & Oracle + Pull (cận trên) & 67,12\% & 81,13\% & 2,48h & 2,60h \\
+\midrule
+Helios: VM+2p+2p1p & Tweedie tắt Pull & 44,39\% & 61,24\% & 2,61h & 2,76h \\
+Helios: VM+2p+2p1p & Star-Wait + ckpt-res & 29,92\% & 44,65\% & 2,55h & 2,85h \\
+Helios: VM+2p+2p1p & \textbf{Pull + Tweedie} & \textbf{52,35\%} & \textbf{65,42\%} & 2,60h & 2,81h \\
+Helios: VM+2p+2p1p & Oracle + Pull (cận trên) & 61,62\% & 78,21\% & 2,48h & 2,60h \\
+\midrule
+Helios: 33,9\% NP+VM & Star-Wait + ckpt-res & 2,88\% & 2,88\% & 2,48h & 2,48h \\
+Helios: 33,9\% NP+VM & \textbf{Pull + Tweedie} & 41,32\% & 60,76\% & 2,60h & 2,82h \\
+Helios: 33,9\% NP+VM & \textbf{Tweedie tắt Pull} & \textbf{44,39\%} & \textbf{61,24\%} & 2,61h & 2,76h \\
+Helios: 33,9\% NP+VM & Oracle + Pull (cận trên) & 55,92\% & 76,77\% & 2,48h & 2,56h \\
+\midrule
+Philly: Lý tưởng & Tweedie tắt Pull & 13,73\% & 19,77\% & 7,77h & 8,66h \\
+Philly: Lý tưởng & Star-Wait + ckpt-res & 13,07\% & 17,33\% & 7,85h & 8,14h \\
+Philly: Lý tưởng & \textbf{Pull + Tweedie} & \textbf{26,37\%} & \textbf{28,21\%} & 7,90h & 8,13h \\
+Philly: Lý tưởng & Oracle + Pull (cận trên) & 26,78\% & 30,60\% & 7,76h & 7,82h \\
+\midrule
+Philly: VM+2p+2p1p & Tweedie tắt Pull & 13,37\% & 19,53\% & 7,77h & 8,66h \\
+Philly: VM+2p+2p1p & Star-Wait + ckpt-res & 9,48\% & 14,68\% & 7,95h & 8,15h \\
+Philly: VM+2p+2p1p & \textbf{Pull + Tweedie} & \textbf{24,34\%} & \textbf{27,79\%} & 7,90h & 8,15h \\
+Philly: VM+2p+2p1p & Oracle + Pull (cận trên) & 26,57\% & 29,75\% & 7,65h & 7,86h \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../assets_a4/fig17_module_j_pull_migration.png}
+\caption{Cơ chế chuyển việc về khi cụm nội bộ có GPU trống (\texttt{Pull-on-Free + Tweedie}, $100\%$ nhân quả: nét đen đậm = lý tưởng, xanh ngọc = gói VM+khởi động+phụ phí, tím = $33{,}9\%$ đa GPU không tạm dừng) so với \texttt{Compute-Wait} biết trước thật (đỏ đứt), \texttt{Star-Wait} gốc (cam chấm) và \texttt{CatBoost-Tweedie} (xanh dương) trên Helios ($64$ nút) và Microsoft Philly ($36$ nút).}
+\label{fig:pull}
+\end{figure*}
+
+\subsection{RQ3 (Tầng 3): Guardrail PI và kiểm chứng thực tế đa chiều}
+\label{sec:eval-realism}
+
+Bảng~\ref{tab:realism} cùng các Hình~\ref{fig:mod_f}, \ref{fig:mod_h} và \ref{fig:mod_i} tổng hợp các kết quả kiểm chứng hệ thống:
+\begin{itemize}
+    \item \textbf{Guardrail PI dưới quá tải nặng ($s>1{,}4$):} Trên đủ $16$ cấu hình Helios ($32$--$96$ nút, $s$ tới $1{,}741$) và $6$ cấu hình Philly ($28$--$44$ nút), \texttt{Guardrail PI} đạt \textbf{$0/22$ cấu hình vượt trần JCT trung bình}. Tại Helios $32$ nút ($s=1{,}741$, mục tiêu $+5\%$), độ tăng JCT giảm từ $+18{,}71\%$ xuống $+1{,}59\%$ trong khi tiết kiệm tăng $4{,}5\times$ ($1{,}24\%\to 5{,}57\%$); tại $72$ nút ($+2\%$), sửa ca lỗ $-5{,}31\%$ thành $+26{,}21\%$, và giữ $36{,}20\%$--$99{,}75\%$ ở $80$--$96$ nút. (Lưu ý cửa sổ ngắn $500$ việc vẫn có thể có tỷ lệ chờ đỉnh tới $33{,}8\%$.)
+    \item \textbf{Đo phần cứng cục bộ \& Đo thử VIP~$10\%$:} Đo thật trên ổ NVMe/CPU cho tốc độ ghi \texttt{write+fsync} trung bình $1\,007{,}9$~MiB/s và độ dao động bước tính $\text{step\_CV}=0{,}179$. Dùng tham số này mô phỏng nhiễu đuôi nặng Student-t ($df=3$) kèm $15\%$ lỗi đo ($2$~phút), đo thử chọn lọc VIP~$10\%$ ($9{,}75\%$ số việc, trừ đủ $100\%$ phí đo) vẫn đạt $56{,}29\%$ ($+2\%$) và $73{,}48\%$ ($+5\%$) tiết kiệm ròng ($58{,}24\%$ / $75{,}03\%$ ở mức $1$~phút Gaussian $e=13\%$).
+    \item \textbf{Thị trường Spot, dị thể WAN, công bằng SLA, trôi tải \& lỗi nút:} Khi có giá Spot ngày đêm, phí egress $\$0{,}09/\text{GB}$ và nhà cung cấp thu hồi máy Spot $5\%/\text{h}$ (hạn mức $256$~GPU), \texttt{Star-Wait} giảm còn $31{,}28\%$ / $43{,}08\%$, còn \texttt{CatBoost-Tweedie} dẫn đầu ở $46{,}69\%$ / $59{,}94\%$ ($+15{,}4$ / $+16{,}9$ đ\%). Dưới đám mây chậm dị thể ($1{,}25\times$, $\delta=0{,}4$) và WAN $10$~Gbps, \texttt{Hetero-Aware Tweedie} nhân quả nâng cấu hình khóa $+2\%$ từ $28{,}88\%$ lên $70{,}39\%$ ($+41{,}51$ đ\%). \texttt{SLA-Fair Tweedie} đưa vi phạm SLA ưu tiên cao từ $1{,}61\%$ (Helios) và $3{,}35\%$ (Philly) về \textbf{$0{,}00\%$} trên cả hai cụm (Jain $0{,}9955$ / $0{,}9510$, đánh đổi $18{,}26$ / $2{,}87$ đ\% biên $+5\%$). Huấn luyện trượt nhân quả qua $Q_1$--$Q_4$ giảm MAE ở mọi quý ($-2{,}4$ đến $-4{,}2$~phút) và tăng đuôi $Q_4$ thêm $+11{,}6\%$; dưới lỗi nút $\text{MTBF}=12\text{h}$ ($3\,831$--$3\,966$ lượt restart), $10\%$ straggler và $5\%$ thu hồi Spot, các chính sách vẫn giữ $56{,}23\%$--$59{,}11\%$ ở $+5\%$ JCT.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Tổng hợp kiểm chứng thực tế đa chiều (Helios $64$n trừ khi ghi rõ; biên nội suy $+2\%$/$+5\%$ hoặc cấu hình khóa).}
+\label{tab:realism}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Trục kiểm chứng} & \textbf{Cơ sở (\texttt{Star-Wait} / Cũ)} & \textbf{Giải pháp đề xuất} \\
+\midrule
+Đo thử VIP~$10\%$ (A/E1b) & Đo $100\%$ ($2$p): $57{,}3\%$ ($+2\%$) & VIP $10\%$: $58{,}3\%$ ($56{,}3\%$ nhiễu nặng) \\
+Dữ liệu thô lỗi/hủy (C5) & Philly thô: $10{,}9\%$ / $17{,}9\%$ & CB-Tweedie: $14{,}1\%$ / $20{,}1\%$ \\
+VM + Khởi động + Phụ phí (D) & Star-Wait: $34{,}2\%$ / $55{,}7\%$ & CB-Tweedie: $44{,}0\%$ / $58{,}1\%$ \\
+$33{,}9\%$ đa GPU không dừng (E2) & Star-Wait: $4{,}68$--$4{,}69\%$ ($10$--$40$G) & Lai Tweedie: $44{,}8\%$--$45{,}0\%$ \\
+Spot + Egress + Thu hồi (F) & Star-Wait: $31{,}3\%$ / $43{,}1\%$ & CB-Tweedie: $46{,}7\%$ / $59{,}9\%$ \\
+Cloud $1{,}25\times$, WAN 10G (G) & CB-Tw.\ khóa $+2\%$: $28{,}88\%$ & Hetero-Aware khóa: $70{,}39\%$ \\
+Công bằng \& SLA (H) & CB-Tw.\ vi phạm: $1{,}61\%$ / $3{,}35\%$ & SLA-Fair: $0{,}00\%$ / $0{,}00\%$ \\
+Quá tải $s=1{,}741$ (I1) & PI cũ: $+18{,}71\%$ JCT ($1{,}24\%$) & Guardrail PI: $+1{,}59\%$ ($5{,}57\%$) \\
+Trôi $Q_2$--$Q_4$ / Lỗi nút (I2/I3) & Tĩnh $Q_4$ D10: $511{,}9$p & Trượt: $571{,}6$p; I3: $56{,}2$--$59{,}1\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/fig13_module_f_cloud_market.png}
+\caption{Kiểm chứng thị trường đám mây (Mô-đun~F): tác động của hạn mức GPU, giá Spot biến động, phí egress $\$0{,}09/\text{GB}$ và thu hồi máy Spot $5\%/\text{h}$ lên \texttt{Star-Wait} và \texttt{CatBoost-Tweedie}.}
+\label{fig:mod_f}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/fig15_module_h_fairness_sla.png}
+\caption{Kiểm chứng công bằng và SLA đa người thuê (Mô-đun~H): \texttt{SLA-Fair Tweedie} đưa vi phạm SLA ưu tiên cao về $0{,}00\%$ trên cả Helios và Philly.}
+\label{fig:mod_h}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../assets_a4/fig16_module_i_pi_drift_faults.png}
+\caption{Kết quả Mô-đun I: (a--b) \texttt{Guardrail PI} triệt tiêu vượt trần quá tải ($0/22$) và giữ tiết kiệm tải nhẹ; (c) cập nhật trượt nhân quả $Q_1$--$Q_4$; (d) độ bền trước lỗi nút, straggler và thu hồi Spot.}
+\label{fig:mod_i}
+\end{figure}
+
+\subsection{RQ4 (Triển khai): Khóa kiểm định đa tải, độ nhạy và handoff CUDA thật}
+\label{sec:eval-q1-live}
+Để kiểm chứng khả năng triển khai vượt ra ngoài biên hậu nghiệm và mô phỏng thuần túy, chúng tôi thực hiện thêm ba nhóm thí nghiệm:
+\begin{itemize}
+    \item \textbf{Khóa tham số kiểm định (\texttt{val-frozen}) đầy đủ trên $6/6$ quy mô cụm (Bảng~\ref{tab:multiload-vf}):} Dưới chế độ VM + $2$~phút khởi động + $2\text{p}+1\text{p/GPU}$, tham số của cả ba chính sách được khóa ngặt trên tập kiểm định rồi chấm trên tập kiểm tra. \texttt{Adaptive Pull + Tweedie} dẫn đầu toàn bộ $12/12$ ô mục tiêu ($+2\%$ và $+5\%$ trên Helios $48/64/80$n và Philly $28/36/44$n), đồng thời tuân thủ trần JCT ở $10/12$ ô (chỉ vượt nhẹ $+0{,}25$ đ\% ở Philly $28$n $+2\%$ và $+0{,}87$ đ\% ở Philly $36$n $+5\%$).
+    \item \textbf{Độ nhạy siêu tham số, lỗi khôi phục và độ trễ suy luận (Hình~\ref{fig:q1-live}a):} Trên Helios $64$n (VM), thay đổi ngưỡng tuổi kéo từ $5$ đến $20$~phút chỉ làm biên $+2\%$ dao động hẹp $52{,}34\%$--$54{,}79\%$ ($+5\%$: $65{,}38\%$--$67{,}89\%$); trên lưới $9$ cấu hình chốt bảo vệ NP ($\tau_{\text{np}}\in\{0{,}15;0{,}25;0{,}35\}\times m_{\text{ovh}}\in\{1{,}5;2{,}5;3{,}5\}$), kết quả gần như bất biến ở $44{,}06\%$--$44{,}39\%$ ($+2\%$) và $61{,}24\%$ ($+5\%$, $p_{90}=2{,}76\text{h}$). Khi tiêm lỗi khôi phục checkpoint ngẫu nhiên $0\%\to 10\%$ kèm rollback nguyên tử (cộng dồn đủ phụ phí handoff cho lượt thất bại), tiết kiệm tại $+2\%$ chỉ giảm nhẹ $52{,}34\%\to 50{,}63\%$ ($+5\%$ giữ $65{,}63\%$). Đo $1\,000$ lượt đơn luồng trên CPU Intel $12$ nhân cho thấy \texttt{CatBoost-Tweedie} ($400$ cây, độ sâu $6$) tốn $p_{50}=1{,}04$~ms, $p_{95}=1{,}46$~ms, $p_{99}=1{,}94$~ms/việc (cập nhật \texttt{min-heap} $1{,}35\,\mu$s/việc).
+    \item \textbf{Mô phỏng lịch kèm đo handoff CUDA GPU thật (Hình~\ref{fig:q1-live}b):} Trên GPU vật lý \texttt{NVIDIA GeForce RTX 2050} (\texttt{PyTorch 2.11.0+cu128}), chạy kịch bản mô phỏng lịch $40$ việc tổng hợp đuôi dài trong đó mỗi lần chuyển việc thực thi \texttt{torch.save()+fsync} thật xuống NVMe và \texttt{torch.load(cuda)} đo thời gian thực $1{:}1$ (checkpoint $14{,}53$~MB: lưu+fsync $64{,}11$~ms, nạp lại CUDA $32{,}11$~ms, $100\%$ kiểm tra liên tục bước và $1/1$ phát hiện hỏng SHA-256 hủy handoff an toàn): \texttt{Star-Wait + ckpt-res} chịu $18$ lần chuyển việc và $6$ lần tràn vòng hai nên lỗ $-2{,}01\%$ ($+13{,}49\%$ JCT), còn \texttt{Adaptive Pull + Tweedie} chỉ chuyển $5$ lần ($0$ tràn vòng hai), đạt $+19{,}39\%$ tiết kiệm ($+5{,}34\%$ JCT) --- vượt \texttt{Tweedie tắt Pull} ($+4{,}81\%$ ở $+4{,}90\%$ JCT) $+14{,}58$ đ\% tiết kiệm. Ngoài ra, phép đo chuyển checkpoint CUDA thực giữa hai máy GPU vật lý qua mạng Tailscale WAN (\texttt{neko} \texttt{RTX 3060 12GB} $\to$ \texttt{admin} \texttt{RTX 2050 4GB}, $2{,}46$~MB và $27{,}8$~MB) ghi nhận ở mức $27{,}8$~MB thời gian lưu NVMe $33{,}7$~ms, truyền WAN thực $62{,}56$~s ($0{,}44$~MB/s, chiếm $97{,}1\%$ tổng handoff) và nạp lại CUDA $1{,}85$~s ($100\%$ khớp SHA-256 và bước huấn luyện), cho thấy chi phí truyền mạng có thể chi phối mạnh trong điều kiện băng thông WAN hẹp.
+\end{itemize}
+\takeaway{Thông điệp RQ3--RQ4 (Sẵn sàng triển khai)}{Khung ba tầng khóa ngặt trên tập kiểm định thắng $12/12$ ô đa tải, chịu vững tới $10\%$ lỗi khôi phục checkpoint ($50{,}63\%$ / $65{,}63\%$), tốn chỉ $1{,}04$~ms suy luận CPU và giữ $0/22$ ca vượt trần JCT dưới quá tải $s=1{,}741$.}
+
+\begin{table}[t]
+\centering
+\caption{Đối chứng cấu hình khóa từ tập kiểm định (\texttt{val-frozen}, tiết kiệm / $\Delta$JCT thực đo trên tập kiểm tra) qua $6$ quy mô cụm dưới chế độ VM + $2$p khởi động + $2\text{p}+1\text{p/GPU}$.}
+\label{tab:multiload-vf}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Cụm ($s$)} & \multicolumn{2}{c}{\textbf{Star-Wait+ckpt}} & \multicolumn{2}{c}{\textbf{Tweedie tắt Pull}} & \multicolumn{2}{c}{\textbf{Adaptive Pull+Tw.}} \\
+ & \textbf{+2\% mục tiêu} & \textbf{+5\% mục tiêu} & \textbf{+2\% mục tiêu} & \textbf{+5\% mục tiêu} & \textbf{+2\% mục tiêu} & \textbf{+5\% mục tiêu} \\
+\midrule
+Helios 48n (1,22) & 4,40 / +0,01 & 7,34 / +2,00 & 15,08 / +2,29 & 19,66 / +3,98 & \textbf{30,96} / +1,94 & \textbf{32,17} / +4,27 \\
+Helios 64n (0,91) & 26,70 / +0,98 & 20,38 / +1,56 & 23,92 / +0,75 & 48,90 / +2,69 & \textbf{41,80} / +0,64 & \textbf{53,39} / +2,21 \\
+Helios 80n (0,73) & 75,67 / +0,65 & 87,34 / +1,30 & 82,78 / +0,71 & 82,78 / +0,71 & \textbf{92,91} / +0,80 & \textbf{92,91} / +0,80 \\
+Philly 28n (1,17) & 2,82 / +1,65 & 7,31 / +3,60 & 5,52 / +1,46 & 12,14 / +5,97 & \textbf{16,29} / +2,25 & \textbf{16,29} / +2,25 \\
+Philly 36n (0,91) & 5,52 / +1,12 & 12,19 / +2,60 & 14,91 / +2,33 & 19,43 / +4,92 & \textbf{24,17} / +1,89 & \textbf{28,49} / +5,87 \\
+Philly 44n (0,75) & 16,59 / +2,04 & 16,59 / +2,04 & 18,75 / +1,65 & 33,31 / +6,73 & \textbf{32,66} / +1,58 & \textbf{37,99} / +4,67 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../assets_a4/fig19_q1_sensitivity_and_gpu_testbed.png}
+\caption{Kiểm chứng độ bền và thực nghiệm GPU thật: (a) độ bền của \texttt{Adaptive Pull} trước tỷ lệ lỗi khôi phục checkpoint $0\%$--$10\%$ (kèm rollback nguyên tử) và độ nhạy siêu tham số; (b) thực nghiệm $40$ tác vụ PyTorch CUDA trên \texttt{NVIDIA GeForce RTX 2050} (thời gian đo thực $1{:}1$).}
+\label{fig:q1-live}
+\end{figure*}
+
+% =========================================================================
+\section{Thảo luận, giới hạn và hướng dẫn chọn chính sách}
+\label{sec:disc}
+
+\noindent\textbf{Hướng dẫn cấu hình khung ba tầng theo hạ tầng.} Toàn bộ các kịch bản vận hành đều được bao phủ trong cùng một khung ba tầng bằng cách cấu hình mô-đun bật/tắt gọn nhẹ: (1) \textbf{cấu hình đầy đủ (Tầng~1+2+3)} với \texttt{Adaptive Pull-on-Free + Tweedie + Guardrail PI} là lựa chọn mặc định khi đa số tác vụ hỗ trợ \textit{checkpoint-resume}, tự động dẫn đầu trên $6/6$ quy mô cụm (Bảng~\ref{tab:multiload-vf}) và tự bảo vệ khoảng trống VIP khi tỷ lệ đa GPU không tạm dừng tăng cao (chỉ trừ ngoại lệ biên $+5\%$ Helios lý tưởng nơi \texttt{Star-Wait + ckpt-res} nhỉnh hơn $0{,}93$ đ\%); (2) nếu nền tảng đọc được tiến độ $1$--$2$~phút đầu mà không di chuyển trạng thái, giữ Tầng~1+3 kèm đo thử chọn lọc VIP~$10\%$ ($56\%$--$75\%$ ròng, $0$ lần đưa việc về); (3) khi đám mây hoàn toàn không cho tạm dừng hoặc có Spot/egress/WAN dị thể gay gắt, tắt Tầng~2 để chạy thuần Tầng~1 (\texttt{CatBoost-Tweedie} hoặc \texttt{Hetero-Aware}) + Tầng~3 (\texttt{Guardrail PI}); và (4) khi cần bảo vệ cam kết ưu tiên đa người thuê, bật thêm lớp \texttt{SLA-Fair} ngay tại Tầng~1.
+
+\noindent\textbf{Giới hạn minh bạch.} Thứ nhất, dù băng thông NVMe \texttt{write+fsync} và \texttt{step\_CV} được đo trên phần cứng thật, mọi đánh giá lập lịch toàn cụm (gồm đo thử VIP~$10\%$ và Pull-on-Free) đều chạy trên bộ mô phỏng sự kiện rời rạc dựa trên nhật ký lịch sử. Thứ hai, \texttt{Pull-on-Free} dùng cơ chế lưu--phục hồi trạng thái thay vì chạy lại từ đầu như \texttt{Star-Wait} gốc (dù hạch toán đủ boot và phụ phí). Thứ ba, mô hình thực tế giản lược gián đoạn Spot thành phạt thời gian, đặt trần SLA $1$~phút theo mỗi lượt xếp hàng và chưa mô phỏng phụ thuộc DAG hay phản ứng thích nghi của người dùng. Nhúng \texttt{CatBoost-Tweedie + Pull-on-Free + Guardrail PI} vào cụm Kubernetes/Ray sống là bước triển khai tiếp theo.
+
+% =========================================================================
+\section{Công trình liên quan}
+\label{sec:related}
+
+\noindent\textbf{Lập lịch cụm GPU và đặc trưng tải học sâu.} Các khảo sát quy mô lớn trên Helios~\cite{hu2021helios} và Microsoft Philly~\cite{jeon2019philly} chỉ ra độ lệch phải cực đoan và tỷ lệ lỗi/hủy cao của tác vụ huấn luyện học sâu. Trên cụm nội bộ đơn lẻ, nhiều bộ lập lịch khai thác ưu tiên theo thời gian còn lại hoặc phân chia đàn hồi như Tiresias~\cite{gu2019tiresias}, Gandiva~\cite{xiao2018gandiva}, Themis~\cite{mahajan2020themis}, AntMan~\cite{xiao2020antman}, Pollux~\cite{qiao2021pollux} và FGD~\cite{weng2023fgd}, nhưng không giải quyết bài toán đánh đổi hóa đơn thuê đám mây công cộng.
+
+\noindent\textbf{Tràn tải đám mây lai và lưu--phục hồi trạng thái.} SkyPilot~\cite{yang2023skypilot} điều phối liên đám mây theo giá và vùng tài nguyên, còn Starburst~\cite{luo2024starburst} đặt nền móng quy tắc chờ theo chi phí (\texttt{Compute-Wait}, \texttt{Star-Wait}) cho đám mây lai. Về cơ chế lưu--phục hồi trạng thái trên máy Spot/tạm dừng, CheckFreq~\cite{mohan2021checkfreq}, Varuna~\cite{athlur2022varuna} và Bamboo~\cite{thorpe2023bamboo} tối ưu chi phí checkpoint và chịu lỗi gián đoạn. Khung ba tầng của chúng tôi bổ sung trực tiếp mảnh ghép còn thiếu cho Starburst: giải mã lý thuyết hiệu ứng co đuôi trong dự báo thực tế, thiết kế cơ chế kéo việc bảo toàn công việc có bảo vệ khoảng trống VIP, và điều khiển phanh tiền tiếp chống vượt trần khi quá tải.
+
+% =========================================================================
+\section{Kết luận}
+\label{sec:conc}
+
+Bài báo trình bày một khung lập lịch đám mây lai nhân quả ba tầng thống nhất cho cụm GPU có phân phối thời lượng đuôi dài, giải quyết đồng bộ ba đứt gãy theo vòng đời công việc: tiếp nhận bảo toàn đuôi (Mệnh đề~\ref{prop:shrink}, Tweedie/Hurdle + lũy thừa + cổng VIP), di chuyển thích ứng khi GPU trống (Mệnh đề~\ref{prop:pull}, \texttt{Adaptive Pull-on-Free}), và điều khiển vòng kín \texttt{Guardrail PI}. Khung đề xuất được kiểm chứng chặt chẽ trên Helios Venus, Microsoft Philly, dữ liệu thô lỗi/hủy, $6$ quy mô tải \texttt{val-frozen}, $5$ hạt giống, độ nhạy chịu lỗi $0\%$--$10\%$, đo handoff CUDA thật trên GPU vật lý và $24/24$ kiểm thử đơn vị tự động.
+
+\FloatBarrier
+\begin{thebibliography}{15}
+\small
+\bibitem{hu2021helios} Q.\ Hu, P.\ Sun, S.\ Yan, Y.\ Wen và T.\ Zhang, ``Characterization and Prediction of Deep Learning Workloads in Large-Scale GPU Datacenters'', \textit{SC'21}, 2021.
+\bibitem{jeon2019philly} M.\ Jeon et al., ``Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads'', \textit{USENIX ATC'19}, tr.\ 947--960, 2019.
+\bibitem{jorgensen1987tweedie} B.\ J{\o}rgensen, ``Exponential Dispersion Models'', \textit{JRSS-B}, tập 49, số 2, tr.\ 127--145, 1987.
+\bibitem{luo2024starburst} M.\ Luo et al., ``Starburst: A Cost-aware Scheduler for Hybrid Cloud'', \textit{USENIX ATC'24}, tr.\ 37--57, 2024.
+\bibitem{prokhorenkova2018catboost} L.\ Prokhorenkova et al., ``CatBoost: Unbiased Boosting with Categorical Features'', \textit{NeurIPS}, tập 31, 2018.
+\bibitem{yang2023skypilot} Z.\ Yang et al., ``SkyPilot: An Intercloud Broker for Sky Computing'', \textit{USENIX NSDI'23}, 2023.
+\bibitem{gu2019tiresias} J.\ Gu et al., ``Tiresias: A GPU Cluster Manager for Distributed Deep Learning'', \textit{USENIX NSDI'19}, tr.\ 485--500, 2019.
+\bibitem{xiao2018gandiva} W.\ Xiao et al., ``Gandiva: Introspective Cluster Scheduling for Deep Learning'', \textit{USENIX OSDI'18}, tr.\ 595--610, 2018.
+\bibitem{mahajan2020themis} K.\ Mahajan et al., ``Themis: Fair and Efficient GPU Cluster Scheduling'', \textit{USENIX NSDI'20}, tr.\ 289--304, 2020.
+\bibitem{xiao2020antman} W.\ Xiao et al., ``AntMan: Dynamic Scaling on GPU Clusters for Deep Learning'', \textit{USENIX OSDI'20}, tr.\ 533--548, 2020.
+\bibitem{qiao2021pollux} A.\ Qiao et al., ``Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning'', \textit{USENIX OSDI'21}, tr.\ 1--18, 2021.
+\bibitem{weng2023fgd} Q.\ Weng et al., ``Beware of Fragmentation: Scheduling GPU-Sharing Workloads with Fragmentation Gradient Descent'', \textit{USENIX ATC'23}, tr.\ 995--1008, 2023.
+\bibitem{mohan2021checkfreq} J.\ Mohan et al., ``CheckFreq: Frequent, Fine-Grained DNN Checkpointing'', \textit{USENIX FAST'21}, tr.\ 203--216, 2021.
+\bibitem{athlur2022varuna} S.\ Athlur et al., ``Varuna: Scalable, Low-Cost Training of Massive Deep Learning Models'', \textit{ACM EuroSys'22}, tr.\ 472--487, 2022.
+\bibitem{thorpe2023bamboo} J.\ Thorpe et al., ``Bamboo: Making Preemptible Instances Resilient for Affordable Training of Large DNNs'', \textit{USENIX NSDI'23}, tr.\ 497--513, 2023.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,28 @@
+[
+  {
+    "cloud_gpu": "NVIDIA GeForce RTX 3060",
+    "onprem_gpu": "NVIDIA GeForce RTX 2050",
+    "hidden": 256,
+    "ckpt_mb": 2.46,
+    "cloud_save_fsync_ms": 8.29,
+    "tailscale_wan_transfer_ms": 6723.15,
+    "tailscale_wan_mb_s": 0.37,
+    "onprem_cuda_restore_ms": 1461.36,
+    "total_2node_handoff_ms": 8192.8,
+    "sha256_verified": true,
+    "resumed_step_ok": true
+  },
+  {
+    "cloud_gpu": "NVIDIA GeForce RTX 3060",
+    "onprem_gpu": "NVIDIA GeForce RTX 2050",
+    "hidden": 1024,
+    "ckpt_mb": 27.8,
+    "cloud_save_fsync_ms": 33.69,
+    "tailscale_wan_transfer_ms": 62564.54,
+    "tailscale_wan_mb_s": 0.44,
+    "onprem_cuda_restore_ms": 1851.6,
+    "total_2node_handoff_ms": 64449.83,
+    "sha256_verified": true,
+    "resumed_step_ok": true
+  }
+]

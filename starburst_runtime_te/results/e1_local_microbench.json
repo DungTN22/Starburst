@@ -1,0 +1,37 @@
+{
+  "write_fsync": [
+    {
+      "size_mib": 32,
+      "write_fsync_sec": 0.026281200000084937,
+      "write_mib_per_s": 1217.6004139802058,
+      "read_sec": 0.01794680001330562,
+      "read_mib_per_s": 1783.0476729152522
+    },
+    {
+      "size_mib": 128,
+      "write_fsync_sec": 0.09555369999725372,
+      "write_mib_per_s": 1339.5608961628782,
+      "read_sec": 0.060154100006911904,
+      "read_mib_per_s": 2127.8682581119556
+    },
+    {
+      "size_mib": 256,
+      "write_fsync_sec": 0.5485826000222005,
+      "write_mib_per_s": 466.6571633690897,
+      "read_sec": 0.12659690002328716,
+      "read_mib_per_s": 2022.166419184905
+    }
+  ],
+  "step_timing": {
+    "iters": 60,
+    "matrix_dim": "1024x1024_fp32",
+    "mean_ms": 5.31656500097597,
+    "std_ms": 0.949923545880915,
+    "cv": 0.17867242208202777,
+    "p95_p50_ratio": 1.2916120037481598
+  },
+  "units": "MiB/s (1 MiB = 1048576 B)",
+  "read_note": "OS-buffered sequential read",
+  "mean_write_mb_s": 1007.9394911707245,
+  "mean_read_mb_s": 1977.694116737371
+}
