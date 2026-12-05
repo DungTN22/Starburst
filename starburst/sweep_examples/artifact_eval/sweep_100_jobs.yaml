@@ -1,0 +1,39 @@
+# ==============================================================================
+# Sweep 100 Jobs: Phan bo chay chu yeu tren may local (Kind), burst ~25-30% len Cloud khi qua tai
+# ==============================================================================
+
+# Sweep Parameters
+workload_type: artifact_eval
+submit_time: 120 # Sinh jobs trong 120s voi toc do 1.0s/job => ~100 jobs tong cong
+random_seed: 42
+
+# Job generation parameters
+arrival_dist: uniform
+arrival_param: 1.0 # Cu 1.0 giay submit 1 job moi (tao ap luc hang doi)
+min_arrival_time: 1
+mean_duration: 20 # Thoi gian chay trung binh 20s
+min_duration: 15 # Thoi gian toi thieu 15s
+max_duration: 30 # Thoi gian toi da 30s
+gpu_dist: [0.7, 0.15, 0.1, 0.05]
+gpu_sizes: [1, 2, 4, 8]
+image: alpine:latest
+job_cpu: 4 # Moi job chiem 4 CPU de Kind nhanh chong full cong suat (chi chua duoc 3-4 job dong thoi)
+
+# Policy Parameters - Chinh sach cho doi truoc khi day len Cloud
+waiting_policy: [constant]
+waiting_coeff: 6 # Cho toi da 6 giay. Neu Kind dang full va job cho qua 6s, Starburst se burst sang Cloud!
+waiting_budget: -1
+queue_policy: fifo
+loop: True
+min_waiting_time: 2
+
+# Cluster Parameters
+clusters:
+  # Cum cuc bo chay that bang Pods tren Kind (chay ~70-75% tong so job)
+  onprem:
+    cluster_type: k8
+    cluster_name: local
+  # Cloud ghi nhan spillover qua log de ve bieu do (chuan nhu bai bao goc, 0d AWS, khong vuong quota)
+  cloud:
+    cluster_type: log
+    cluster_name: cloud

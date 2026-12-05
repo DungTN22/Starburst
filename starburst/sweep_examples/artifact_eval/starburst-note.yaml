@@ -1,37 +1,38 @@
+# ==============================================================================
+# Sweep Artifact Eval: Starburst-Note Policy (Star Waiting + Backfilling) - Scale ~1h/case
+# ==============================================================================
+
 # Sweep Parameters
 workload_type: artifact_eval
-submit_time: 10800 # 3 hours
-random_seed: 13
+submit_time: 1800 # Nap job trong 30 phut (~120 jobs, tong thoi gian chay ~40-45 phut)
+random_seed: 42 # Seed co dinh de ca 4 policy nhan dung 1 tap jobs nhu nhau
 
 # Job generation parameters
 arrival_dist: poisson
-# 24 for s=0.75, 32 for s=1.1
-arrival_param: 32 # Jobs/hour
+arrival_param: 240 # Trung binh 15s/job (240 jobs/gio) => ~120 jobs, tai s ~ 1.1 trên cum 24 vCPUs
 min_arrival_time: 3
-mean_duration: 2700 # 45 minutes, in seconds
-min_duration: 30
-max_duration: 10000
-gpu_dist: [0.7, 0.15, 0.1, 0.05] #Philly Distribution
-gpu_sizes: [1, 2, 4, 8]
-image: gcr.io/sky-burst/skyburst:latest
+mean_duration: 240 # Thoi gian chay trung binh 4 phut
+min_duration: 60 # Toi thieu 1 phut
+max_duration: 600 # Toi da 10 phut
+
+# Resource configuration (2*gpus => 2, 4, 8 vCPUs, vua van node Kind 12 vCPUs)
+gpu_dist: [0.6, 0.3, 0.1]
+gpu_sizes: [1, 2, 4]
+image: alpine:latest
 
 # Policy Parameters
-# Zero Policy
 waiting_policy: [star]
 waiting_coeff: -1
 waiting_budget: 0.25
 queue_policy: fifo
-# Rerun constant with loop=False.
 loop: True
-min_waiting_time: 15
- 
+min_waiting_time: 10
+
 # Cluster Parameters
 clusters:
-  # On-premise cluster config.
   onprem:
     cluster_type: k8
     cluster_name: local
-  # Cloud cluster config.
   cloud:
     cluster_type: log
     cluster_name: cloud

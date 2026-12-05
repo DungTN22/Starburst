@@ -18,6 +18,7 @@ JOB_GEN_ARRAY = [
     "cpu_sizes",
     "gpu_dist",
     "gpu_sizes",
+    "job_cpu",
 ]
 JOB_TEMPLATE_PATH = 'generated_job.jinja'
 
@@ -213,14 +214,16 @@ class ArtifactEvalGenerator(JobGenerator):
         gpu_dist = self.config["gpu_dist"]
         gpus = int(np.random.choice(self.config["gpu_sizes"], p=gpu_dist))
         self.cached_values["gpu"] = gpus
-        return {"cpu": 3 * gpus}
+        job_cpu = int(self.config.get("job_cpu", 2 * gpus))
+        return {"cpu": job_cpu}
 
     def get_duration(self):
         generated_duration = super().get_duration()
-        estimated_duration, run_command = utils.sample_gpu_train_job(
-            self.cached_values["gpu"], generated_duration)
-        self.cached_values["run"] = f'sleep {estimated_duration}'
-        return estimated_duration
+        min_dur = int(self.config.get("min_duration", 10))
+        max_dur = int(self.config.get("max_duration", 30))
+        actual_duration = int(np.clip(generated_duration, min_dur, max_dur))
+        self.cached_values["run"] = f'sleep {actual_duration}'
+        return actual_duration
 
     def get_jinja_dict(self, job: dict):
         resources = job["resources"]
@@ -240,7 +243,7 @@ class ArtifactEvalGenerator(JobGenerator):
     @property
     def image(self):
         # All jobs work on this specific pytorch image. Do not modify.
-        return "gcr.io/sky-burst/skyburst:latest"
+        return self.config.get("image", "alpine:latest")
 
 
 JOB_GENERATORS = {

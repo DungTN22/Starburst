@@ -31,12 +31,12 @@ spec:
           {{run}}
         resources:
           limits:
-            cpu: {{cpu}}
+            cpu: "{{cpu}}"
             {% if gpu != 0 %}
-            nvidia.com/gpu: {{ gpu }}
+            nvidia.com/gpu: "{{ gpu }}"
             {% endif %}
           requests:
-            cpu: {{cpu}}
+            cpu: "{{cpu}}"
             {% if gpu != 0 %}
-            nvidia.com/gpu: {{ gpu }}
+            nvidia.com/gpu: "{{ gpu }}"
             {% endif %}
